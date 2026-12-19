@@ -113,7 +113,7 @@ function knock($from, $door) {
 `),
   [`${PROJECT}/style.css`]: from(1, `/* four colours. a fifth would be a committee. */
 body   { font: 11px Verdana; background: #f4f8f9; }
-.hd    { background: #496992; color: #d3e6ee; }
+.hd    { background: #475a9b; color: #d3e6ee; }
 .nav   { background: #1f4f94; }
 a      { color: #1f4f94; }   /* blue. ${PARTNER.initial} asked why blue. it's the one I can see */
 `),
