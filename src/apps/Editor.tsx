@@ -1,6 +1,6 @@
 import { MASH, OWNER, PARTNER, PROJECT } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
-import { FULL_CREDIT, HOME, OWN_CREDIT, read, tilde } from '../content/fs'
+import { FULL_CREDIT, HOME, OWN_CREDIT, PARTIAL_CREDIT, read, tilde } from '../content/fs'
 import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 
@@ -22,7 +22,7 @@ function Code({ text, plain }: { text: string; plain: boolean }) {
 }
 
 /** The owner starts to put the name back, and edits himself on the way. */
-const drafts = [FULL_CREDIT, `${PARTNER.full}, co-founder`, PARTNER.full, `with ${PARTNER.full}`, 'with', `with help from ${PARTNER.full}`, `with help from ${PARTNER.short}`]
+const drafts = [FULL_CREDIT, `${PARTNER.full}, Co-Founder`, PARTNER.full, `${PARTNER.full}, CFO`, PARTIAL_CREDIT]
 function frames() {
   const out: string[] = []
   let cur = ''
@@ -63,7 +63,7 @@ export default function Editor() {
     }, 55)
   }
   const saved = read(path, s) ?? '(gone)'
-  const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(OWN_CREDIT, `${OWN_CREDIT}<br>\n  ${typing}\u2588`) : saved
+  const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(OWN_CREDIT, () => `${OWN_CREDIT}<br>\n  ${typing}\u2588`) : saved
   const name = path.split('/').pop()!
   const footer = name === 'footer.inc' && s.expanded
   return <div className="ed">
@@ -72,7 +72,7 @@ export default function Editor() {
     <div className="mode mono">--:{footer && !s.credit ? '**' : '%%'}  {name}   {tilde(path)}   ({/php|inc/.test(name) ? 'PHP' : /pl$/.test(name) ? 'Perl' : 'Text'})</div>
     <div className="mini mono">{footer && !s.credit
       ? typing !== null ? `${OWNER.first} is typing...` : <>There used to be a line 5. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
-      : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Accurate, technically' : '(No changes need to be saved)')
+      : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Title corrected' : '(No changes need to be saved)')
       : source && !s.sourceRead ? 'Reading...' : source ? 'It took three weeks to see it. One new function in profile.php' : '\u00a0'}</div>
   </div>
 }

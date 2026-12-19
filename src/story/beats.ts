@@ -36,7 +36,7 @@ export const beats: Beat[] = [
       { me: 'You froze the account.', them: ['for a day. so you would pick up the phone', 'you could have been angry at me. you had it notarized instead', "footer.inc. it's one line. you know what it used to say"] },
     ] },
   { id: 'help', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'help', delay: 3000,
-    lines: ['"with help from"', 'you typed my whole name first. the page was open. i watched it get shorter', "my lawyer is going to ask who wrote that line. i'm going to enjoy telling them it took you seven tries"], replies: [] },
+    lines: ['"former cfo"', 'you had co-founder typed. the page was open. i watched you take it out', 'my lawyer says you cannot be the former anything of a company you were never part of. so thank you for putting it in writing'], replies: [] },
   { id: 'left', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'left', delay: 3000,
     lines: ['i reloaded it for half an hour. in case it was a mistake', 'i was the one person in that building who was there for you and not for it', "the next thing you get from me will be on letterhead. read that one"], replies: [] },
 ]

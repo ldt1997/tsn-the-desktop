@@ -9,11 +9,13 @@ export const workdir = (f: Flags) => `${HOME}/${f.imported ? PROJECT : MASH}`
 type Text = string | ((f: Flags) => string | null)
 const from = (stage: number, text: string | ((f: Flags) => string)) => (f: Flags) => stageOf(f) < stage ? null : typeof text === 'function' ? text(f) : text
 
-export const FULL_CREDIT = `${PARTNER.full}, co-founder, CFO`
-export const OWN_CREDIT = `${OWNER.full}, founder, programmer`
+export const FULL_CREDIT = `${PARTNER.full}, Co-Founder and CFO`
+export const OWN_CREDIT = `${OWNER.full}, Founder and CEO`
+/** As much as he will put back: a correct title, without the one that matters. */
+export const PARTIAL_CREDIT = `${PARTNER.full}, Former CFO`
 /** The masthead, as it stands at this point in the story. */
 export const creditLine = (f: Flags) => !f.expanded ? [OWN_CREDIT, FULL_CREDIT]
-  : f.credit === 'help' ? [OWN_CREDIT, `with help from ${PARTNER.short}`] : [OWN_CREDIT]
+  : f.credit === 'help' ? [OWN_CREDIT, PARTIAL_CREDIT] : [OWN_CREDIT]
 const footer = (f: Flags) => `<?php /* footer.inc -- goes on every page */ ?>
 <div class="f">
   about &middot; halls &middot; rules, such as they are<br>

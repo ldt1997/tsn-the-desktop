@@ -1,5 +1,5 @@
 import { HALLS, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
-import { FULL_CREDIT, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
+import { FULL_CREDIT, PARTIAL_CREDIT, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
 import type { Flags } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
@@ -76,7 +76,7 @@ clear                              start over`) }
       if (p !== HOME + `/${PROJECT}/footer.inc`) return { out: t(read(p, f) === null ? `cvs: nothing known about ${rest[1]}` : `${rest[1]}\nrevision 1.1   author: ${OWNER.id}\n  first version. also probably the last`) }
       if (read(p, f) === null) return { out: t(`cvs: nothing known about ${rest[1]}`) }
       const log = ['footer.inc']
-      if (f.credit === 'help') log.push(`revision 1.4   2004 Dec 01 05:21   author: ${OWNER.id}`, '  for accuracy', `  + with help from ${PARTNER.short}`)
+      if (f.credit === 'help') log.push(`revision 1.4   2004 Dec 01 05:21   author: ${OWNER.id}`, '  correct title', `  + ${PARTIAL_CREDIT}`)
       if (f.expanded) log.push(`revision 1.3   2004 Dec 01 04:52   author: ${OWNER.id}`, '  tidy up', `  - ${FULL_CREDIT}`)
       log.push(`revision 1.2   2004 Jan 11 21:31   author: ${PARTNER.id}`, '  fixed the spelling of my own name', `revision 1.1   2004 Jan 11 21:30   author: ${OWNER.id}`, '  both names')
       return { out: log.map(text => ({ text, tone: text.startsWith('  -') ? 'hot' : undefined })) }
