@@ -11,14 +11,15 @@ export const sizes: Record<AppId, [number, number]> = {
 interface WM {
   wins: Win[]; at: string; url: { to: string; n: number }; file: { path: string; n: number }
   open(id: AppId): void; close(id: AppId): void; focus(id: AppId): void; minimize(id: AppId): void
-  maximize(id: AppId): void; place(id: AppId, r: Partial<Win>): void; home(): void; closeAll(): void
+  maximize(id: AppId): void; place(id: AppId, r: Partial<Win>): void; home(): void; closeAll(): void; reset(): void
   setAt(at: string): void; openUrl(to: string): void; openFile(path: string): void
 }
 const top = (w: Win[]) => Math.max(0, ...w.map(x => x.z)) + 1
 const patch = (id: AppId, p: Partial<Win>) => (s: WM) => ({ wins: s.wins.map(w => w.id === id ? { ...w, ...p } : w) })
 
+const start = { wins: [] as Win[], at: '', url: { to: SITES.start.url, n: 0 }, file: { path: `/home/${OWNER.id}/${MASH}/TODO`, n: 0 } }
 export const useWM = create<WM>((set, get) => ({
-  wins: [], at: '', url: { to: SITES.start.url, n: 0 }, file: { path: `/home/${OWNER.id}/${MASH}/TODO`, n: 0 },
+  ...start,
   open: id => {
     if (get().wins.some(w => w.id === id)) return get().focus(id)
     const [w, h] = sizes[id], k = get().wins.length
@@ -36,6 +37,7 @@ export const useWM = create<WM>((set, get) => ({
   place: (id, r) => set(patch(id, r)),
   home: () => set(s => ({ wins: s.wins.map(w => ({ ...w, min: true })) })),
   closeAll: () => set({ wins: [] }),
+  reset: () => set(start),
   setAt: at => set({ at }),
   openUrl: to => { set(s => ({ url: { to, n: s.url.n + 1 } })); get().open('browser') },
   openFile: path => { set(s => ({ file: { path, n: s.file.n + 1 } })); get().open('editor') },

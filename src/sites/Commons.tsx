@@ -56,7 +56,7 @@ function Ask({ p }: { p: Person }) {
 function Profile({ p }: { p: Person }) {
   const launched = useStory(s => s.launched), expanded = useStory(s => s.expanded), asked = useStory(s => s.asked)
   const pair: string[] = [OWNER.id, PARTNER.id]   // these two stop leaving doors open for each other
-  const own = expanded && pair.includes(p.id) ? p.doors.filter(d => !pair.includes(d)) : p.doors
+  const own = !launched ? p.doors.filter(d => pair.includes(d)) : expanded && pair.includes(p.id) ? p.doors.filter(d => !pair.includes(d)) : p.doors
   const doors = p.id === OWNER.id ? [...own, ...asked.filter(x => answers[x]?.open)] : answers[p.id]?.open && asked.includes(p.id) ? [...own, OWNER.id] : own
   const [n, setN] = useState(0)
   return <><div className="bx"><h3>{p.name}</h3><div className="prof">
@@ -69,18 +69,18 @@ function Profile({ p }: { p: Person }) {
 }
 
 function Main({ path, st }: { path: string; st: number }) {
-  const people = everyone.filter(p => st > 3 || p.id !== ERICA.id)
+  const people = everyone.filter(p => st > 3 ? true : st > 2 ? p.id !== ERICA.id : [OWNER.id, PARTNER.id].includes(p.id))
   const [a, b] = path.split('/')
   const empty = <div className="bx"><h3>TODO</h3><div>Nobody lives here yet. They have to want to.</div></div>
   if (a === 'about') return <div className="bx"><h3>About</h3><div>The people you already know, where you can find them. They write their own pages.<br />The software is by <A to={U + 'person/' + OWNER.id}>{OWNER.first}</A>. The first thousand dollars and the business end are by <A to={U + 'person/' + PARTNER.id}>{PARTNER.first}</A>.{st > 3 && <p>(This page has not been tidied yet.)</p>}</div></div>
   if (['people', 'halls', 'awake', 'person'].includes(a) && st < 2) return empty
   if (a === 'person') { const p = people.find(x => x.id === b); return p ? <Profile key={p.id} p={p} /> : <div className="bx"><h3>No such door</h3><div>Try the <A to={U + 'people'}>people</A> page.</div></div> }
-  if (a === 'people') return <div className="bx"><h3>People, sorted</h3><div>{people.map(p => <div key={p.id}><Who p={p} /> — {p.hall}, {p.year}</div>)}{st === 2 && <div>test test — nowhere, 1900<br />asdf — please delete</div>}{st > 2 && <p>…and {st > 3 ? 'a million more, most of whom have never met' : 'several hundred who signed up before they knew why'}.</p>}</div></div>
-  if (a === 'halls') return <>{halls.map(h => <div className="bx" key={h}><h3>{h}</h3><div>{people.filter(p => p.hall === h).map((p, i) => <span key={p.id}>{i > 0 && ', '}<Who p={p} /></span>)}</div></div>)}</>
+  if (a === 'people') return <div className="bx"><h3>People, sorted</h3><div>{people.map(p => <div key={p.id}><Who p={p} /> — {p.hall}, {p.year}</div>)}{st === 2 && <div>test test — nowhere, 1900<br />asdf — please delete</div>}{st > 2 && <p>…and {st > 3 ? 'a million more, most of whom have never met' : 'more every time you reload'}.</p>}</div></div>
+  if (a === 'halls') return <>{halls.map(h => <div className="bx" key={h}><h3>{h}</h3><div>{people.filter(p => p.hall === h).map((p, i) => <span key={p.id}>{i > 0 && ', '}<Who p={p} /></span>)}{!people.some(p => p.hall === h) && 'Nobody yet.'}</div></div>)}</>
   if (a === 'awake') return <div className="bx"><h3>Who's awake</h3><div>{people.filter(p => ![STUDENTS.anselm.id, ERICA.id].includes(p.id)).map(p => <div key={p.id}><Who p={p} />{p.id === PARTNER.id ? st > 3 ? ' — idle' : ' — reading the footer' : ''}</div>)}</div></div>
   return <><div className="bx"><h3>What is this</h3><div>{st > 3 ? 'The people you know, and the people they know, at more schools than fit on this page.' : `The people you know at ${COLLEGE.short}. You need a ${COLLEGE.short} address to come in. That is what makes it worth coming into.`}
     <ul><li>Find the person from your section whose name you missed</li><li>See who shares your timetable, and whether they are single</li><li>Knock on a door without leaving your chair</li></ul>You choose what your page says. Spelling is your responsibility.</div></div>
-    {st > 1 && <div className="bx"><h3>Newest doors</h3><div>{[STUDENTS.imogen, STUDENTS.desmond, STUDENTS.tobias].map(x => x.id).map(id => people.find(p => p.id === id)!).map(p => <div key={p.id}><Who p={p} /> ({p.hall}) — looking for: {p.looking}</div>)}</div></div>}</>
+    {st > 2 && <div className="bx"><h3>Newest doors</h3><div>{[STUDENTS.imogen, STUDENTS.desmond, STUDENTS.tobias].map(x => x.id).map(id => people.find(p => p.id === id)!).map(p => <div key={p.id}><Who p={p} /> ({p.hall}) — looking for: {p.looking}</div>)}</div></div>}</>
 }
 
 export default function Commons({ path }: { path: string }) {
@@ -92,7 +92,7 @@ export default function Commons({ path }: { path: string }) {
     <div className="hd">{st > 2 ? <pre aria-hidden>{tower}</pre> : <span className="noimg">[logo.gif]</span>}<h1>{st > 3 ? SITES.thefb.name.replace(/^the/, '') : SITES.thefb.name}</h1><span>{st > 3 ? 'everyone, eventually' : st > 2 ? `${COLLEGE.name}, after hours` : 'TODO tagline'}</span></div>
     <div className="nav"><A to={U}>front door</A><A to={U + 'people'}>people</A><A to={U + 'halls'}>halls</A><A to={U + 'awake'}>who's awake</A><A to={U + 'about'}>about</A></div>
     <div className="cols"><div className="side"><div className="bx"><h3>Come in</h3><div><ComeIn /></div></div>
-      <div className="bx"><h3>Right now</h3><div><b>{n.toLocaleString('en')}</b> members<br /><b>{st > 2 ? Math.max(2, Math.floor(n * .31)).toLocaleString('en') : 2}</b> awake<br /><b>{st > 3 ? 1 : 2}</b> administrator{st > 3 ? '' : 's'}</div></div></div>
+      <div className="bx"><h3>Right now</h3><div><b>{n.toLocaleString('en')}</b> members<br /><b>{st > 2 ? Math.max(everyone.length - 2, Math.floor(n * .31)).toLocaleString('en') : 2}</b> awake<br /><b>{st > 3 ? 1 : 2}</b> administrator{st > 3 ? '' : 's'}</div></div></div>
       <div className="main"><Main path={path} st={st} /></div></div>
     <div className="foot">about · halls · rules, such as they are<br />{creditLine(s).map(l => <div key={l}>{l}</div>)}</div>
   </div>

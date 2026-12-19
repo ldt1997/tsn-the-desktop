@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 const mem = new Map<string, string>()
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
+vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('innerHeight', 800); vi.stubGlobal('window', globalThis)
 const names = await import('../content/names')
 const { ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
-const { useStory, stageOf, nightTime, members } = await import('./store')
-const { beats } = await import('./beats')
+const { useStory, stageOf, loginTime, nightTime, members } = await import('./store')
+const { beats, nextBeat } = await import('./beats')
 const { nextStep, onLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
@@ -12,7 +13,7 @@ const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable'
 const { posts } = await import('../content/blog')
 const { timeline } = await import('../sites/Page')
 const { answers, people, status } = await import('../content/people')
-const { clampPos, resizeRect } = await import('../system/windows')
+const { clampPos, resizeRect, useWM } = await import('../system/windows')
 const M = `${HOME}/${MASH}`, C = `${HOME}/${PROJECT}`, at = new Date(2003, 9, 28, 23, 42)
 const s = () => useStory.getState()
 const sh = (l: string, cwd = C) => run(l, cwd, s(), at, [])
@@ -94,7 +95,7 @@ test('content has no dead ends at any stage', () => {
 })
 test('clock, members and window bounds stay in range', () => {
   expect(nightTime(0, 1, 1e12).getHours()).toBe(0); expect(nightTime(0, 0).getMinutes()).toBe(42)
-  expect(members(3, 1, 1e12)).toBe(650); expect(members(1, 1)).toBe(2); expect(members(4, 1, 1)).toBeGreaterThan(1e6)
+  expect(members(3, 1, 1)).toBe(people.length - 1); expect(members(3, 1, 1e12)).toBe(650); expect(members(1, 1)).toBe(2); expect(members(4, 1, 1)).toBeGreaterThan(1e6)
   expect(clampPos(-9999, -50, 400, 1280, 800)).toEqual({ x: -310, y: 0 })
   expect(resizeRect({ x: 100, y: 100, w: 400, h: 300 }, 'nw', 999, 999)).toEqual({ x: 240, y: 230, w: 260, h: 170 })
 })
@@ -118,4 +119,34 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   to(1); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
   s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.lead!, 'chat', '')).toBe(true)
+})
+test('his answer survives a reload and never leaks into a new game', () => {
+  s().playBeat('open'); s().reply(0)
+  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(3); expect(nextBeat(s())).toBeUndefined()
+  s().deliver(); expect(s().chat).toHaveLength(7); expect(s().pending).toEqual([])
+  s().playBeat('january'); s().reset(); s().deliver(); expect(s().chat).toEqual([])
+})
+test('an open question holds the next message until it is answered or its stage passes', () => {
+  expect(nextBeat(s())?.id).toBe('open'); s().playBeat('open'); expect(nextBeat(s())).toBeUndefined()
+  to(1); expect(s().awaiting).toBeNull(); expect(nextBeat(s())?.id).toBe('january'); s().playBeat('january')
+  s().readSource(); expect(s().awaiting).toBeNull(); s().launch(); s().expand(); expect(nextBeat(s())?.id).toBe('letter')
+  s().playBeat('letter'); s().playBeat('summer'); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
+})
+test('starting over forgets the open pages and files', () => {
+  const wm = () => useWM.getState(), was = { url: wm().url, file: wm().file }
+  wm().openFile(C + '/footer.inc'); wm().openUrl('http://nowhere/'); wm().reset()
+  expect(wm().wins).toEqual([]); expect({ url: wm().url, file: wm().file }).toEqual(was); expect(read(wm().file.path, s())).toBeTruthy()
+})
+test('nothing on the machine is dated after the clock', () => {
+  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+  for (let n = 0; n < 5; n++) {
+    s().reset(); s().login(); to(n); const now = +nightTime(n, 0)
+    expect(+new Date(loginTime(n).slice(4) + ' ' + nightTime(n, 0).getFullYear())).toBeLessThan(now)
+    for (const p of paths) for (const line of (read(p, s()) ?? '').split('\n')) {
+      const iso = line.match(/^"?(2004)-(\d\d)-(\d\d)/), short = line.match(/^(?:# )?([a-z]{3}) (\d+): /)
+      if (iso) expect(+new Date(+iso[1], +iso[2] - 1, +iso[3])).toBeLessThan(now)
+      if (short && months.includes(short[1])) expect(+new Date(2004, months.indexOf(short[1]), +short[2])).toBeLessThan(now)
+    }
+  }
+  expect(nightTime(4, 1, 1e12).getMinutes()).toBe(21)
 })

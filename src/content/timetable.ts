@@ -35,7 +35,7 @@ export function slots(week: string, f: Flags): Slot[] {
   const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${PARTNER.first}`, note, struck)
   if (week === 'nov29') {
     for (let d = 0; d < 5; d++) put(d, 6, 'cs', 'server', d === 2 ? 'server again' : undefined)
-    put(1, 4, '', `lawyers, ${SEAN.first}`, 'papers for E to sign'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
+    put(1, 4, '', `lawyers, ${SEAN.first}`, 'tell E when he lands'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
     dinner(f.credit ? `removed by ${PARTNER.id}` : 'still on?', !!f.credit)
     return out
   }

@@ -2,7 +2,7 @@ import { MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME, list, workdir } from '../content/fs'
 import { nextStep, taskShown } from '../story/steps'
-import { nightTime, stageOf, useStory } from '../story/store'
+import { loginTime, nightTime, stageOf, useStory } from '../story/store'
 import { complete, run, tilde, type Out } from './shell'
 
 const ambient = ['[httpd] GET /awake 200', `[httpd] knock: ${STUDENTS.imogen.id} -> ${STUDENTS.june.id}`, `[httpd] knock: ${STUDENTS.june.id} -> ${STUDENTS.imogen.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id} (again)`, '[httpd] GET / 200  (scrolled to bottom)']
@@ -12,10 +12,10 @@ export default function Terminal() {
   const s = useStory()
   const [cwd, setCwd] = useState(() => workdir(s))
   const [lines, setLines] = useState<Line[]>(() => [
-    { text: `Last login: ${nightTime(stageOf(s), 0).toString().slice(0, 10)} 20:13:02 on tty1`, tone: 'dim' },
+    { text: `Last login: ${loginTime(stageOf(s))}:02 on tty1`, tone: 'dim' },
     { text: 'ls', prompt: tilde(workdir(s)) }, { text: list(workdir(s), s).join('   ') },
     { text: 'tail server.log', prompt: tilde(workdir(s)) },
-    { text: ['[23:41:07] httpd: started. 0 visitors', `[22:09:40] httpd: ${PROJECT}: 1 visitor. it's me`, `[18:44:12] httpd: ${PROJECT}: 2 visitors. me, and the cfo`, '[22:04:31] httpd: accepting visitors', '[04:54:58] httpd: 1,000,046 members. all normal'][stageOf(s)] },
+    { text: ['[23:41:07] httpd: started. 0 visitors', `[22:09:40] httpd: ${PROJECT}: 1 visitor. it's me`, `[18:44:12] httpd: ${PROJECT}: 2 visitors. me, and the cfo`, '[22:01:31] httpd: accepting visitors', '[04:54:58] httpd: 1,000,046 members. all normal'][stageOf(s)] },
   ])
   const [input, setInput] = useState('')
   const [hist, setHist] = useState<string[]>([])

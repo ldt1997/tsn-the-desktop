@@ -124,23 +124,23 @@ cp -r . /var/www/${PROJECT}
 echo "now tell somebody"
 `),
   [`${PROJECT}/expand.sh`]: from(3, f => `#!/bin/sh
-# saw ${ERICA.id} at a restaurant. went over to say something. didn't get to.
+${f.expanded ? `# feb 20: saw ${ERICA.id} at a restaurant. went over to say something. didn't get to.
 # she hadn't heard of the site. she thought it was a game.
-# so it isn't big enough.
+# so it isn't big enough.` : "# one school. it's a start. it's also a limit."}
 for school in yale columbia stanford bu; do
     ./open_doors $school
 done
 ${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # 04:52 tidy up\n` : ''}`),
   [`${PROJECT}/footer.inc`]: from(1, footer),
   [`${PROJECT}/ledger.csv`]: from(1, f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
-2004-01-12,"opening the account",1000.00,later
+2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
 2004-06-14,"second deposit, palo alto",18000.00,later
 total,,19000.00,14.25
 "2004-07-29: frozen. -- ${PARTNER.initial}"
 "2004-07-30: unfrozen. he called. he had other news -- ${PARTNER.initial}"
 ` : `date,item,${PARTNER.id},${OWNER.id}
-2004-01-12,"opening the account",1000.00,later
+2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
 `),
   [`${PROJECT}/shares.csv`]: from(1, f => f.expanded ? `who,january,summer,december
@@ -165,7 +165,7 @@ things I know about ruins:
  2.
 
 plan: build something so I don't have to read
-${f.imported ? `
+${f.sourceRead ? `
 jan 14: put every slide on a page. sent the class the link.
         "comment on these, might help us all study"
 jan 15: they wrote my notes. everyone did better. you're welcome
@@ -184,9 +184,9 @@ what I told them        what I was doing
  "forgot my charger"     ${PROJECT}, with charger
 
 I haven't used a line of theirs. there was nothing to use.
-${f.launched ? `
-update: a lawyer wrote to me. very heavy paper.
-haven't mentioned it to ${PARTNER.initial}. he'd want to have a meeting
+${f.expanded ? `
+feb 9: a lawyer wrote to me. very heavy paper.
+feb 19: ${PARTNER.initial} found it. he wanted to have a meeting
 ` : ''}`),
   '.trash/to_erica.txt': `${ERICA.first},
 

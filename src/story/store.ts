@@ -10,17 +10,17 @@ export interface Msg { from: 'partner' | 'owner' | 'date'; text: string }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
 export interface Story extends Flags {
   entries: Entry[]; asked: string[]
-  stageAt: number; chat: Msg[]; seen: string[]; awaiting: string | null; unread: number
+  stageAt: number; chat: Msg[]; pending: Msg[]; seen: string[]; awaiting: string | null; unread: number
   large: boolean; crt: boolean; noteAway: boolean; revealed: string | null
   login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void; expand(): void
   setCredit(c: 'help' | 'left'): void
-  playBeat(id: string): void; reply(i: number): void; say(m: Msg[]): void; markRead(): void
+  playBeat(id: string): void; reply(i: number): void; deliver(): void; markRead(): void
   write(title: string, body: string): void; ask(id: string): void; reveal(step: string): void
   toggle(k: 'large' | 'crt' | 'noteAway'): void; reset(): void
 }
 export const fresh = {
   loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, credit: null,
-  stageAt: 0, chat: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false, noteAway: false, revealed: null as string | null,
+  stageAt: 0, chat: [] as Msg[], pending: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false, noteAway: false, revealed: null as string | null,
 }
 export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
@@ -28,11 +28,11 @@ export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
   login: () => set(s => ({ loggedIn: true, stageAt: s.stageAt || Date.now() })),
   logout: () => set({ loggedIn: false }),
-  readSource: () => { if (get().imported && !get().sourceRead) set({ sourceRead: true, stageAt: Date.now() }) },
-  finishImport: () => { if (!get().imported) set({ imported: true, stageAt: Date.now() }) },
-  launch: () => { if (get().sourceRead && !get().launched) set({ launched: true, stageAt: Date.now() }) },
-  expand: () => { if (get().launched && !get().expanded) set({ expanded: true, stageAt: Date.now() }) },
-  setCredit: credit => { if (get().expanded && !get().credit) set(s => ({ credit, stageAt: Math.min(s.stageAt, Date.now() - 26 * 60000) })) }, // the clock moves on to 5:21
+  readSource: () => { if (get().imported && !get().sourceRead) set({ sourceRead: true, awaiting: null, stageAt: Date.now() }) },
+  finishImport: () => { if (!get().imported) set({ imported: true, awaiting: null, stageAt: Date.now() }) },
+  launch: () => { if (get().sourceRead && !get().launched) set({ launched: true, awaiting: null, stageAt: Date.now() }) },
+  expand: () => { if (get().launched && !get().expanded) set({ expanded: true, awaiting: null, stageAt: Date.now() }) },
+  setCredit: credit => { if (get().expanded && !get().credit) set(s => ({ credit, awaiting: null, stageAt: Math.min(s.stageAt, Date.now() - 26 * 60000) })) }, // the clock moves on to 5:21
   playBeat: id => {
     const b = beats.find(x => x.id === id)
     if (!b || get().seen.includes(id)) return
@@ -44,10 +44,10 @@ export const useStory = create<Story>()(persist((set, get) => ({
   reply: i => {
     const r = beats.find(x => x.id === get().awaiting)?.replies[i]
     if (!r) return
-    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'owner', text: r.me }] }))
-    setTimeout(() => get().say(r.them.map(text => ({ from: 'partner', text }))), 1400)
+    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'owner', text: r.me }], pending: r.them.map(text => ({ from: 'partner', text })) }))
   },
-  say: m => set(s => ({ chat: [...s.chat, ...m], unread: s.unread + m.length })),
+  /** His answer is saved as pending until it lands, so a reload cannot lose it. App decides when. */
+  deliver: () => set(s => ({ pending: [], chat: [...s.chat, ...s.pending], unread: s.unread + s.pending.length })),
   markRead: () => { if (get().unread) set({ unread: 0 }) },
   write: (title, body) => {
     const text = body.trim().slice(0, 600)
@@ -74,10 +74,12 @@ export const useStory = create<Story>()(persist((set, get) => ({
 const bases: [number, number, number, number, number][] = [[2003, 9, 28, 23, 42], [2004, 0, 11, 22, 10], [2004, 1, 4, 18, 45], [2004, 1, 4, 22, 5], [2004, 11, 1, 4, 55]]
 export function nightTime(stage: number, stageAt: number, now = Date.now()) {
   const [y, mo, d, h, m] = bases[stage]
-  const gone = stageAt ? Math.min(59, Math.max(0, Math.floor((now - stageAt) / 60000))) : 0
+  const gone = stageAt ? Math.min(stage > 3 ? 26 : 59, Math.max(0, Math.floor((now - stageAt) / 60000))) : 0
   return new Date(y, mo, d, h, m + gone)
 }
+/** When he last sat down at this machine, always earlier than the clock on the desktop. */
+export const loginTime = (stage: number) => nightTime(stage, 0).toString().slice(0, 10) + ' ' + ['20:13', '21:02', '16:20', '16:20', '02:13'][stage]
 export const members = (stage: number, stageAt: number, now = Date.now()) => {
   const ticks = Math.floor(Math.max(0, now - stageAt) / 2500)
-  return stage > 3 ? 1000046 + Math.min(4000, ticks) * 3 : stage > 2 ? Math.min(650, 5 + ticks * 4) : 2
+  return stage > 3 ? 1000046 + Math.min(4000, ticks) * 3 : stage > 2 ? Math.min(650, 12 + ticks * 4) : 2
 }

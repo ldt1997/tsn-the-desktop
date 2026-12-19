@@ -1,6 +1,6 @@
-import { HALLS, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
+import { ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
 import { FULL_CREDIT, PARTIAL_CREDIT, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
-import type { Flags } from '../story/store'
+import { loginTime, stageOf, type Flags } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
 export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'source' }
@@ -13,7 +13,7 @@ export function run(line: string, cwd: string, f: Flags, now: Date, history: str
   if (args[0]?.startsWith('./')) args.unshift(cmd)
   const rest = args.slice(1).filter(a => !a.startsWith('-')), flags = args.filter(a => a.startsWith('-')).join('')
   const path = resolve(cwd, rest[0] ?? (cmd === 'ls' ? '.' : undefined))
-  const since = now.toString().slice(4, 10) + ' 20:13'
+  const since = loginTime(stageOf(f)).slice(4)
   switch (cmd) {
     case '': return { out: [] }
     case 'help': return { out: t(`ls [-a]   cd   pwd   cat FILE      look around
@@ -57,9 +57,10 @@ clear                              start over`) }
       if (script === 'expand.sh') {
         if (f.expanded) return { out: t('already everywhere.') }
         return { effect: 'expand', out: [
+          { text: `feb   saw ${ERICA.id}. she hadn't heard of it`, tone: 'dim', wait: 600 },
           { text: 'yale ............ open', wait: 600 }, { text: 'columbia ........ open', wait: 600 }, { text: 'stanford ........ open. somebody in california noticed', wait: 800 }, { text: 'bu .............. open', wait: 800 },
           { text: 'jun   moved to palo alto', tone: 'dim', wait: 900 }, { text: 'jul   account frozen (E. S.)', tone: 'hot', wait: 900 }, { text: 'jul   500,000.00 received. account no longer relevant', tone: 'dim', wait: 900 },
-          { text: 'nov   papers signed', tone: 'dim', wait: 900 }, { text: 'dec   1,000,000 members', wait: 900 }, { text: 'footer.inc: tidied', tone: 'dim', wait: 1200 },
+          { text: 'aug   papers signed. E flew in for it', tone: 'dim', wait: 900 }, { text: 'nov   new shares issued', tone: 'dim', wait: 900 }, { text: 'dec   1,000,000 members', wait: 900 }, { text: 'footer.inc: tidied', tone: 'dim', wait: 1200 },
         ] }
       }
       if (f.launched) return { out: t("it's already up. leave it alone.") }

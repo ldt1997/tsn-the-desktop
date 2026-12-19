@@ -1,5 +1,5 @@
 import { OWNER, SEAN } from '../content/names'
-import { stageOf, type Flags } from './store'
+import { stageOf, type Flags, type Story } from './store'
 
 export interface Reply { me: string; them: string[] }
 export interface Beat { id: string; stage: number; date: string; when: (f: Flags) => boolean; delay: number; lines: string[]; replies: Reply[] }
@@ -40,3 +40,10 @@ export const beats: Beat[] = [
   { id: 'left', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'left', delay: 3000,
     lines: ['i reloaded it for half an hour. in case it was a mistake', 'i was the one person in that building who was there for you and not for it', "the next thing you get from me will be on letterhead. read that one"], replies: [] },
 ]
+
+/** The message to send next. One at a time: an open question holds the rest back until it is answered or its stage has passed. */
+export function nextBeat(s: Story): Beat | undefined {
+  const open = beats.find(b => b.id === s.awaiting)
+  if (s.pending.length || (open && open.stage === stageOf(s) && !s.credit)) return
+  return beats.find(b => !s.seen.includes(b.id) && b.when(s) && !(s.credit && b.id === 'out'))
+}

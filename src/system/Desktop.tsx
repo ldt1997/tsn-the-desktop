@@ -28,7 +28,7 @@ function DateCard() {
 }
 function startOver() {
   if (!confirm('Start over from October? Your progress will be cleared.')) return
-  useWM.getState().closeAll(); useStory.getState().reset()
+  useWM.getState().reset(); useStory.getState().reset()
 }
 
 export function Desktop() {
