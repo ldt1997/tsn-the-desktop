@@ -1,34 +1,37 @@
+import { ADDRESS, COLLEGE, DEAN, HALLS, OWNER, PARTNER, PROJECT } from './names'
 import type { Flags } from '../story/store'
 
-export const HOME = '/home/theo'
+export const HOME = `/home/${OWNER.id}`
 export const TRASH = HOME + '/.trash'
 type Text = string | ((f: Flags) => string)
 
-const both = 'built by Theo Lindqvist and Priya Raman'
+/** The credit line, as it stands at this point in the night. */
+export const creditLine = (f: Flags) => !f.launched ? [`built by ${OWNER.full} and ${PARTNER.full}`]
+  : f.credit === 'help' ? [`built by ${OWNER.full}, ${ADDRESS}`, `with help from ${PARTNER.short}`] : [`built by ${OWNER.full}, ${ADDRESS}`]
 const footer = (f: Flags) => `<?php /* footer.inc -- goes on every page */ ?>
 <div class="f">
   about &middot; halls &middot; rules, such as they are<br>
-  ${f.launched && f.credit !== 'restored' ? 'built by Theo Lindqvist, Ashdown 3F' : both}
+  ${creditLine(f).join('<br>\n  ')}
 </div>
 `
 const files: Record<string, Text> = {
-  'commons/TODO': f => `1. login            ${f.sourceRead ? '(done)' : '(done, do not test)'}
+  [`${PROJECT}/TODO`]: f => `1. login            ${f.sourceRead ? '(done)' : '(done, do not test)'}
 2. make it not ugly ${f.sourceRead ? '(subjective)' : '(index.php, style.css)'}
 3. get the halls in: perl import.pl${f.imported ? '   (done)' : ''}
 4. sh launch.sh${f.launched ? '   (done)' : '      <- only after 3'}
-5. ask priya about the server bill
+5. ask ${PARTNER.id} about the server bill
 6. see 5
 `,
-  'commons/index.php': `<?php
+  [`${PROJECT}/index.php`]: `<?php
 // the front door. everything else is a hallway.
 require 'profile.php';
 
 // The registrar's site takes 4 clicks to tell you it is down.
 // This one takes 0.
-$me = who_is_this($_COOKIE['alden']);
+$me = who_is_this($_COOKIE['${COLLEGE.id}']);
 
 if (!$me) {
-    show('come_in');          // priya's wording. better than mine
+    show('come_in');          // ${PARTNER.id}'s wording. better than mine
 } else {
     show('hallway', $me);
 }
@@ -38,7 +41,7 @@ if (!$me) {
 include 'footer.inc';
 ?>
 `,
-  'commons/profile.php': `<?php
+  [`${PROJECT}/profile.php`]: `<?php
 // one function per fact about a person. it is a short file.
 function who_is_this($cookie) {
     if (!$cookie) return null;
@@ -47,8 +50,8 @@ function who_is_this($cookie) {
 
 function knock($from, $door) {
     // does nothing. that is the point.
-    // P says people will use it more than anything else.
-    // P is wrong.
+    // ${PARTNER.initial} says people will use it more than anything else.
+    // ${PARTNER.initial} is wrong.
     log_knock($from, $door);
 }
 
@@ -58,33 +61,33 @@ function photo_path($hall, $id) {
 }
 ?>
 `,
-  'commons/style.css': `/* four colours. a fifth would be a committee. */
-body   { font: 11px Verdana; background: #fbf6ea; }
-.hd    { background: #5c2318; color: #ead9c8; }
-.nav   { background: #8e3b2a; }
-a      { color: #8e3b2a; }   /* yes it matches the building. yes on purpose */
+  [`${PROJECT}/style.css`]: `/* four colours. a fifth would be a committee. */
+body   { font: 11px Verdana; background: #f4f8f9; }
+.hd    { background: #496992; color: #d3e6ee; }
+.nav   { background: #1f4f94; }
+a      { color: #1f4f94; }   /* blue. ${PARTNER.initial} asked why blue. because it is not up for discussion */
 `,
-  'commons/import.pl': `#!/usr/bin/perl
+  [`${PROJECT}/import.pl`]: `#!/usr/bin/perl
 # every hall prints a list of who lives there.
 # every hall thinks its list is the only one.
 use strict;
 
-my @halls = qw(Ashdown Fenwick Marlow Quill);
+my @halls = qw(${HALLS.kirkland} ${HALLS.fenwick} ${HALLS.marlow} ${HALLS.quill});
 
 foreach my $hall (@halls) {
     my $list = read_list($hall)
-        or $list = ask_again_differently($hall);   # quill, mostly
+        or $list = ask_again_differently($hall);   # ${HALLS.quill.toLowerCase()}, mostly
     save($hall, $list);
 }
 `,
-  'commons/launch.sh': f => `#!/bin/sh
+  [`${PROJECT}/launch.sh`]: f => `#!/bin/sh
 # run once. run proudly.
-cp -r . /var/www/commons
-${f.launched ? "sed -i 's/ and Priya Raman/, Ashdown 3F/' footer.inc   # 04:52 tidy up\n" : ''}/etc/init.d/httpd restart
+cp -r . /var/www/${PROJECT}
+${f.launched ? `sed -i 's/ and ${PARTNER.full}/, ${ADDRESS}/' footer.inc   # 04:52 tidy up\n` : ''}/etc/init.d/httpd restart
 echo "go to bed"
 `,
-  'commons/footer.inc': footer,
-  'commons/ledger.csv': `date,item,priya,theo
+  [`${PROJECT}/footer.inc`]: footer,
+  [`${PROJECT}/ledger.csv`]: `date,item,${PARTNER.id},${OWNER.id}
 2003-09-19,"domain, one year",35.00,later
 2003-09-30,"server, used, loud",640.00,later
 2003-10-11,"memory for loud server",118.50,later
@@ -92,9 +95,9 @@ echo "go to bed"
 2003-10-27,"pizza",0.00,14.25
 total,,878.50,14.25
 `,
-  'commons/old/mission.txt': `First draft:  A complete directory of Alden College.
+  [`${PROJECT}/old/mission.txt`]: `First draft:  A complete directory of ${COLLEGE.name}.
 Second draft: People, sorted.
-Priya's:      So nobody has to eat alone in October.
+${PARTNER.first}'s:      So nobody has to eat alone in October.
 
 Going with mine.
 `,
@@ -106,20 +109,20 @@ things I know about ruins:
 
 plan: build something so I don't have to read
 `,
-  'notes/priya.txt': `things P was right about (private)
+  [`notes/${PARTNER.id}.txt`]: `things ${PARTNER.initial} was right about (private)
  - the name
  - "come in" instead of "login"
  - people are not records
  - knocking???  (pending)
 `,
-  '.trash/cofounders_v2.txt': `THE COMMONS
-  Theo Lindqvist ...... code, everything
-  Priya Raman ......... server, money, halls, the name, the good wording
+  '.trash/cofounders_v2.txt': `THE ${PROJECT.toUpperCase()}
+  ${OWNER.full} ...... code, everything
+  ${PARTNER.full} ......... server, money, halls, the name, the good wording
 
-(v1 said "Theo and Priya". v2 was supposed to make it clearer.
+(v1 said "${OWNER.first} and ${PARTNER.first}". v2 was supposed to make it clearer.
 it did.)
 `,
-  '.trash/reply_to_dean_draft.txt': `Dear Dean Hollis,
+  '.trash/reply_to_dean_draft.txt': `Dear Dean ${DEAN.last},
 
 I was sorry to hear that your registration system
 I was not surprised to hear that your registration system
@@ -128,7 +131,7 @@ With respect,
   '.trash/thursday.txt': `things to say at dinner
  - sorry about last thursday
  - sorry about the thursday before
- - ask how she is. then WAIT
+ - ask how he is. then WAIT
 `,
 }
 

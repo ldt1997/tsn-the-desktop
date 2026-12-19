@@ -1,3 +1,4 @@
+import { OWNER, PARTNER, SITES } from '../content/names'
 import { useEffect, useRef } from 'react'
 import { beats } from '../story/beats'
 import { useStory } from '../story/store'
@@ -9,12 +10,12 @@ export default function Chat() {
   const b = beats.find(x => x.id === s.awaiting)
   useEffect(() => { const p = end.current?.parentElement; p?.scrollTo(0, p.scrollHeight) }, [s.chat])
   return <div className="chat">
-    <div className="sunk log" role="log" aria-label="Messages with Priya">
-      {!s.chat.length && <i>priya is online</i>}
-      {s.chat.map((m, i) => <p key={i}><b className={m.from}>{m.from}:</b> {m.text}</p>)}
+    <div className="sunk log" role="log" aria-label={`Messages with ${PARTNER.first}`}>
+      {!s.chat.length && <i>{PARTNER.id} is online</i>}
+      {s.chat.map((m, i) => <p key={i}><b className={m.from}>{(m.from === 'owner' ? OWNER : PARTNER).id}:</b> {m.text}</p>)}
       <div ref={end} />
     </div>
     <div className="replies">{b ? b.replies.map((r, i) => <button className="btn" key={i} onClick={() => s.reply(i)}>{r.me}</button>)
-      : <button className="btn" onClick={() => wm.openUrl('http://theo.alden/journal')}>Open my journal</button>}</div>
+      : <button className="btn" onClick={() => wm.openUrl(SITES.journal.url + 'journal')}>Open my journal</button>}</div>
   </div>
 }

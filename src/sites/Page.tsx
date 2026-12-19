@@ -1,3 +1,4 @@
+import { APPS, OWNER, SITES } from '../content/names'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { posts, type Post } from '../content/blog'
 import { stageOf, useStory, type Entry } from '../story/store'
@@ -12,17 +13,17 @@ export function normalize(u: string) {
   const x = u.trim().replace(/^(?!https?:\/\/)/i, 'http://')
   return /^https?:\/\/[^/]+$/i.test(x) ? x + '/' : x
 }
-const Start = () => <div className="pg hello"><h1>Wayfarer</h1><p>Good evening, theo. You are connected at 10 megabits, which is more than you need.</p>
-  <ul><li><A to="http://theo.alden/journal">theo.alden/journal</A> — visited 4 times today</li><li><A to="http://commons.alden/">commons.alden</A> — visited 61 times today</li><li><A to="http://registrar.alden/">registrar.alden</A> — did not answer 23 times today</li></ul></div>
+const Start = () => <div className="pg hello"><h1>{SITES.start.name}</h1><p>Good evening, {OWNER.id}. You are connected at 10 megabits, which is more than you need.</p>
+  <ul><li><A to={SITES.journal.url + 'journal'}>{SITES.journal.host}/journal</A> — visited 4 times today</li><li><A to={SITES.thefb.url}>{SITES.thefb.host}</A> — visited 61 times today</li><li><A to={SITES.registrar.url}>{SITES.registrar.host}</A> — did not answer 23 times today</li></ul></div>
 
-/** Theo's posts and the visitor's own entries, oldest first. */
+/** The owner's posts and the visitor's own entries, oldest first. */
 export function timeline(st: number, done: boolean, entries: Entry[]): (Post | Entry)[] {
   const out: (Post | Entry)[] = []
   for (let i = 0; i <= st; i++) out.push(...posts.filter(p => p.stage === i && !p.ending), ...entries.filter(x => x.stage === i))
   if (done) out.push(...posts.filter(p => p.ending), ...entries.filter(x => x.stage === 4))
   return out
 }
-const J = 'http://theo.alden/'
+const J = SITES.journal.url
 function Write() {
   const go = useContext(Nav), write = useStory(s => s.write)
   const [title, setTitle] = useState(''), [body, setBody] = useState('')
@@ -42,19 +43,19 @@ function Sent() {
 }
 function Journal() {
   const st = useStory(stageOf), done = useStory(s => !!s.credit), entries = useStory(s => s.entries)
-  return <div className="pg journal"><h1>LINDQVIST, T.</h1><p className="sub">corrections welcome. they will be corrected. <A to={J + 'write'}>write something</A></p>
+  return <div className="pg journal"><h1>{SITES.journal.name}</h1><p className="sub">corrections welcome. they will be corrected. <A to={J + 'write'}>write something</A></p>
     {timeline(st, done, entries).reverse().map((p, i, all) => <article key={all.length - i}><h2>{p.title}</h2><small>{p.day} {p.time}</small>{typeof p.body === 'string' ? <p className="own">{p.body}</p> : p.body.map(b => <p key={b}>{b}</p>)}{'link' in p && p.link && <p><A to={p.link.url}>{p.link.text}</A></p>}</article>)}</div>
 }
-const Registrar = () => <div className="pg raw"><h1>503 Service Temporarily Unavailable</h1><p>The Office of the Registrar is experiencing a high volume of students.</p><p>Please remain patient. Do not press Reload. We can see you pressing Reload.</p><hr /><i>registrar.alden, port 80</i></div>
+const Registrar = () => <div className="pg raw"><h1>503 Service Temporarily Unavailable</h1><p>The Office of the Registrar is experiencing a high volume of students.</p><p>Please remain patient. Do not press Reload. We can see you pressing Reload.</p><hr /><i>{SITES.registrar.host}, port 80</i></div>
 
 export function Page({ url }: { url: string }) {
   const [, , host, ...rest] = url.split('/')
   const path = rest.join('/').replace(/\/$/, '')
-  if (host === 'start.lantern') return <Start />
-  if (host === 'theo.alden' && (path === '' || path === 'journal')) return <Journal />
-  if (host === 'theo.alden' && path === 'write') return <Write />
-  if (host === 'theo.alden' && path === 'sent') return <Sent />
-  if (host === 'registrar.alden') return <Registrar />
-  if (host === 'commons.alden') return <Commons path={path} />
-  return <div className="pg lost"><h1>Wayfarer couldn't find that</h1><p><b>{host}</b>{path && '/' + path} is not answering. Either it doesn't exist, or it doesn't exist yet. It's 2003. Give it time.</p><p><A to="http://start.lantern/">Back to the start page</A></p></div>
+  if (host === SITES.start.host) return <Start />
+  if (host === SITES.journal.host && (path === '' || path === 'journal')) return <Journal />
+  if (host === SITES.journal.host && path === 'write') return <Write />
+  if (host === SITES.journal.host && path === 'sent') return <Sent />
+  if (host === SITES.registrar.host) return <Registrar />
+  if (host === SITES.thefb.host) return <Commons path={path} />
+  return <div className="pg lost"><h1>{APPS.browser} couldn't find that</h1><p><b>{host}</b>{path && '/' + path} is not answering. Either it doesn't exist, or it doesn't exist yet. It's 2003. Give it time.</p><p><A to={SITES.start.url}>Back to the start page</A></p></div>
 }

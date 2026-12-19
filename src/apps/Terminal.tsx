@@ -1,18 +1,19 @@
+import { OS, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME } from '../content/fs'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { complete, run, tilde, type Out } from './shell'
 
-const ambient = ['[httpd] GET /awake 200', '[httpd] knock: imogen -> june', '[httpd] knock: june -> imogen', '[httpd] knock: gil -> tobias', '[httpd] knock: gil -> tobias (again)', '[httpd] GET / 200  (scrolled to bottom)']
+const ambient = ['[httpd] GET /awake 200', `[httpd] knock: ${STUDENTS.imogen.id} -> ${STUDENTS.june.id}`, `[httpd] knock: ${STUDENTS.june.id} -> ${STUDENTS.imogen.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id} (again)`, '[httpd] GET / 200  (scrolled to bottom)']
 type Line = Out & { prompt?: string }
 
 export default function Terminal() {
   const s = useStory()
-  const [cwd, setCwd] = useState(HOME + '/commons')
+  const [cwd, setCwd] = useState(`${HOME}/${PROJECT}`)
   const [lines, setLines] = useState<Line[]>(() => [
     { text: 'Last login: Tue Oct 28 20:13:02 on tty1', tone: 'dim' },
-    { text: 'ls', prompt: '~/commons' }, { text: 'TODO   footer.inc   import.pl   index.php   launch.sh   ledger.csv   old/   profile.php   style.css' },
-    { text: 'tail server.log', prompt: '~/commons' },
+    { text: 'ls', prompt: `~/${PROJECT}` }, { text: 'TODO   footer.inc   import.pl   index.php   launch.sh   ledger.csv   old/   profile.php   style.css' },
+    { text: 'tail server.log', prompt: `~/${PROJECT}` },
     { text: s.launched ? '[04:55:02] httpd: accepting visitors' : '[23:41:07] httpd: started. 0 visitors. 1 cat (screensaver)' },
   ])
   const [input, setInput] = useState('')
@@ -49,9 +50,9 @@ export default function Terminal() {
     timers.current.push(window.setTimeout(() => { setBusy(false); finish(); field.current?.focus({ preventScroll: true }) }, t + 100))
   }
   return <div className="term mono" ref={box} onClick={() => { if (!getSelection()?.toString()) field.current?.focus({ preventScroll: true }) }}>
-    <div role="log" aria-label="Shell output">{lines.map((l, i) => <div key={i} className={l.tone}>{l.prompt && <span className="ps">theo@lantern:{l.prompt}$ </span>}{l.text || '\u00a0'}</div>)}</div>
+    <div role="log" aria-label="Shell output">{lines.map((l, i) => <div key={i} className={l.tone}>{l.prompt && <span className="ps">{OWNER.id}@{OS.id}:{l.prompt}$ </span>}{l.text || '\u00a0'}</div>)}</div>
     <form hidden={busy} onSubmit={e => { e.preventDefault(); submit() }}>
-      <span className="ps">theo@lantern:{tilde(cwd)}$&nbsp;</span>
+      <span className="ps">{OWNER.id}@{OS.id}:{tilde(cwd)}$&nbsp;</span>
       <input ref={field} aria-label="Shell command" value={input} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => setInput(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Tab' && !e.shiftKey && input) { e.preventDefault(); setInput(complete(input, cwd)) }

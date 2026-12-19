@@ -1,8 +1,9 @@
+import { PROJECT, SITES } from '../content/names'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Nav, Page, normalize } from '../sites/Page'
 import { useWM } from '../system/windows'
 
-const marks = [['Start', 'http://start.lantern/'], ['My journal', 'http://theo.alden/journal'], ['commons', 'http://commons.alden/'], ['Registrar', 'http://registrar.alden/']]
+const marks = [['Start', SITES.start.url], ['My journal', SITES.journal.url + 'journal'], [PROJECT, SITES.thefb.url], [SITES.registrar.name, SITES.registrar.url]]
 export default function Browser() {
   const req = useWM(w => w.url)
   const [h, setH] = useState({ list: [req.to], i: 0 })

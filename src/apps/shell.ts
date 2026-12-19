@@ -1,3 +1,4 @@
+import { ADDRESS, HALLS, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
 import { isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
 import type { Flags } from '../story/store'
 
@@ -20,11 +21,11 @@ cvs log FILE                       who changed what, and when
 who   whoami   date   history      small comforts
 clear                              start over`) }
     case 'pwd': return { out: t(cwd) }
-    case 'whoami': return { out: t('theo') }
+    case 'whoami': return { out: t(OWNER.id) }
     case 'date': return { out: t(now.toString().slice(0, 24).replace(/(\d{4}) (.*)/, '$2 EST $1')) }
     case 'history': return { out: history.map((h, i) => ({ text: `${String(i + 1).padStart(4)}  ${h}` })) }
     case 'clear': return { out: [], clear: true }
-    case 'who': return { out: t(`theo     tty1   Oct 28 20:13\npriya    pts/2  Oct 28 21:04  ${f.launched ? '(idle since 04:53)' : '(reading ledger.csv)'}`) }
+    case 'who': return { out: t(`${OWNER.id.padEnd(8)} tty1   Oct 28 20:13\n${PARTNER.id.padEnd(8)} pts/2  Oct 28 21:04  ${f.launched ? '(idle since 04:53)' : '(reading ledger.csv)'}`) }
     case 'cd': return isDir(path) ? { out: [], cwd: path } : { out: t(`cd: ${rest[0]}: no such directory`) }
     case 'ls': {
       if (isDir(path)) return { out: t(list(path, flags.includes('a')).join('   ') || '(nothing)') }
@@ -38,33 +39,33 @@ clear                              start over`) }
     }
     case 'perl': {
       if (!rest[0]) return { out: t('perl: give it a file') }
-      if (path !== HOME + '/commons/import.pl') return { out: t(`Can't open perl script "${rest[0]}"`) }
+      if (path !== HOME + `/${PROJECT}/import.pl`) return { out: t(`Can't open perl script "${rest[0]}"`) }
       if (f.imported) return { out: t('816 records already here. once was enough.') }
       return { effect: 'import', out: [
-        { text: 'Ashdown ....... 212 records', wait: 700 }, { text: 'Fenwick ....... 188 records', wait: 900 },
-        { text: 'Marlow ........ 240 records', wait: 900 }, { text: 'Quill ......... refused. trying the side door.', tone: 'hot', wait: 600 },
-        { text: 'Quill ......... 176 records', wait: 2000 }, { text: '816 people. none of them know yet.', tone: 'dim', wait: 700 },
+        { text: `${HALLS.kirkland} ....... 212 records`, wait: 700 }, { text: `${HALLS.fenwick} ....... 188 records`, wait: 900 },
+        { text: `${HALLS.marlow} ........ 240 records`, wait: 900 }, { text: `${HALLS.quill} ......... refused. trying the side door.`, tone: 'hot', wait: 600 },
+        { text: `${HALLS.quill} ......... 176 records`, wait: 2000 }, { text: '816 people. none of them know yet.', tone: 'dim', wait: 700 },
       ] }
     }
     case 'sh': {
       if (!rest[0]) return { out: t('sh: give it a file') }
-      if (path !== HOME + '/commons/launch.sh') return { out: t(`sh: ${rest[0]}: cannot open`) }
+      if (path !== HOME + `/${PROJECT}/launch.sh`) return { out: t(`sh: ${rest[0]}: cannot open`) }
       if (f.launched) return { out: t("it's already up. go to bed.") }
       if (!f.imported) return { out: [{ text: 'launch.sh: 0 people in the database. run import.pl first.', tone: 'hot' }] }
       return { effect: 'launch', out: [
-        { text: 'copying 7 files to /var/www/commons', wait: 700 }, { text: 'footer.inc: tidied', tone: 'dim', wait: 900 },
+        { text: `copying 7 files to /var/www/${PROJECT}`, wait: 700 }, { text: 'footer.inc: tidied', tone: 'dim', wait: 900 },
         { text: 'Stopping httpd:   [  OK  ]', wait: 800 }, { text: 'Starting httpd:   [  OK  ]', wait: 900 },
-        { text: 'http://commons.alden/ is up', wait: 600 }, { text: 'go to bed', tone: 'dim', wait: 900 },
+        { text: `${SITES.thefb.url} is up`, wait: 600 }, { text: 'go to bed', tone: 'dim', wait: 900 },
       ] }
     }
     case 'cvs': {
       if (rest[0] !== 'log' || !rest[1]) return { out: t('usage: cvs log FILE') }
       const p = resolve(cwd, rest[1])
-      if (p !== HOME + '/commons/footer.inc') return { out: t(read(p, f) === null ? `cvs: nothing known about ${rest[1]}` : `${rest[1]}\nrevision 1.1   author: theo\n  first version. also probably the last`) }
+      if (p !== HOME + `/${PROJECT}/footer.inc`) return { out: t(read(p, f) === null ? `cvs: nothing known about ${rest[1]}` : `${rest[1]}\nrevision 1.1   author: ${OWNER.id}\n  first version. also probably the last`) }
       const log = ['footer.inc']
-      if (f.credit === 'restored') log.push('revision 1.4   Oct 29 05:21   author: theo', '  put it back')
-      if (f.launched) log.push('revision 1.3   Oct 29 04:52   author: theo', '  tidy up', '  - built by Theo Lindqvist and Priya Raman', '  + built by Theo Lindqvist, Ashdown 3F')
-      log.push('revision 1.2   Oct 28 22:31   author: priya', '  fixed the spelling of my own name', 'revision 1.1   Oct 28 22:30   author: theo', '  both names')
+      if (f.credit === 'help') log.push(`revision 1.4   Oct 29 05:21   author: ${OWNER.id}`, '  for accuracy', `  + with help from ${PARTNER.short}`)
+      if (f.launched) log.push(`revision 1.3   Oct 29 04:52   author: ${OWNER.id}`, '  tidy up', `  - built by ${OWNER.full} and ${PARTNER.full}`, `  + built by ${OWNER.full}, ${ADDRESS}`)
+      log.push(`revision 1.2   Oct 28 22:31   author: ${PARTNER.id}`, '  fixed the spelling of my own name', `revision 1.1   Oct 28 22:30   author: ${OWNER.id}`, '  both names')
       return { out: log.map(text => ({ text, tone: text.startsWith('  -') ? 'hot' : undefined })) }
     }
     default: return { out: t(`${cmd}: command not found`) }

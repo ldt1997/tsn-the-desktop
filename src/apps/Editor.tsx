@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { ADDRESS, OWNER, PARTNER, PROJECT } from '../content/names'
+import { useEffect, useRef, useState } from 'react'
 import { HOME, read, tilde } from '../content/fs'
 import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 
-const C = HOME + '/commons/'
+const C = `${HOME}/${PROJECT}/`
 const base = ['TODO', 'index.php', 'profile.php', 'style.css', 'import.pl', 'launch.sh', 'footer.inc'].map(f => C + f)
 const token = /(\/\*.*?\*\/|\/\/.*$|^\s*#(?!\w{3,6}\b;).*$|\s# .*$|\s{3}#.*$)|("[^"]*"|'[^']*')|(\$\w+|@\w+)|\b(function|return|if|else|foreach|my|use|or|require|include|echo|null)\b/g
 
@@ -19,6 +20,19 @@ function Code({ text, plain }: { text: string; plain: boolean }) {
   })}</>
 }
 
+/** The owner starts to put the name back, and edits himself on the way. */
+const drafts = [`and ${PARTNER.full}`, `and ${PARTNER.first}`, 'and', `with ${PARTNER.full}`, 'with', `with help from ${PARTNER.full}`, `with help from ${PARTNER.short}`]
+function frames() {
+  const out: string[] = []
+  let cur = ''
+  for (const d of drafts) {
+    while (!d.startsWith(cur)) out.push(cur = cur.slice(0, -1))
+    while (cur !== d) out.push(cur = d.slice(0, cur.length + 1))
+    for (let i = 0; i < 9; i++) out.push(cur)
+  }
+  return out
+}
+
 export default function Editor() {
   const s = useStory(), file = useWM(w => w.file)
   const [path, setPath] = useState(file.path)
@@ -27,7 +41,20 @@ export default function Editor() {
   const source = path === C + 'index.php' || path === C + 'style.css'
   const { readSource } = s
   useEffect(() => { if (!source) return; const t = setTimeout(readSource, 4000); return () => clearTimeout(t) }, [source, readSource])
-  const text = read(path, s) ?? '(gone)'
+  const [typing, setTyping] = useState<string | null>(null), timer = useRef(0)
+  useEffect(() => () => clearInterval(timer.current), [])
+  const tryBack = () => {
+    if (typing !== null) return
+    const f = frames()
+    let i = 0
+    setTyping('')
+    timer.current = window.setInterval(() => {
+      if (i < f.length) return setTyping(f[i++])
+      clearInterval(timer.current); setTyping(null); useStory.getState().setCredit('help')
+    }, 55)
+  }
+  const saved = read(path, s) ?? '(gone)'
+  const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(ADDRESS, `${ADDRESS}<br>\n  ${typing}\u2588`) : saved
   const name = path.split('/').pop()!
   const footer = name === 'footer.inc' && s.launched
   return <div className="ed">
@@ -35,8 +62,8 @@ export default function Editor() {
     <div className="code mono" tabIndex={0}><Code text={text} plain={/TODO|\.txt|\.csv/.test(name)} /></div>
     <div className="mode mono">--:{footer && !s.credit ? '**' : '%%'}  {name}   {tilde(path)}   ({/php|inc/.test(name) ? 'PHP' : /pl$/.test(name) ? 'Perl' : 'Text'})</div>
     <div className="mini mono">{footer && !s.credit
-      ? <>Line 4 used to have two names. <button onClick={() => s.setCredit('restored')}>Put hers back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
-      : footer ? (s.credit === 'restored' ? 'Wrote footer.inc' : '(No changes need to be saved)')
+      ? typing !== null ? `${OWNER.first} is typing...` : <>Line 4 used to have two names. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
+      : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Accurate, technically' : '(No changes need to be saved)')
       : source && !s.sourceRead ? 'Reading...' : source ? 'the front page will look different now' : '\u00a0'}</div>
   </div>
 }

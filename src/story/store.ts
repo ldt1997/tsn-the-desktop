@@ -1,19 +1,20 @@
+import { OWNER } from '../content/names'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { beats } from './beats'
 
 export interface Flags {
   loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean
-  credit: null | 'restored' | 'left'
+  credit: null | 'help' | 'left'
 }
-export interface Msg { from: 'priya' | 'theo'; text: string }
+export interface Msg { from: 'partner' | 'owner'; text: string }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
 export interface Story extends Flags {
   entries: Entry[]; asked: string[]
   stageAt: number; chat: Msg[]; seen: string[]; awaiting: string | null; unread: number
   large: boolean; crt: boolean
   login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void
-  setCredit(c: 'restored' | 'left'): void
+  setCredit(c: 'help' | 'left'): void
   playBeat(id: string): void; reply(i: number): void; say(m: Msg[]): void; markRead(): void
   write(title: string, body: string): void; ask(id: string): void
   toggle(k: 'large' | 'crt'): void; reset(): void
@@ -37,14 +38,14 @@ export const useStory = create<Story>()(persist((set, get) => ({
     if (!b || get().seen.includes(id)) return
     set(s => ({
       seen: [...s.seen, id], awaiting: b.replies.length ? id : null, unread: s.unread + b.lines.length,
-      chat: [...s.chat, ...b.lines.map(text => ({ from: 'priya' as const, text }))],
+      chat: [...s.chat, ...b.lines.map(text => ({ from: 'partner' as const, text }))],
     }))
   },
   reply: i => {
     const r = beats.find(x => x.id === get().awaiting)?.replies[i]
     if (!r) return
-    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'theo', text: r.me }] }))
-    setTimeout(() => get().say(r.them.map(text => ({ from: 'priya', text }))), 1400)
+    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'owner', text: r.me }] }))
+    setTimeout(() => get().say(r.them.map(text => ({ from: 'partner', text }))), 1400)
   },
   say: m => set(s => ({ chat: [...s.chat, ...m], unread: s.unread + m.length })),
   markRead: () => { if (get().unread) set({ unread: 0 }) },
@@ -62,7 +63,11 @@ export const useStory = create<Story>()(persist((set, get) => ({
   ask: id => { if (get().launched && !get().asked.includes(id)) set(s => ({ asked: [...s.asked, id] })) },
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
   reset: () => set({ ...fresh }),
-}), { name: 'lantern-night', version: 1 }))
+}), { name: 'lantern-night', version: 3, migrate: (old, v) => {
+  if (v !== 2) return { ...fresh } as unknown as Story
+  const o = old as Omit<Story, 'chat'> & { chat: { from: string; text: string }[] }   // v2 stored names, v3 stores roles
+  return { ...o, chat: o.chat.map(m => ({ from: m.from === OWNER.id ? 'owner' : 'partner', text: m.text })) } as Story
+} }))
 
 /** Story time: every stage has its own hour, and the clock ticks forward from there. */
 const bases = [[28, 23, 42], [29, 0, 58], [29, 3, 20], [29, 4, 55]]

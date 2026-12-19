@@ -1,3 +1,4 @@
+import { PARTNER } from './names'
 import type { Flags } from '../story/store'
 export interface Slot { day: number; row: number; kind: string; text: string; note?: string; struck?: boolean }
 export const rows = ['9', '10', '11', '1', '3', '7', '11p']
@@ -25,10 +26,9 @@ export function slots(week: number, f: Flags): Slot[] {
     out.push({ day: 1, row: 4, kind: '', text: 'Course reg. opens', note: "it won't survive" }, { day: 1, row: 6, kind: 'cs', text: 'build it' })
     if (f.launched) out.push({ day: 2, row: 6, kind: 'cs', text: 'fix it' }, { day: 3, row: 6, kind: 'cs', text: 'fix it' })
   }
-  const dinner = { day: 3, row: 5, kind: 'p', text: 'Dinner w/ Priya' }
+  const dinner = { day: 3, row: 5, kind: 'p', text: `Dinner w/ ${PARTNER.first}` }
   if (week < 7) out.push({ ...dinner, struck: true, note: ['moved to next week', 'moved', 'moved. again.'][week - 4] })
-  else if (f.credit === 'restored') out.push({ ...dinner, note: 'theo pays' })
-  else if (f.launched) out.push({ ...dinner, struck: true, note: 'removed by priya' })
-  else out.push({ ...dinner, note: 'definitely' })
+  else if (f.credit) out.push({ ...dinner, struck: true, note: `removed by ${PARTNER.id}` })
+  else out.push({ ...dinner, note: f.launched ? 'still on?' : 'definitely' })
   return out
 }

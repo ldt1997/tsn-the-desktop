@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 const mem = new Map<string, string>()
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
+const { OWNER, PARTNER, PROJECT, STUDENTS } = await import('../content/names')
 const { useStory, stageOf, nightTime, members } = await import('./store')
 const { run, complete } = await import('../apps/shell')
 const { HOME, list, read, resolve, paths } = await import('../content/fs')
@@ -8,7 +9,7 @@ const { slots } = await import('../content/timetable')
 const { timeline } = await import('../sites/Page')
 const { answers, people } = await import('../content/people')
 const { clampPos, resizeRect } = await import('../system/windows')
-const C = HOME + '/commons', at = new Date(2003, 9, 28, 23, 42)
+const C = `${HOME}/${PROJECT}`, at = new Date(2003, 9, 28, 23, 42)
 const s = () => useStory.getState()
 const sh = (l: string, cwd = C) => run(l, cwd, s(), at, [])
 const text = (l: string, cwd = C) => sh(l, cwd).out.map(o => o.text).join('\n')
@@ -20,14 +21,14 @@ test('the night advances only in order', () => {
   expect(sh('./import.pl').effect).toBe('import'); s().finishImport(); expect(stageOf(s())).toBe(2)
   expect(sh('./launch.sh').effect).toBe('launch'); s().launch(); expect(stageOf(s())).toBe(3)
 })
-test('her name leaves the footer at launch and can come back everywhere', () => {
+test('his name leaves the footer at launch and only half returns', () => {
   const f = () => read(C + '/footer.inc', s())!
-  expect(f()).toContain('Priya'); s().finishImport(); s().launch(); expect(f()).not.toContain('Priya')
+  expect(f()).toContain(PARTNER.first); s().finishImport(); s().launch(); expect(f()).not.toContain(PARTNER.first)
   expect(text('cvs log footer.inc')).toContain('04:52')
-  expect(slots(7, s()).find(x => x.kind === 'p')?.note).toBe('removed by priya')
-  s().setCredit('restored'); s().setCredit('left'); expect(s().credit).toBe('restored')
-  expect(nightTime(3, s().stageAt).getMinutes()).toBe(21); expect(f()).toContain('Priya'); expect(text('cvs log footer.inc')).toContain('put it back')
-  expect(slots(7, s()).find(x => x.kind === 'p')?.struck).toBeUndefined()
+  expect(slots(7, s()).find(x => x.kind === 'p')?.note).toBe('still on?')
+  s().setCredit('help'); s().setCredit('left'); expect(s().credit).toBe('help')
+  expect(nightTime(3, s().stageAt).getMinutes()).toBe(21); expect(f()).toContain(`with help from ${PARTNER.short}`); expect(f()).not.toContain(PARTNER.first); expect(text('cvs log footer.inc')).toContain('for accuracy')
+  expect(slots(7, s()).find(x => x.kind === 'p')?.note).toBe(`removed by ${PARTNER.id}`)
 })
 test('a beat plays once and takes one reply', () => {
   s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(2); expect(s().unread).toBe(2)
@@ -47,9 +48,9 @@ test('visitor entries stay in order and in bounds', () => {
   const all = timeline(3, true, s().entries); expect(all.at(-1)!.title).toBe('late'); expect(all[3].body).toHaveLength(600)
 })
 test('doors can only be asked once the site is up, and only once', () => {
-  s().ask('june'); expect(s().asked).toEqual([])
-  s().finishImport(); s().launch(); s().ask('june'); s().ask('june'); expect(s().asked).toEqual(['june'])
-  for (const p of people) if (!['theo', 'priya'].includes(p.id)) expect(answers[p.id]).toBeDefined()
+  s().ask(STUDENTS.june.id); expect(s().asked).toEqual([])
+  s().finishImport(); s().launch(); s().ask(STUDENTS.june.id); s().ask(STUDENTS.june.id); expect(s().asked).toEqual([STUDENTS.june.id])
+  for (const p of people) if (![OWNER.id, PARTNER.id].includes(p.id)) expect(answers[p.id]).toBeDefined()
 })
 test('content has no dead ends', () => {
   for (const p of paths) expect(read(p, s())).toBeTruthy()
