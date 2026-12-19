@@ -34,7 +34,7 @@ export const APPS = {
 const site = (name: string, host: string) => ({ name, host, url: `http://${host}/` })
 export const SITES = {
   start: site(APPS.browser, `start.${OS.id}`),
-  journal: site(`${OWNER.last.toUpperCase()}, ${OWNER.initial}.`, `${OWNER.id}.${COLLEGE.id}`),
+  journal: site('Zuckonit', `${OWNER.id}.${COLLEGE.id}`),
   thefb: site('the[faceb00k]', `thefb.${COLLEGE.id}`),
   mash: site('facemash', `facemash.${COLLEGE.id}`),
   board: site('Ad Board', `adboard.${COLLEGE.id}`),

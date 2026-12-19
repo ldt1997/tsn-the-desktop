@@ -11,7 +11,7 @@ const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
 const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable')
 const { posts } = await import('../content/blog')
-const { timeline } = await import('../sites/Page')
+const { journalPage, timeline } = await import('../sites/Journal')
 const { answers, people, status } = await import('../content/people')
 const { clampPos, resizeRect, useWM } = await import('../system/windows')
 const M = `${HOME}/${MASH}`, C = `${HOME}/${PROJECT}`, at = new Date(2003, 9, 28, 23, 42)
@@ -149,4 +149,8 @@ test('nothing on the machine is dated after the clock', () => {
     }
   }
   expect(nightTime(4, 1, 1e12).getMinutes()).toBe(21)
+})
+test('every link in the journal bar has a page', () => {
+  for (const p of ['', 'journal', 'write', 'sent', 'search', 'help', 'about']) expect(journalPage(p)).not.toBeNull()
+  expect(journalPage('nope')).toBeNull(); expect(journalPage('constructor')).toBeNull()
 })
