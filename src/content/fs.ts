@@ -1,7 +1,7 @@
-import { COLLEGE, DEAN, ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
+import { HOME_DIR, COLLEGE, DEAN, ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
 import { stageOf, type Flags } from '../story/store'
 
-export const HOME = `/home/${OWNER.id}`
+export const HOME = HOME_DIR
 export const TRASH = HOME + '/.trash'
 /** Which project is on the desk: the one from the breakup, then the one that lasted. */
 export const workdir = (f: Flags) => `${HOME}/${f.imported ? PROJECT : MASH}`

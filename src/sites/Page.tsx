@@ -46,7 +46,7 @@ function Sent() {
 }
 function Journal() {
   const st = useStory(stageOf), done = useStory(s => !!s.credit), entries = useStory(s => s.entries)
-  return <div className="pg journal"><h1>Zuckonit</h1><p className="sub">corrections welcome. they will be corrected. <A to={J + 'write'}>write something</A></p>
+  return <div className="pg journal"><h1><i>Zuckonit</i></h1><p className="sub">corrections welcome. they will be corrected. <A to={J + 'write'}>write something</A></p>
     {timeline(st, done, entries).reverse().map((p, i, all) => <article key={all.length - i}><h2>{p.title}</h2><small>{p.day} {p.time}</small>{typeof p.body === 'string' ? <p className="own">{p.body}</p> : p.body.map(b => <p key={b}>{b}</p>)}{'link' in p && p.link && <p><A to={p.link.url}>{p.link.text}</A></p>}</article>)}</div>
 }
 /** The first site. There is nothing to vote on here, before or after. */

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { beats } from './story/beats'
 import { stageOf, useStory } from './story/store'
 import { Desktop, Handheld } from './system/Desktop'
+import { Pace } from './system/Note'
 import { Login } from './system/Login'
 import { useWM } from './system/windows'
 
@@ -17,5 +18,5 @@ export default function App() {
     const t = setTimeout(() => { playBeat(id); if (id === 'open' && !query.matches) useWM.getState().open('chat') }, delay)
     return () => clearTimeout(t)
   }, [id, delay, playBeat])
-  return <div className={`root ${s.large ? 'large' : ''} ${s.crt ? 'crt' : ''}`}>{!s.loggedIn ? <Login /> : small ? <Handheld /> : <Desktop />}</div>
+  return <div className={`root ${s.large ? 'large' : ''} ${s.crt ? 'crt' : ''}`}>{!s.loggedIn ? <Login /> : <><Pace />{small ? <Handheld /> : <Desktop />}</>}</div>
 }

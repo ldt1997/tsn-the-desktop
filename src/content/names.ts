@@ -6,6 +6,7 @@ const person = (first: string, last: string): Named => ({
 
 /** Whose computer it is. */
 export const OWNER = person('Mark', 'Zuck')
+export const HOME_DIR = `/home/${OWNER.id}`
 /** The friend who put up the money. */
 export const PARTNER = person('Eduardo', 'Saver')
 export const DEAN = person('Edith', 'Hollis')

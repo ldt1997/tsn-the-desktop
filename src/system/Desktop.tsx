@@ -2,8 +2,10 @@ import { OS, PARTNER } from '../content/names'
 import { Suspense, useEffect, useState } from 'react'
 import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
+import { nextStep, taskShown } from '../story/steps'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { Icon } from './icons'
+import { Note } from './Note'
 import { Wallpaper } from './Wallpaper'
 import { Window } from './Window'
 import { activeOf, useWM, type AppId } from './windows'
@@ -31,7 +33,10 @@ function startOver() {
 
 export function Desktop() {
   const s = useStory(), wm = useWM(), clock = useClock()
-  const [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState(false), [front, setFront] = useState(false)
+  const step = nextStep(s), side = `${step.id} ${taskShown(step, s.revealed)}`, [read, setRead] = useState(side)
+  const turned = side !== read && !s.noteAway && !front && wm.wins.some(w => !w.min)   // it changed, and a window may be covering it
+  const noteButton = () => { setRead(side); if (s.noteAway) { s.toggle('noteAway'); setFront(true) } else if (front || !wm.wins.some(w => !w.min)) { s.toggle('noteAway'); setFront(false) } else setFront(true) }
   const active = activeOf(wm.wins)
   useEffect(() => { if (active === 'chat' && s.unread) s.markRead() }, [active, s])
   useEffect(() => {
@@ -45,6 +50,7 @@ export function Desktop() {
   return <div className="desk">
     <Wallpaper stage={stageOf(s)} />
     <nav className="icons" aria-label="Desktop">{apps.filter(a => a.desk).map(a => <button key={a.id} onClick={() => open(a.id)}><Icon name={a.id} /><span>{a.label}{a.id === 'trash' && ` (${list(TRASH, s).length})`}</span></button>)}</nav>
+    {!s.noteAway && <Note front={front} onUse={() => { setRead(side); setFront(false) }} onClose={() => { setFront(false); s.toggle('noteAway') }} />}
     <main>{wm.wins.map(w => <Window key={w.id} win={w} active={w.id === active} />)}</main>
     <DateCard />
     {menu && <div className="start win"><div className="side">{OS.name}</div><div>
@@ -55,6 +61,7 @@ export function Desktop() {
       <button onClick={() => { wm.closeAll(); s.logout() }}>Log out</button></div></div>}
     <footer className="panel">
       <button className="btn startbtn" aria-expanded={menu} onClick={() => setMenu(!menu)}>✦ {OS.name}</button>
+      <button className={`btn ${s.noteAway ? '' : 'on'} ${turned ? 'flash' : ''}`} aria-pressed={!s.noteAway} onClick={noteButton}>Note</button>
       {wm.wins.map(w => <button key={w.id} className={`btn task ${w.id === active ? 'on' : ''} ${w.id === 'chat' && s.unread ? 'flash' : ''}`} onClick={() => w.id === active ? wm.minimize(w.id) : wm.focus(w.id)}>{appOf(w.id).title}{w.id === 'chat' && s.unread ? ` (${s.unread})` : ''}</button>)}
       {!chatOpen && s.unread > 0 && <button className="btn task flash" onClick={() => open('chat')}>{PARTNER.id} ({s.unread})</button>}
       <time className="sunk">{clock.time}<br />{clock.day}</time>
@@ -68,7 +75,7 @@ export function Handheld() {
   return <div className="hand">
     <header><span>{active ? appOf(active).label : OS.pocket}</span><span>{clock.time}</span></header>
     <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Suspense fallback={<p>Loading…</p>}><View /></Suspense></section> })}
-      {!active && <nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav>}</main>
+      {!active && <div className="home"><Note /><nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav></div>}</main>
     {s.unread > 0 && active !== 'chat' && <button className="toast" onClick={() => wm.open('chat')}><b>{PARTNER.id} ({s.unread})</b> {s.chat[s.chat.length - 1]?.text}</button>}
     <DateCard />
     <footer><button aria-label="Home" onClick={wm.home} /></footer>

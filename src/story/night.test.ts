@@ -1,9 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 const mem = new Map<string, string>()
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
-const { ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = await import('../content/names')
+const names = await import('../content/names')
+const { ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
 const { useStory, stageOf, nightTime, members } = await import('./store')
 const { beats } = await import('./beats')
+const { nextStep, onLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
 const { HOME, TRASH, list, read, resolve, paths } = await import('../content/fs')
 const { slots, weeksAt, thisWeek } = await import('../content/timetable')
@@ -91,4 +93,25 @@ test('clock, members and window bounds stay in range', () => {
   expect(members(3, 1, 1e12)).toBe(650); expect(members(1, 1)).toBe(2); expect(members(4, 1, 1)).toBeGreaterThan(1e6)
   expect(clampPos(-9999, -50, 400, 1280, 800)).toEqual({ x: -310, y: 0 })
   expect(resizeRect({ x: 100, y: 100, w: 400, h: 300 }, 'nw', 999, 999)).toEqual({ x: 240, y: 230, w: 260, h: 170 })
+})
+test('following only the hints finishes the story', () => {
+  const done: string[] = []
+  for (let i = 0; i < 4; i++) {
+    const step = nextStep(s()), r = run(step.cmd!, step.dir, s(), at, [])
+    done.push(step.id); expect(r.effect).toBe(['import', 'source', 'launch', 'expand'][i])
+    if ('file' in step.go) expect(read(step.go.file, s())).toBeTruthy()
+    steps[i]()
+  }
+  const credit = nextStep(s()); expect(credit.id).toBe('credit'); expect(text(credit.cmd!, credit.dir)).toContain('04:52')
+  s().setCredit('left'); expect(nextStep(s()).id).toBe('ask'); s().ask(ERICA.id); expect(nextStep(s()).id).toBe('wait')
+})
+test('the note leads somewhere before it gives the task, and never blocks it', () => {
+  const { SITES } = names
+  let step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
+  expect(onLead(step.lead!, 'browser', SITES.journal.url + 'journal')).toBe(true); expect(onLead(step.lead!, 'chat', SITES.journal.url)).toBe(false); expect(onLead(step.lead!, 'browser', SITES.mash.url)).toBe(false)
+  expect(run(step.cmd!, step.dir, s(), at, []).effect).toBe('import')
+  s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
+  to(1); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
+  s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
+  s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.lead!, 'chat', '')).toBe(true)
 })

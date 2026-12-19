@@ -18,6 +18,8 @@ export default function Browser() {
   const go = useCallback((u: string) => { setTick(t => t + 1); setH(x => ({ list: [...x.list.slice(0, x.i + 1), normalize(u)], i: x.i + 1 })) }, [])
   const last = useRef(req.n)
   useEffect(() => { if (req.n !== last.current) { last.current = req.n; go(req.to) } }, [req, go])
+  const setAt = useWM(w => w.setAt)
+  useEffect(() => setAt(url), [url, setAt])
   useEffect(() => {
     setAddr(url); setHover(''); setLoading(true); view.current?.scrollTo(0, 0)
     const t = setTimeout(() => setLoading(false), 900)

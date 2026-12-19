@@ -1,6 +1,7 @@
 import { MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME, list, workdir } from '../content/fs'
+import { nextStep, taskShown } from '../story/steps'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { complete, run, tilde, type Out } from './shell'
 
@@ -21,10 +22,11 @@ export default function Terminal() {
   const [at, setAt] = useState(0)
   const [busy, setBusy] = useState(false), heard = useRef(0)
   const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), timers = useRef<number[]>([])
+  const step = nextStep(s), hint = !s.noteAway && step.cmd && taskShown(step, s.revealed) ? cwd === step.dir ? step.cmd : `cd ${tilde(step.dir)}` : ''
   const add = (l: Line[]) => setLines(x => [...x, ...l].slice(-400))
 
   useEffect(() => { field.current?.focus({ preventScroll: true }); const t = timers.current; return () => t.forEach(clearTimeout) }, [])
-  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight) }, [lines, busy])
+  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight) }, [lines, busy, hint])
   useEffect(() => {
     if (!s.launched || busy) return
     const t = setInterval(() => { if (heard.current < ambient.length) add([{ text: ambient[heard.current++], tone: 'dim' }]); else clearInterval(t) }, 14000)
@@ -63,5 +65,6 @@ export default function Terminal() {
           if (d) { e.preventDefault(); const n = Math.max(0, Math.min(hist.length, at + d)); setAt(n); setInput(hist[n] ?? '') }
         }} />
     </form>
+    {hint && !busy && <button className="hint" onClick={() => { if (input === hint) submit(); else setInput(hint); field.current?.focus({ preventScroll: true }) }}>{input === hint ? '▸ press Enter, or click again to run it' : `▸ ${hint}`}</button>}
   </div>
 }

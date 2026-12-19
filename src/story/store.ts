@@ -11,16 +11,16 @@ export interface Entry { stage: number; day: string; time: string; title: string
 export interface Story extends Flags {
   entries: Entry[]; asked: string[]
   stageAt: number; chat: Msg[]; seen: string[]; awaiting: string | null; unread: number
-  large: boolean; crt: boolean
+  large: boolean; crt: boolean; noteAway: boolean; revealed: string | null
   login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void; expand(): void
   setCredit(c: 'help' | 'left'): void
   playBeat(id: string): void; reply(i: number): void; say(m: Msg[]): void; markRead(): void
-  write(title: string, body: string): void; ask(id: string): void
-  toggle(k: 'large' | 'crt'): void; reset(): void
+  write(title: string, body: string): void; ask(id: string): void; reveal(step: string): void
+  toggle(k: 'large' | 'crt' | 'noteAway'): void; reset(): void
 }
 export const fresh = {
   loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, credit: null,
-  stageAt: 0, chat: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false,
+  stageAt: 0, chat: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false, noteAway: false, revealed: null as string | null,
 }
 export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
@@ -61,6 +61,7 @@ export const useStory = create<Story>()(persist((set, get) => ({
     set({ entries: [...s.entries, entry].slice(-20) })
   },
   ask: id => { if (get().launched && !get().asked.includes(id)) set(s => ({ asked: [...s.asked, id] })) },
+  reveal: step => set({ revealed: step }),
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
   reset: () => set({ ...fresh }),
 // Version 4 moved the story from one night to fourteen months; older progress has no place in it. Display settings survive.
