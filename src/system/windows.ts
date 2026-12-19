@@ -1,4 +1,4 @@
-import { OWNER, PROJECT, SITES } from '../content/names'
+import { MASH, OWNER, SITES } from '../content/names'
 import { create } from 'zustand'
 
 export type AppId = 'browser' | 'terminal' | 'editor' | 'timetable' | 'files' | 'trash' | 'chat' | 'about'
@@ -18,7 +18,7 @@ const top = (w: Win[]) => Math.max(0, ...w.map(x => x.z)) + 1
 const patch = (id: AppId, p: Partial<Win>) => (s: WM) => ({ wins: s.wins.map(w => w.id === id ? { ...w, ...p } : w) })
 
 export const useWM = create<WM>((set, get) => ({
-  wins: [], url: { to: SITES.start.url, n: 0 }, file: { path: `/home/${OWNER.id}/${PROJECT}/TODO`, n: 0 },
+  wins: [], url: { to: SITES.start.url, n: 0 }, file: { path: `/home/${OWNER.id}/${MASH}/TODO`, n: 0 },
   open: id => {
     if (get().wins.some(w => w.id === id)) return get().focus(id)
     const [w, h] = sizes[id], k = get().wins.length

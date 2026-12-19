@@ -1,6 +1,6 @@
 # Lantern
 
-One dorm computer, one long night in October 2003. An unofficial, non-commercial tribute to the mood of *The Social Network* (2010), with its own people, places and words.
+One dorm computer, October 2003 to December 2004. An unofficial, non-commercial tribute to *The Social Network* (2010): the story follows the film, the words are original.
 
     npm install
     npm run dev      # local

@@ -7,7 +7,7 @@ export const apps: App[] = [
   { id: 'browser', label: APPS.browser, title: APPS.browser, desk: true, View: lazy(() => import('./Browser')) },
   { id: 'terminal', label: APPS.terminal, title: `${OWNER.id}@${OS.id} — ${APPS.terminal}`, desk: true, View: lazy(() => import('./Terminal')) },
   { id: 'editor', label: APPS.editor, title: APPS.editor, desk: true, View: lazy(() => import('./Editor')) },
-  { id: 'timetable', label: APPS.timetable, title: `${APPS.timetable} — ${OWNER.id} — Fall 2003`, desk: true, View: lazy(() => import('./Timetable')) },
+  { id: 'timetable', label: APPS.timetable, title: `${APPS.timetable} — ${OWNER.id}`, desk: true, View: lazy(() => import('./Timetable')) },
   { id: 'chat', label: APPS.chat, title: `${PARTNER.id} — ${APPS.chat}`, desk: true, View: lazy(() => import('./Chat')) },
   { id: 'trash', label: APPS.trash, title: APPS.trash, desk: true, View: lazy(() => import('./Files').then(m => ({ default: m.Trash }))) },
   { id: 'about', label: APPS.about, title: 'About this machine', desk: false, View: lazy(() => import('./About')) },

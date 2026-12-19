@@ -1,34 +1,59 @@
-import { PARTNER } from './names'
-import type { Flags } from '../story/store'
+import { DEAN, ERICA, MASH, PARTNER, SEAN } from './names'
+import { stageOf, type Flags } from '../story/store'
 export interface Slot { day: number; row: number; kind: string; text: string; note?: string; struck?: boolean }
 export const rows = ['9', '10', '11', '1', '3', '7', '11p']
-export const weeks = [
-  { n: 4, label: 'Oct 13 – Oct 17', first: 'Oct 13' }, { n: 5, label: 'Oct 20 – Oct 24', first: 'Oct 20' },
-  { n: 6, label: 'Oct 27 – Oct 31', first: 'Oct 27' }, { n: 7, label: 'Nov 3 – Nov 7', first: 'Nov 3' },
+interface Week { id: string; label: string; first: string; stage: number; attended: string }
+/** `stage` is when the page turns up in the book. */
+const all: Week[] = [
+  { id: 'oct13', label: 'Oct 13 – Oct 17, 2003', first: 'Oct 13', stage: 0, attended: 'most' },
+  { id: 'oct20', label: 'Oct 20 – Oct 24, 2003', first: 'Oct 20', stage: 0, attended: 'some' },
+  { id: 'oct27', label: 'Oct 27 – Oct 31, 2003', first: 'Oct 27', stage: 0, attended: 'two' },
+  { id: 'nov17', label: 'Nov 17 – Nov 21, 2003', first: 'Nov 17', stage: 0, attended: 'we will see' },
+  { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 1, attended: 'finals' },
+  { id: 'feb2', label: 'Feb 2 – Feb 6, 2004', first: 'Feb 2', stage: 2, attended: 'one, briefly' },
+  { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 4, attended: '0' },
 ]
-const notes: Record<number, Record<string, string>> = {
-  4: { '1-0': 'front row (by accident)', '3-0': 'ok that fresco was good', '2-1': 'went', '3-3': 'did the reading' },
-  5: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },
-  6: { '1-0': 'slides are online', '3-0': 'skip', '2-1': 'prof repeats himself', '4-1': 'quiz (easy)', '3-3': 'do reading??' },
-  7: { '1-0': 'is this still running', '3-0': 'build something so I don\'t have to read', '2-1': 'send someone' },
+export const weeksAt = (f: Flags) => all.filter(w => w.stage <= stageOf(f))
+/** The page the book falls open at. */
+export const thisWeek = (f: Flags) => [2, 4, 5, 5, 6][stageOf(f)]
+const notes: Record<string, Record<string, string>> = {
+  oct13: { '1-0': 'front row (by accident)', '3-0': 'ok that fresco was good', '2-1': 'went', '3-3': 'did the reading' },
+  oct20: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },
+  oct27: { '1-0': 'slides are online', '3-0': 'skip', '2-1': 'prof repeats himself', '4-1': 'quiz (easy)', '3-3': 'do reading??' },
+  nov17: { '1-0': 'is this still running', '3-0': 'skip', '2-1': 'send someone' },
+  feb2: { '0-1': 'left early. gave him the answer on the way out', '2-1': 'skip', '1-0': 'skip', '3-0': 'skip' },
 }
-export function slots(week: number, f: Flags): Slot[] {
-  const out: Slot[] = []
-  const add = (day: number, row: number, kind: string, text: string) => out.push({ day, row, kind, text, note: notes[week][`${day}-${row}`] })
-  if (week === 7 && f.launched) {
-    for (let d = 0; d < 5; d++) out.push({ day: d, row: 6, kind: 'cs', text: 'server', note: d === 2 ? 'server again' : undefined })
-  } else {
-    add(1, 0, 'art', 'ART 107 Ruins & Empires'); add(3, 0, 'art', 'ART 107')
-    for (const d of [0, 2, 4]) { add(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems'); add(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
-    add(1, 3, 'ling', 'LING 12 Seminar'); add(3, 3, 'ling', 'LING 12')
+export function slots(week: string, f: Flags): Slot[] {
+  const out: Slot[] = [], done = stageOf(f)
+  const put = (day: number, row: number, kind: string, text: string, note?: string, struck?: boolean) => out.push({ day, row, kind, text, note: note ?? notes[week]?.[`${day}-${row}`], struck })
+  const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${PARTNER.first}`, note, struck)
+  if (week === 'nov29') {
+    for (let d = 0; d < 5; d++) put(d, 6, 'cs', 'server', d === 2 ? 'server again' : undefined)
+    put(1, 4, '', `lawyers, ${SEAN.first}`, 'papers for E to sign'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
+    dinner(f.credit ? `removed by ${PARTNER.id}` : 'still on?', !!f.credit)
+    return out
   }
-  if (week === 6) {
-    out.push({ day: 1, row: 4, kind: '', text: 'Course reg. opens', note: "it won't survive" }, { day: 1, row: 6, kind: 'cs', text: 'build it' })
-    if (f.launched) out.push({ day: 2, row: 6, kind: 'cs', text: 'fix it' }, { day: 3, row: 6, kind: 'cs', text: 'fix it' })
+  if (week === 'jan12') {
+    put(0, 6, 'cs', 'the site'); put(1, 6, 'cs', 'the site'); put(2, 6, 'art', 'study for ART 107', "build something so I don't have to read")
+    put(3, 0, 'art', 'ART 107 FINAL', done > 1 ? 'fine. they wrote my notes' : undefined)
+    put(4, 3, '', 'the twins', 'say: problem set'); dinner('moved to after launch')
+    return out
   }
-  const dinner = { day: 3, row: 5, kind: 'p', text: `Dinner w/ ${PARTNER.first}` }
-  if (week < 7) out.push({ ...dinner, struck: true, note: ['moved to next week', 'moved', 'moved. again.'][week - 4] })
-  else if (f.credit) out.push({ ...dinner, struck: true, note: `removed by ${PARTNER.id}` })
-  else out.push({ ...dinner, note: f.launched ? 'still on?' : 'definitely' })
+  put(1, 0, 'art', 'ART 107 Ruins & Empires'); put(3, 0, 'art', 'ART 107')
+  for (const d of [0, 2, 4]) { put(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems'); put(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
+  put(1, 3, 'ling', 'LING 12 Seminar'); put(3, 3, 'ling', 'LING 12')
+  if (week === 'oct13') dinner('moved to next week')
+  if (week === 'oct20') dinner('moved')
+  if (week === 'oct27') {
+    put(1, 5, '', `${ERICA.first}, the usual place`, 'she left first'); put(1, 6, 'cs', MASH)
+    dinner(done ? 'he came over tuesday. counts' : 'moved. again.')
+  }
+  if (week === 'nov17') {
+    if (done) { put(2, 4, '', 'Ad. Board', `Dean ${DEAN.last}. wear shoes`); dinner('moved. he waited outside the hearing instead') } else dinner('definitely', false)
+  }
+  if (week === 'feb2') {
+    put(2, 6, 'cs', f.launched ? 'up' : 'launch'); if (f.launched) { put(3, 6, 'cs', 'watch it'); put(4, 6, 'cs', 'watch it') }
+    dinner(f.launched ? 'moved. he was nice about it' : 'celebrate??', f.launched)
+  }
   return out
 }

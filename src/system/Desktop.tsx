@@ -1,5 +1,6 @@
 import { OS, PARTNER } from '../content/names'
 import { Suspense, useEffect, useState } from 'react'
+import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { Icon } from './icons'
@@ -13,8 +14,18 @@ export function useClock() {
   const d = nightTime(stageOf(s), s.stageAt)
   return { time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), day: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') }
 }
+/** Says when the story has moved, without getting in the way. */
+function DateCard() {
+  const stage = useStory(stageOf), [shown, setShown] = useState(stage), [on, setOn] = useState(false)
+  useEffect(() => {
+    if (stage === shown) return
+    setShown(stage); setOn(stage > shown)
+  }, [stage, shown])
+  useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 4500); return () => clearTimeout(t) }, [on, shown])
+  return <div className="datecard" role="status">{on && <span>{nightTime(stage, 0).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>}</div>
+}
 function startOver() {
-  if (!confirm('Start the night over? Your progress will be cleared.')) return
+  if (!confirm('Start over from October? Your progress will be cleared.')) return
   useWM.getState().closeAll(); useStory.getState().reset()
 }
 
@@ -33,13 +44,14 @@ export function Desktop() {
   const chatOpen = wm.wins.some(w => w.id === 'chat')
   return <div className="desk">
     <Wallpaper stage={stageOf(s)} />
-    <nav className="icons" aria-label="Desktop">{apps.filter(a => a.desk).map(a => <button key={a.id} onClick={() => open(a.id)}><Icon name={a.id} /><span>{a.label}{a.id === 'trash' && ' (3)'}</span></button>)}</nav>
+    <nav className="icons" aria-label="Desktop">{apps.filter(a => a.desk).map(a => <button key={a.id} onClick={() => open(a.id)}><Icon name={a.id} /><span>{a.label}{a.id === 'trash' && ` (${list(TRASH, s).length})`}</span></button>)}</nav>
     <main>{wm.wins.map(w => <Window key={w.id} win={w} active={w.id === active} />)}</main>
+    <DateCard />
     {menu && <div className="start win"><div className="side">{OS.name}</div><div>
       {apps.map(a => <button key={a.id} onClick={() => open(a.id)}>{a.label}</button>)}<hr />
       <button aria-pressed={s.large} onClick={() => s.toggle('large')}>{s.large ? '✓ ' : ''}Larger text</button>
       <button aria-pressed={s.crt} onClick={() => s.toggle('crt')}>{s.crt ? '✓ ' : ''}Old monitor</button><hr />
-      <button onClick={startOver}>Start the night over…</button>
+      <button onClick={startOver}>Start over from October…</button>
       <button onClick={() => { wm.closeAll(); s.logout() }}>Log out</button></div></div>}
     <footer className="panel">
       <button className="btn startbtn" aria-expanded={menu} onClick={() => setMenu(!menu)}>✦ {OS.name}</button>
@@ -58,6 +70,7 @@ export function Handheld() {
     <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Suspense fallback={<p>Loading…</p>}><View /></Suspense></section> })}
       {!active && <nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav>}</main>
     {s.unread > 0 && active !== 'chat' && <button className="toast" onClick={() => wm.open('chat')}><b>{PARTNER.id} ({s.unread})</b> {s.chat[s.chat.length - 1]?.text}</button>}
+    <DateCard />
     <footer><button aria-label="Home" onClick={wm.home} /></footer>
   </div>
 }

@@ -1,11 +1,12 @@
-import { ADDRESS, OWNER, PARTNER, PROJECT } from '../content/names'
+import { MASH, OWNER, PARTNER, PROJECT } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
-import { HOME, read, tilde } from '../content/fs'
+import { FULL_CREDIT, HOME, OWN_CREDIT, read, tilde } from '../content/fs'
 import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 
 const C = `${HOME}/${PROJECT}/`
-const base = ['TODO', 'index.php', 'profile.php', 'style.css', 'import.pl', 'launch.sh', 'footer.inc'].map(f => C + f)
+const mash = ['TODO', 'index.php', 'rank.txt', 'import.pl'].map(f => `${HOME}/${MASH}/${f}`)
+const main = ['TODO', 'index.php', 'profile.php', 'style.css', 'launch.sh', 'expand.sh', 'footer.inc'].map(f => C + f)
 const token = /(\/\*.*?\*\/|\/\/.*$|^\s*#(?!\w{3,6}\b;).*$|\s# .*$|\s{3}#.*$)|("[^"]*"|'[^']*')|(\$\w+|@\w+)|\b(function|return|if|else|foreach|my|use|or|require|include|echo|null)\b/g
 
 function Code({ text, plain }: { text: string; plain: boolean }) {
@@ -21,7 +22,7 @@ function Code({ text, plain }: { text: string; plain: boolean }) {
 }
 
 /** The owner starts to put the name back, and edits himself on the way. */
-const drafts = [`and ${PARTNER.full}`, `and ${PARTNER.first}`, 'and', `with ${PARTNER.full}`, 'with', `with help from ${PARTNER.full}`, `with help from ${PARTNER.short}`]
+const drafts = [FULL_CREDIT, `${PARTNER.full}, co-founder`, PARTNER.full, `with ${PARTNER.full}`, 'with', `with help from ${PARTNER.full}`, `with help from ${PARTNER.short}`]
 function frames() {
   const out: string[] = []
   let cur = ''
@@ -35,12 +36,20 @@ function frames() {
 
 export default function Editor() {
   const s = useStory(), file = useWM(w => w.file)
-  const [path, setPath] = useState(file.path)
-  const [bufs, setBufs] = useState(base)
-  useEffect(() => { setPath(file.path); setBufs(b => b.includes(file.path) ? b : [...b, file.path]) }, [file])
-  const source = path === C + 'index.php' || path === C + 'style.css'
+  const base = s.imported ? main.filter(p => read(p, s) !== null) : mash
+  const [path, setPath] = useState(file.n ? file.path : base[0])
+  const [extra, setExtra] = useState<string[]>([])
+  const opened = useRef(0)
+  useEffect(() => {
+    if (file.n === opened.current) return
+    opened.current = file.n; setPath(file.path); setExtra(b => b.includes(file.path) ? b : [...b, file.path])
+  }, [file])
+  const was = useRef(s.imported)
+  useEffect(() => { if (was.current !== s.imported) { was.current = s.imported; setPath((s.imported ? main : mash)[0]); setExtra([]) } }, [s.imported])
+  const bufs = [...base, ...extra.filter(p => !base.includes(p) && read(p, s) !== null)]
+  const source = s.imported && path === C + 'index.php'
   const { readSource } = s
-  useEffect(() => { if (!source) return; const t = setTimeout(readSource, 4000); return () => clearTimeout(t) }, [source, readSource])
+  useEffect(() => { if (!source) return; const t = setTimeout(readSource, 7000); return () => clearTimeout(t) }, [source, readSource])
   const [typing, setTyping] = useState<string | null>(null), timer = useRef(0)
   useEffect(() => () => clearInterval(timer.current), [])
   const tryBack = () => {
@@ -54,16 +63,16 @@ export default function Editor() {
     }, 55)
   }
   const saved = read(path, s) ?? '(gone)'
-  const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(ADDRESS, `${ADDRESS}<br>\n  ${typing}\u2588`) : saved
+  const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(OWN_CREDIT, `${OWN_CREDIT}<br>\n  ${typing}\u2588`) : saved
   const name = path.split('/').pop()!
-  const footer = name === 'footer.inc' && s.launched
+  const footer = name === 'footer.inc' && s.expanded
   return <div className="ed">
     <div className="bufs" role="tablist" aria-label="Buffers">{bufs.map(b => <button key={b} role="tab" aria-selected={b === path} onClick={() => setPath(b)}>{b.split('/').pop()}</button>)}</div>
     <div className="code mono" tabIndex={0}><Code text={text} plain={/TODO|\.txt|\.csv/.test(name)} /></div>
     <div className="mode mono">--:{footer && !s.credit ? '**' : '%%'}  {name}   {tilde(path)}   ({/php|inc/.test(name) ? 'PHP' : /pl$/.test(name) ? 'Perl' : 'Text'})</div>
     <div className="mini mono">{footer && !s.credit
-      ? typing !== null ? `${OWNER.first} is typing...` : <>Line 4 used to have two names. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
+      ? typing !== null ? `${OWNER.first} is typing...` : <>There used to be a line 5. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
       : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Accurate, technically' : '(No changes need to be saved)')
-      : source && !s.sourceRead ? 'Reading...' : source ? 'the front page will look different now' : '\u00a0'}</div>
+      : source && !s.sourceRead ? 'Reading...' : source ? 'It took three weeks to see it. One new function in profile.php' : '\u00a0'}</div>
   </div>
 }

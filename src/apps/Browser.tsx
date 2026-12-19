@@ -1,10 +1,12 @@
-import { PROJECT, SITES } from '../content/names'
+import { MASH, PROJECT, SITES } from '../content/names'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Nav, Page, normalize } from '../sites/Page'
+import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 
-const marks = [['Start', SITES.start.url], ['My journal', SITES.journal.url + 'journal'], [PROJECT, SITES.thefb.url], [SITES.registrar.name, SITES.registrar.url]]
 export default function Browser() {
+  const imported = useStory(s => s.imported)
+  const marks = [['Start', SITES.start.url], ['My journal', SITES.journal.url + 'journal'], imported ? [PROJECT, SITES.thefb.url] : [MASH, SITES.mash.url], [SITES.board.name, SITES.board.url]]
   const req = useWM(w => w.url)
   const [h, setH] = useState({ list: [req.to], i: 0 })
   const url = h.list[h.i]

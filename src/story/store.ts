@@ -1,44 +1,44 @@
-import { OWNER } from '../content/names'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { beats } from './beats'
 
 export interface Flags {
-  loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean
+  loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean; expanded: boolean
   credit: null | 'help' | 'left'
 }
-export interface Msg { from: 'partner' | 'owner'; text: string }
+export interface Msg { from: 'partner' | 'owner' | 'date'; text: string }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
 export interface Story extends Flags {
   entries: Entry[]; asked: string[]
   stageAt: number; chat: Msg[]; seen: string[]; awaiting: string | null; unread: number
   large: boolean; crt: boolean
-  login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void
+  login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void; expand(): void
   setCredit(c: 'help' | 'left'): void
   playBeat(id: string): void; reply(i: number): void; say(m: Msg[]): void; markRead(): void
   write(title: string, body: string): void; ask(id: string): void
   toggle(k: 'large' | 'crt'): void; reset(): void
 }
 export const fresh = {
-  loggedIn: false, sourceRead: false, imported: false, launched: false, credit: null,
+  loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, credit: null,
   stageAt: 0, chat: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false,
 }
-export const stageOf = (f: Flags) => f.launched ? 3 : f.imported ? 2 : f.sourceRead ? 1 : 0
+export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
 export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
   login: () => set(s => ({ loggedIn: true, stageAt: s.stageAt || Date.now() })),
   logout: () => set({ loggedIn: false }),
-  readSource: () => { if (!get().sourceRead) set(s => ({ sourceRead: true, stageAt: s.imported ? s.stageAt : Date.now() })) },
-  finishImport: () => { if (!get().imported) set({ sourceRead: true, imported: true, stageAt: Date.now() }) },
-  launch: () => { if (get().imported && !get().launched) set({ launched: true, stageAt: Date.now() }) },
-  setCredit: credit => { if (get().launched && !get().credit) set(s => ({ credit, stageAt: Math.min(s.stageAt, Date.now() - 26 * 60000) })) }, // the clock moves on to 5:21
+  readSource: () => { if (get().imported && !get().sourceRead) set({ sourceRead: true, stageAt: Date.now() }) },
+  finishImport: () => { if (!get().imported) set({ imported: true, stageAt: Date.now() }) },
+  launch: () => { if (get().sourceRead && !get().launched) set({ launched: true, stageAt: Date.now() }) },
+  expand: () => { if (get().launched && !get().expanded) set({ expanded: true, stageAt: Date.now() }) },
+  setCredit: credit => { if (get().expanded && !get().credit) set(s => ({ credit, stageAt: Math.min(s.stageAt, Date.now() - 26 * 60000) })) }, // the clock moves on to 5:21
   playBeat: id => {
     const b = beats.find(x => x.id === id)
     if (!b || get().seen.includes(id)) return
     set(s => ({
       seen: [...s.seen, id], awaiting: b.replies.length ? id : null, unread: s.unread + b.lines.length,
-      chat: [...s.chat, ...b.lines.map(text => ({ from: 'partner' as const, text }))],
+      chat: [...s.chat, { from: 'date', text: b.date }, ...b.lines.map(text => ({ from: 'partner' as const, text }))],
     }))
   },
   reply: i => {
@@ -54,8 +54,8 @@ export const useStory = create<Story>()(persist((set, get) => ({
     if (!text) return
     const s = get(), d = nightTime(stageOf(s), s.stageAt)
     const entry = {
-      stage: s.credit ? 4 : stageOf(s), body: text, title: title.trim().slice(0, 60) || 'Untitled, on purpose',
-      day: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      stage: s.credit ? 5 : stageOf(s), body: text, title: title.trim().slice(0, 60) || 'Untitled, on purpose',
+      day: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '').toLowerCase(),
     }
     set({ entries: [...s.entries, entry].slice(-20) })
@@ -63,18 +63,20 @@ export const useStory = create<Story>()(persist((set, get) => ({
   ask: id => { if (get().launched && !get().asked.includes(id)) set(s => ({ asked: [...s.asked, id] })) },
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
   reset: () => set({ ...fresh }),
-}), { name: 'lantern-night', version: 3, migrate: (old, v) => {
-  if (v !== 2) return { ...fresh } as unknown as Story
-  const o = old as Omit<Story, 'chat'> & { chat: { from: string; text: string }[] }   // v2 stored names, v3 stores roles
-  return { ...o, chat: o.chat.map(m => ({ from: m.from === OWNER.id ? 'owner' : 'partner', text: m.text })) } as Story
+// Version 4 moved the story from one night to fourteen months; older progress has no place in it. Display settings survive.
+}), { name: 'lantern-night', version: 4, migrate: old => {
+  const o = (old ?? {}) as Partial<Story>
+  return { ...fresh, large: !!o.large, crt: !!o.crt } as unknown as Story
 } }))
 
-/** Story time: every stage has its own hour, and the clock ticks forward from there. */
-const bases = [[28, 23, 42], [29, 0, 58], [29, 3, 20], [29, 4, 55]]
+/** Story time: every stage has its own date, and the clock ticks forward from there. */
+const bases: [number, number, number, number, number][] = [[2003, 9, 28, 23, 42], [2004, 0, 11, 22, 10], [2004, 1, 4, 18, 45], [2004, 1, 4, 22, 5], [2004, 11, 1, 4, 55]]
 export function nightTime(stage: number, stageAt: number, now = Date.now()) {
-  const [d, h, m] = bases[stage]
+  const [y, mo, d, h, m] = bases[stage]
   const gone = stageAt ? Math.min(59, Math.max(0, Math.floor((now - stageAt) / 60000))) : 0
-  return new Date(2003, 9, d, h, m + gone)
+  return new Date(y, mo, d, h, m + gone)
 }
-export const members = (launched: boolean, stageAt: number, now = Date.now()) =>
-  launched ? Math.min(1904, 412 + Math.floor(Math.max(0, now - stageAt) / 2500) * 3) : 2
+export const members = (stage: number, stageAt: number, now = Date.now()) => {
+  const ticks = Math.floor(Math.max(0, now - stageAt) / 2500)
+  return stage > 3 ? 1000046 + Math.min(4000, ticks) * 3 : stage > 2 ? Math.min(650, 5 + ticks * 4) : 2
+}

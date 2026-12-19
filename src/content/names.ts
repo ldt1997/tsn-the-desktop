@@ -6,9 +6,12 @@ const person = (first: string, last: string): Named => ({
 
 /** Whose computer it is. */
 export const OWNER = person('Mark', 'Zuck')
-/** The friend who paid for the server. */
+/** The friend who put up the money. */
 export const PARTNER = person('Eduardo', 'Saver')
 export const DEAN = person('Edith', 'Hollis')
+/** The breakup that starts it. She never answers. */
+export const ERICA = person('Erica', 'Albright')
+export const SEAN = person('Sean', 'Park')
 
 export const STUDENTS = {
   imogen: person('Imogen', 'Vale'), desmond: person('Desmond', 'Achebe'), tobias: person('Tobias', 'Renn'),
@@ -18,7 +21,7 @@ export const STUDENTS = {
 
 export const COLLEGE = { name: 'Harward University', short: 'Harward', id: 'harward' }
 export const HALLS = { kirkland: 'Kirkland', fenwick: 'Fenwick', marlow: 'Marlow', quill: 'Quill' }
-export const ROOM = '3F'
+export const ROOM = 'H33'
 export const ADDRESS = `${HALLS.kirkland} ${ROOM}`
 
 export const OS = { name: 'Lantern', id: 'lantern', full: 'Lantern Linux 3', pocket: 'Lantern Pocket' }
@@ -32,7 +35,10 @@ export const SITES = {
   start: site(APPS.browser, `start.${OS.id}`),
   journal: site(`${OWNER.last.toUpperCase()}, ${OWNER.initial}.`, `${OWNER.id}.${COLLEGE.id}`),
   thefb: site('the[faceb00k]', `thefb.${COLLEGE.id}`),
-  registrar: site('Registrar', `registrar.${COLLEGE.id}`),
+  mash: site('facemash', `facemash.${COLLEGE.id}`),
+  board: site('Ad Board', `adboard.${COLLEGE.id}`),
 }
 /** The campus site's working name: its folder, bookmark and first draft. */
 export const PROJECT = 'thefb'
+/** What he built first, the night she left. */
+export const MASH = 'facemash'

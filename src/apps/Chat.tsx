@@ -12,7 +12,7 @@ export default function Chat() {
   return <div className="chat">
     <div className="sunk log" role="log" aria-label={`Messages with ${PARTNER.first}`}>
       {!s.chat.length && <i>{PARTNER.id} is online</i>}
-      {s.chat.map((m, i) => <p key={i}><b className={m.from}>{(m.from === 'owner' ? OWNER : PARTNER).id}:</b> {m.text}</p>)}
+      {s.chat.map((m, i) => m.from === 'date' ? <p key={i} className="date">{m.text}</p> : <p key={i}><b className={m.from}>{(m.from === 'owner' ? OWNER : PARTNER).id}:</b> {m.text}</p>)}
       <div ref={end} />
     </div>
     <div className="replies">{b ? b.replies.map((r, i) => <button className="btn" key={i} onClick={() => s.reply(i)}>{r.me}</button>)

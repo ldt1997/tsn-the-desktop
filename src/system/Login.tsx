@@ -1,4 +1,4 @@
-import { ADDRESS, HALLS, OS, OWNER, PARTNER } from '../content/names'
+import { ADDRESS, HALLS, OS, PARTNER } from '../content/names'
 import { useEffect, useState } from 'react'
 import { useStory } from '../story/store'
 
@@ -19,7 +19,7 @@ export function Login() {
   return <main className="login">
     <form className="win active" autoComplete="off" onSubmit={e => { e.preventDefault(); if (pw.trim().toLowerCase() === HALLS.kirkland.toLowerCase()) login(); else { setBad(true); setPw('') } }}>
       <div className="bar"><b>Welcome to {OS.id}</b></div>
-      <div className="lg"><h1>markz</h1><p>{ADDRESS}</p>
+      <div className="lg"><h1>mzucker</h1><p>{ADDRESS}</p>
         <label>Password <input autoFocus className="sunk mask" value={pw} autoComplete="off" autoCapitalize="off" onChange={e => setPw(e.target.value)} /></label>
         <p role="status">{bad ? 'No. Read the sticky note.' : '\u00a0'}</p>
         <div><button type="button" className="btn" onClick={login}>Just let me in</button> <button className="btn">Log in</button></div></div>

@@ -1,31 +1,42 @@
-import { HALLS, OWNER } from '../content/names'
-import type { Flags } from './store'
+import { OWNER, SEAN } from '../content/names'
+import { stageOf, type Flags } from './store'
 
 export interface Reply { me: string; them: string[] }
-export interface Beat { id: string; when: (f: Flags) => boolean; delay: number; lines: string[]; replies: Reply[] }
+export interface Beat { id: string; stage: number; date: string; when: (f: Flags) => boolean; delay: number; lines: string[]; replies: Reply[] }
+const at = (n: number) => (f: Flags) => f.loggedIn && stageOf(f) === n
 
-/** The partner's side of the night. Each beat fires once, when its condition first holds. */
+/** The partner's side of the story. Each beat fires once, while its stage lasts. An unanswered beat gives way when the stage moves on. */
 export const beats: Beat[] = [
-  { id: 'open', when: f => f.loggedIn, delay: 3000,
-    lines: ['registration is down for the whole school', "please tell me that isn't you"],
+  { id: 'open', stage: 0, date: 'Oct 28, 2003', when: at(0), delay: 3000,
+    lines: ['i read the journal', 'are you ok'],
     replies: [
-      { me: 'It fell over by itself. I only watched.', them: ['watched how closely', 'never mind. what are you building', 'your journal says "by breakfast" which is how i know to worry'] },
-      { me: 'Define "you".', them: ['the person who owes me for a server', 'i read the journal. go to sleep or finish it, not the thing in between'] },
+      { me: "I'm fine. I need the thing you use to rank chess players.", them: ['i asked about you', "ok. it's in rank.txt. i'll put it on your window too, i'm already on the stairs", `who are we ranking. ${OWNER.id}. who are we ranking`] },
+      { me: "She misquoted me. I'm building something.", them: ["that's not what i asked", 'building what', "the journal says two pictures, pick one. i don't love that. i'm coming over anyway"] },
     ] },
-  { id: 'imported', when: f => f.imported, delay: 3500,
-    lines: [`a guy in ${HALLS.quill.toLowerCase()} says their hall server just made a noise`, `${OWNER.id}. did we ask them`],
+  { id: 'january', stage: 1, date: 'Jan 11, 2004', when: at(1), delay: 5000,
+    lines: ['the thousand is in the account. seventy thirty, like we said', 'also i got through another round at the phoenix. you can say congratulations'],
     replies: [
-      { me: 'Asking takes a week. It took twenty-five seconds.', them: ["that's not the argument you think it is", 'does it work though'] },
-      { me: 'We?', them: ['yes. we. i paid for the box it runs on', 'does it work though'] },
+      { me: "Congratulations. They had to take somebody.", them: ["i'm going to hear the first word of that and stop", 'so what does a cfo do tonight', "you said there's a note in index.php. go read your own note"] },
+      { me: 'Is the thousand in the account or going in the account?', them: ['in. i said in', 'you could try the congratulations one more time', "never mind. you left a note in index.php. start there"] },
     ] },
-  { id: 'launched', when: f => f.launched, delay: 5000,
-    lines: ["it's up. i'm looking at it", "it's good. it's actually really good", 'i scrolled all the way to the bottom'],
+  { id: 'launched', stage: 3, date: 'Feb 4, 2004', when: at(3), delay: 5000,
+    lines: ["it's up. i'm looking at it", 'i scrolled all the way to the bottom', "co-founder. cfo. it's my whole name. i'm going to show my father this"],
     replies: [
-      { me: "It's a footer. Nobody reads footers.", them: ['i did'] },
-      { me: 'I was tidying.', them: ['at 4:52 in the morning', "footer.inc is still open in your editor. i'm not going to ask twice"] },
+      { me: "It's a footer. Nobody reads footers.", them: ['i did', "i've sent it to everyone at the phoenix. now can we talk about advertisers"] },
+      { me: 'You paid for it. It would be inaccurate to leave you out.', them: ["that's the nicest thing you've ever said to me and it was about accuracy", "i can get us meetings. advertisers. you'd have to wear shoes"] },
     ] },
-  { id: 'help', when: f => f.credit === 'help', delay: 3000,
-    lines: ['"with help from"', 'you typed my whole name first. the page was open. i watched it get shorter', 'keep the server. i took thursday off the calendar'], replies: [] },
-  { id: 'left', when: f => f.credit === 'left', delay: 3000,
-    lines: ['i refreshed it for half an hour. in case it was a mistake', 'i took thursday off the calendar so you don\'t have to move it', 'the server is paid through june. after that, ask whoever is in the footer'], replies: [] },
+  { id: 'letter', stage: 4, date: 'Feb 19, 2004', when: at(4), delay: 1500,
+    lines: ["there's a lawyer's letter on your desk. it's ten days old", 'who are the twins and why do they think this is theirs', 'i am the cfo. you have to tell me these things'], replies: [] },
+  { id: 'summer', stage: 4, date: 'Jul 29, 2004', when: at(4), delay: 2500,
+    lines: ['i landed an hour ago. it is raining. you said you would be here', `${SEAN.id} opened the door. ${SEAN.id} told me how the company is doing. my company`, "i've put eighteen thousand more in and i found out about a meeting from a houseguest", 'i froze the account. now you have a reason to call me'], replies: [] },
+  { id: 'out', stage: 4, date: 'Dec 1, 2004', when: at(4), delay: 3500,
+    lines: ['they told me to come out for the party. then they handed me a piece of paper', 'i had thirty-four percent. now it says point zero three', 'nobody else went down. i checked every line. just me', "and i'm not at the bottom of the page anymore"],
+    replies: [
+      { me: 'You signed the papers.', them: ['i thought they were our lawyers', "i didn't read it like a stranger because i didn't think i was one", "footer.inc. it's one line. you know what it used to say"] },
+      { me: 'You froze the account.', them: ['for a day. so you would pick up the phone', 'you could have been angry at me. you had it notarized instead', "footer.inc. it's one line. you know what it used to say"] },
+    ] },
+  { id: 'help', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'help', delay: 3000,
+    lines: ['"with help from"', 'you typed my whole name first. the page was open. i watched it get shorter', "my lawyer is going to ask who wrote that line. i'm going to enjoy telling them it took you seven tries"], replies: [] },
+  { id: 'left', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'left', delay: 3000,
+    lines: ['i reloaded it for half an hour. in case it was a mistake', 'i was the one person in that building who was there for you and not for it', "the next thing you get from me will be on letterhead. read that one"], replies: [] },
 ]

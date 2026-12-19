@@ -1,6 +1,6 @@
-import { OS, OWNER, PROJECT, STUDENTS } from '../content/names'
+import { MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
-import { HOME } from '../content/fs'
+import { HOME, list, workdir } from '../content/fs'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { complete, run, tilde, type Out } from './shell'
 
@@ -9,28 +9,27 @@ type Line = Out & { prompt?: string }
 
 export default function Terminal() {
   const s = useStory()
-  const [cwd, setCwd] = useState(`${HOME}/${PROJECT}`)
+  const [cwd, setCwd] = useState(() => workdir(s))
   const [lines, setLines] = useState<Line[]>(() => [
-    { text: 'Last login: Tue Oct 28 20:13:02 on tty1', tone: 'dim' },
-    { text: 'ls', prompt: `~/${PROJECT}` }, { text: 'TODO   footer.inc   import.pl   index.php   launch.sh   ledger.csv   old/   profile.php   style.css' },
-    { text: 'tail server.log', prompt: `~/${PROJECT}` },
-    { text: s.launched ? '[04:55:02] httpd: accepting visitors' : '[23:41:07] httpd: started. 0 visitors. 1 cat (screensaver)' },
+    { text: `Last login: ${nightTime(stageOf(s), 0).toString().slice(0, 10)} 20:13:02 on tty1`, tone: 'dim' },
+    { text: 'ls', prompt: tilde(workdir(s)) }, { text: list(workdir(s), s).join('   ') },
+    { text: 'tail server.log', prompt: tilde(workdir(s)) },
+    { text: ['[23:41:07] httpd: started. 0 visitors', `[22:09:40] httpd: ${PROJECT}: 1 visitor. it's me`, `[18:44:12] httpd: ${PROJECT}: 2 visitors. me, and the cfo`, '[22:04:31] httpd: accepting visitors', '[04:54:58] httpd: 1,000,046 members. all normal'][stageOf(s)] },
   ])
   const [input, setInput] = useState('')
   const [hist, setHist] = useState<string[]>([])
   const [at, setAt] = useState(0)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(false), heard = useRef(0)
   const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), timers = useRef<number[]>([])
   const add = (l: Line[]) => setLines(x => [...x, ...l].slice(-400))
 
   useEffect(() => { field.current?.focus({ preventScroll: true }); const t = timers.current; return () => t.forEach(clearTimeout) }, [])
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight) }, [lines, busy])
   useEffect(() => {
-    if (!s.launched) return
-    let i = 0
-    const t = setInterval(() => { if (i < ambient.length) add([{ text: ambient[i++], tone: 'dim' }]); else clearInterval(t) }, 14000)
+    if (!s.launched || busy) return
+    const t = setInterval(() => { if (heard.current < ambient.length) add([{ text: ambient[heard.current++], tone: 'dim' }]); else clearInterval(t) }, 14000)
     return () => clearInterval(t)
-  }, [s.launched])
+  }, [s.launched, busy])
 
   const submit = () => {
     const line = input, h = line.trim() ? [...hist, line] : hist
@@ -39,8 +38,12 @@ export default function Terminal() {
     if (r.clear) return setLines([])
     add([{ text: line, prompt: tilde(cwd) }])
     const finish = () => {
-      if (r.effect === 'import') s.finishImport()
+      if (r.effect === 'import') {
+        s.finishImport(); setCwd(`${HOME}/${PROJECT}`)
+        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004. new directory. see TODO', tone: 'dim' }])
+      }
       if (r.effect === 'launch') s.launch()
+      if (r.effect === 'expand') s.expand()
       if (r.effect === 'source') s.readSource()
     }
     if (!r.out.some(o => o.wait)) { add(r.out); if (r.cwd) setCwd(r.cwd); return finish() }
@@ -55,7 +58,7 @@ export default function Terminal() {
       <span className="ps">{OWNER.id}@{OS.id}:{tilde(cwd)}$&nbsp;</span>
       <input ref={field} aria-label="Shell command" value={input} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => setInput(e.target.value)}
         onKeyDown={e => {
-          if (e.key === 'Tab' && !e.shiftKey && input) { e.preventDefault(); setInput(complete(input, cwd)) }
+          if (e.key === 'Tab' && !e.shiftKey && input) { e.preventDefault(); setInput(complete(input, cwd, s)) }
           const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
           if (d) { e.preventDefault(); const n = Math.max(0, Math.min(hist.length, at + d)); setAt(n); setInput(hist[n] ?? '') }
         }} />
