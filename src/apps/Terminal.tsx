@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react'
+import { HOME } from '../content/fs'
+import { nightTime, stageOf, useStory } from '../story/store'
+import { complete, run, tilde, type Out } from './shell'
+
+const ambient = ['[httpd] GET /awake 200', '[httpd] knock: imogen -> june', '[httpd] knock: june -> imogen', '[httpd] knock: gil -> tobias', '[httpd] knock: gil -> tobias (again)', '[httpd] GET / 200  (scrolled to bottom)']
+type Line = Out & { prompt?: string }
+
+export default function Terminal() {
+  const s = useStory()
+  const [cwd, setCwd] = useState(HOME + '/commons')
+  const [lines, setLines] = useState<Line[]>(() => [
+    { text: 'Last login: Tue Oct 28 20:13:02 on tty1', tone: 'dim' },
+    { text: 'ls', prompt: '~/commons' }, { text: 'TODO   footer.inc   import.pl   index.php   launch.sh   ledger.csv   old/   profile.php   style.css' },
+    { text: 'tail server.log', prompt: '~/commons' },
+    { text: s.launched ? '[04:55:02] httpd: accepting visitors' : '[23:41:07] httpd: started. 0 visitors. 1 cat (screensaver)' },
+  ])
+  const [input, setInput] = useState('')
+  const [hist, setHist] = useState<string[]>([])
+  const [at, setAt] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), timers = useRef<number[]>([])
+  const add = (l: Line[]) => setLines(x => [...x, ...l].slice(-400))
+
+  useEffect(() => { field.current?.focus({ preventScroll: true }); const t = timers.current; return () => t.forEach(clearTimeout) }, [])
+  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight) }, [lines, busy])
+  useEffect(() => {
+    if (!s.launched) return
+    let i = 0
+    const t = setInterval(() => { if (i < ambient.length) add([{ text: ambient[i++], tone: 'dim' }]); else clearInterval(t) }, 14000)
+    return () => clearInterval(t)
+  }, [s.launched])
+
+  const submit = () => {
+    const line = input, h = line.trim() ? [...hist, line] : hist
+    setInput(''); setHist(h); setAt(h.length)
+    const r = run(line, cwd, s, nightTime(stageOf(s), s.stageAt), h)
+    if (r.clear) return setLines([])
+    add([{ text: line, prompt: tilde(cwd) }])
+    const finish = () => {
+      if (r.effect === 'import') s.finishImport()
+      if (r.effect === 'launch') s.launch()
+      if (r.effect === 'source') s.readSource()
+    }
+    if (!r.out.some(o => o.wait)) { add(r.out); if (r.cwd) setCwd(r.cwd); return finish() }
+    setBusy(true)
+    let t = 0
+    for (const o of r.out) { t += o.wait ?? 0; timers.current.push(window.setTimeout(() => add([o]), t)) }
+    timers.current.push(window.setTimeout(() => { setBusy(false); finish(); field.current?.focus({ preventScroll: true }) }, t + 100))
+  }
+  return <div className="term mono" ref={box} onClick={() => { if (!getSelection()?.toString()) field.current?.focus({ preventScroll: true }) }}>
+    <div role="log" aria-label="Shell output">{lines.map((l, i) => <div key={i} className={l.tone}>{l.prompt && <span className="ps">theo@lantern:{l.prompt}$ </span>}{l.text || '\u00a0'}</div>)}</div>
+    <form hidden={busy} onSubmit={e => { e.preventDefault(); submit() }}>
+      <span className="ps">theo@lantern:{tilde(cwd)}$&nbsp;</span>
+      <input ref={field} aria-label="Shell command" value={input} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => setInput(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Tab' && !e.shiftKey && input) { e.preventDefault(); setInput(complete(input, cwd)) }
+          const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+          if (d) { e.preventDefault(); const n = Math.max(0, Math.min(hist.length, at + d)); setAt(n); setInput(hist[n] ?? '') }
+        }} />
+    </form>
+  </div>
+}

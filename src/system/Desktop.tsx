@@ -1,0 +1,62 @@
+import { Suspense, useEffect, useState } from 'react'
+import { apps, appOf } from '../apps/registry'
+import { nightTime, stageOf, useStory } from '../story/store'
+import { Icon } from './icons'
+import { Wallpaper } from './Wallpaper'
+import { Window } from './Window'
+import { activeOf, useWM, type AppId } from './windows'
+
+export function useClock() {
+  const s = useStory(), [, tick] = useState(0)
+  useEffect(() => { const t = setInterval(() => tick(x => x + 1), 5000); return () => clearInterval(t) }, [])
+  const d = nightTime(stageOf(s), s.stageAt)
+  return { time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), day: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') }
+}
+function startOver() {
+  if (!confirm('Start the night over? Your progress will be cleared.')) return
+  useWM.getState().closeAll(); useStory.getState().reset()
+}
+
+export function Desktop() {
+  const s = useStory(), wm = useWM(), clock = useClock()
+  const [menu, setMenu] = useState(false)
+  const active = activeOf(wm.wins)
+  useEffect(() => { if (active === 'chat' && s.unread) s.markRead() }, [active, s])
+  useEffect(() => {
+    if (!menu) return
+    const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('.start, .startbtn')) setMenu(false) }
+    addEventListener('pointerdown', off); addEventListener('keydown', off)
+    return () => { removeEventListener('pointerdown', off); removeEventListener('keydown', off) }
+  }, [menu])
+  const open = (id: AppId) => { setMenu(false); wm.open(id) }
+  const chatOpen = wm.wins.some(w => w.id === 'chat')
+  return <div className="desk">
+    <Wallpaper stage={stageOf(s)} />
+    <nav className="icons" aria-label="Desktop">{apps.filter(a => a.desk).map(a => <button key={a.id} onClick={() => open(a.id)}><Icon name={a.id} /><span>{a.label}{a.id === 'trash' && ' (3)'}</span></button>)}</nav>
+    <main>{wm.wins.map(w => <Window key={w.id} win={w} active={w.id === active} />)}</main>
+    {menu && <div className="start win"><div className="side">Lantern</div><div>
+      {apps.map(a => <button key={a.id} onClick={() => open(a.id)}>{a.label}</button>)}<hr />
+      <button aria-pressed={s.large} onClick={() => s.toggle('large')}>{s.large ? '✓ ' : ''}Larger text</button>
+      <button aria-pressed={s.crt} onClick={() => s.toggle('crt')}>{s.crt ? '✓ ' : ''}Old monitor</button><hr />
+      <button onClick={startOver}>Start the night over…</button>
+      <button onClick={() => { wm.closeAll(); s.logout() }}>Log out</button></div></div>}
+    <footer className="panel">
+      <button className="btn startbtn" aria-expanded={menu} onClick={() => setMenu(!menu)}>✦ Lantern</button>
+      {wm.wins.map(w => <button key={w.id} className={`btn task ${w.id === active ? 'on' : ''} ${w.id === 'chat' && s.unread ? 'flash' : ''}`} onClick={() => w.id === active ? wm.minimize(w.id) : wm.focus(w.id)}>{appOf(w.id).title}{w.id === 'chat' && s.unread ? ` (${s.unread})` : ''}</button>)}
+      {!chatOpen && s.unread > 0 && <button className="btn task flash" onClick={() => open('chat')}>priya ({s.unread})</button>}
+      <time className="sunk">{clock.time}<br />{clock.day}</time>
+    </footer>
+  </div>
+}
+
+export function Handheld() {
+  const s = useStory(), wm = useWM(), clock = useClock(), active = activeOf(wm.wins)
+  useEffect(() => { if (active === 'chat' && s.unread) s.markRead() }, [active, s])
+  return <div className="hand">
+    <header><span>{active ? appOf(active).label : 'Lantern Pocket'}</span><span>{clock.time}</span></header>
+    <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Suspense fallback={<p>Loading…</p>}><View /></Suspense></section> })}
+      {!active && <nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav>}</main>
+    {s.unread > 0 && active !== 'chat' && <button className="toast" onClick={() => wm.open('chat')}><b>priya ({s.unread})</b> {s.chat[s.chat.length - 1]?.text}</button>}
+    <footer><button aria-label="Home" onClick={wm.home} /></footer>
+  </div>
+}
