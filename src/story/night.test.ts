@@ -8,7 +8,7 @@ const { beats } = await import('./beats')
 const { nextStep, onLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
-const { slots, weeksAt, thisWeek } = await import('../content/timetable')
+const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable')
 const { posts } = await import('../content/blog')
 const { timeline } = await import('../sites/Page')
 const { answers, people, status } = await import('../content/people')
@@ -48,6 +48,10 @@ test('both names launch; his is removed later and only half returns', () => {
   expect(nightTime(4, s().stageAt).getMinutes()).toBe(21); expect(f()).toContain(PARTIAL_CREDIT); expect(f()).not.toContain('Co-Founder'); expect(text('cvs log footer.inc')).toContain('correct title')
   expect(slots('nov29', s()).find(x => x.kind === 'p')?.note).toBe(`removed by ${PARTNER.id}`)
 })
+test('the poem sits in the literature slot, above the dinner he gave up', () => {
+  const thu = () => slots('nov17', s()).filter(x => x.day === 3)
+  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
+})
 test('a beat plays once, is dated, and takes one reply', () => {
   s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(3); expect(s().chat[0].from).toBe('date'); expect(s().unread).toBe(2)
   s().reply(0); s().reply(0); expect(s().chat).toHaveLength(4); expect(s().awaiting).toBeNull()
@@ -80,7 +84,7 @@ test('content has no dead ends at any stage', () => {
     s().reset(); s().login(); to(n)
     expect(list(TRASH, s()).length).toBeGreaterThanOrEqual(3)
     expect(weeksAt(s())[thisWeek(s())]).toBeDefined()
-    for (const w of weeksAt(s())) { const c = slots(w.id, s()).map(x => `${x.day}-${x.row}`); expect(new Set(c).size).toBe(c.length) }
+    for (const w of weeksAt(s())) { expect(w.label).toBe(`${daysOf(w)[0]} – ${daysOf(w)[4]}, ${w.label.slice(-4)}`); const c = slots(w.id, s()).map(x => `${x.day}-${x.row}`); expect(new Set(c).size).toBe(c.length) }
     const led = read(C + '/ledger.csv', s())
     if (led) { const rows = led.split('\n').filter(r => /^2004|^total/.test(r)).map(r => +r.split(',').at(-2)!); expect(rows.slice(0, -1).reduce((a, b) => a + b)).toBeCloseTo(rows.at(-1)!) }
   }

@@ -7,7 +7,7 @@ export const people: Person[] = [
   p(STUDENTS.imogen, HALLS.fenwick, '2005', 'History', 'rowing, not rowing', 'a fourth for anything', 'Up at five. Not by choice.', [PARTNER.id, STUDENTS.june.id]),
   p(STUDENTS.desmond, HALLS.marlow, '2004', 'Physics', 'brass bands', 'a working printer', 'If it is toner I will cry.', [PARTNER.id, STUDENTS.walt.id]),
   p(STUDENTS.tobias, HALLS.quill, '2006', 'Philosophy', 'doors, closed', 'whoever made the last one', 'I joined to check which photo you used.', []),
-  p(STUDENTS.june, HALLS.fenwick, '2007', 'Undeclared, loudly', 'everything before noon', 'her section for LING 12', 'Is this thing for homework?', [STUDENTS.imogen.id, PARTNER.id, STUDENTS.marisol.id]),
+  p(STUDENTS.june, HALLS.fenwick, '2007', 'Undeclared, loudly', 'everything before noon', 'her section for LIT 12', 'Is this thing for homework?', [STUDENTS.imogen.id, PARTNER.id, STUDENTS.marisol.id]),
   p(STUDENTS.walt, HALLS.marlow, '2004', 'Geology', 'rocks. yes, really', 'rocks', 'Ask me about the rocks.', [STUDENTS.desmond.id]),
   p(STUDENTS.marisol, HALLS.quill, '2005', 'Theatre', 'understudying', 'one person to get sick', 'Break a leg. I mean it.', [STUDENTS.june.id, STUDENTS.kit.id]),
   p(STUDENTS.kit, HALLS.kirkland, '2007', 'Music', `the ${ROOM} piano, 3am`, `forgiveness from ${ROOM}`, 'Sorry about the piano.', [STUDENTS.marisol.id]),
