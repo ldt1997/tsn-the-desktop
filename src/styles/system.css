@@ -4,7 +4,7 @@ body{margin:0;background:#15141b;color:#1d1b18;font:11px "DejaVu Sans","Bitstrea
 button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{color:#8a8477;cursor:default}
 :focus-visible{outline:1px dotted #000;outline-offset:-3px;box-shadow:0 0 0 2px #e3a64a}
 .mono{font:12px/1.45 "DejaVu Sans Mono","Bitstream Vera Sans Mono",Menlo,Consolas,monospace}
-.root,.desk{position:fixed;inset:0;overflow:hidden}.wall{position:absolute;width:100%;height:100%}
+.root,.desk{position:fixed;inset:0;overflow:hidden}.desk,.login{background:#55636e}.wall{position:absolute;width:100%;height:100%}
 .mask{-webkit-text-security:disc}
 .win{position:absolute;display:flex;flex-direction:column;background:var(--face);border:1px solid var(--line);box-shadow:inset 1px 1px var(--lite),inset -1px -1px var(--dark),3px 4px 0 rgba(0,0,0,.35);padding:3px}
 .win.max{inset:0 0 34px}

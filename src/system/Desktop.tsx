@@ -48,7 +48,7 @@ export function Desktop() {
   const open = (id: AppId) => { setMenu(false); wm.open(id) }
   const chatOpen = wm.wins.some(w => w.id === 'chat')
   return <div className="desk">
-    <Wallpaper stage={stageOf(s)} />
+    <Wallpaper />
     <nav className="icons" aria-label="Desktop">{apps.filter(a => a.desk).map(a => <button key={a.id} onClick={() => open(a.id)}><Icon name={a.id} /><span>{a.label}{a.id === 'trash' && ` (${list(TRASH, s).length})`}</span></button>)}</nav>
     {!s.noteAway && <Note front={front} onUse={() => { setRead(side); setFront(false) }} onClose={() => { setFront(false); s.toggle('noteAway') }} />}
     <main>{wm.wins.map(w => <Window key={w.id} win={w} active={w.id === active} />)}</main>
