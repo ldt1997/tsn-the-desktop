@@ -26,7 +26,7 @@ const notes: Record<string, Record<string, string>> = {
   oct13: { '1-0': 'front row (by accident)', '3-0': 'ok that fresco was good', '2-1': 'went', '3-3': 'did the reading' },
   oct20: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },
   oct27: { '1-0': 'slides are online', '3-0': 'skip', '2-1': 'prof repeats himself', '4-1': 'quiz (easy)', '3-3': 'do reading??' },
-  nov17: { '1-0': 'is this still running', '3-0': 'skip', '2-1': 'send someone', '3-3': 'pushkin, "i loved you once"' },
+  nov17: { '1-0': 'is this still running', '3-0': 'skip', '2-1': 'send someone', '3-3': 'Alexander Pushkin, "I Loved You Once"' },
   feb2: { '2-1': 'skip', '1-0': 'skip', '3-0': 'skip' },
 }
 export function slots(week: string, f: Flags): Slot[] {

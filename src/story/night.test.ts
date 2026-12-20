@@ -51,7 +51,7 @@ test('both names launch; his is removed later and only half returns', () => {
 })
 test('the poem sits in the literature slot, above the dinner he gave up', () => {
   const thu = () => slots('nov17', s()).filter(x => x.day === 3)
-  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
+  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
 })
 test('a beat plays once, is dated, and takes one reply', () => {
   s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(3); expect(s().chat[0].from).toBe('date'); expect(s().unread).toBe(2)
