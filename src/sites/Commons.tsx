@@ -58,7 +58,8 @@ function Profile({ p }: { p: Person }) {
     <table><tbody>{rows.map(([k, v]) => <tr key={String(k)}><th>{k}</th><td>{v}</td></tr>)}</tbody></table></div>
     {p.says && <div>“{p.says}”</div>}
     <div><button onClick={() => setKnocked(true)}>Knock</button> <span role="status">{knocked && `You have knocked on ${first}.`}</span></div>
-    {launched && <AddFriend p={p} />}</div>
+    {launched && <AddFriend p={p} />}
+    {expanded && p.id === OWNER.id && !friends.length && <div><button disabled>Add {first} as a friend</button></div>}</div>
     <div className="bx"><h3>Friends ({friends.length})</h3><div>{friends.length ? friends.map((d, i) => <span key={d}>{i > 0 && ', '}<Who p={everyone.find(x => x.id === d)!} /></span>) : 'No friends listed.'}</div></div></>
 }
 

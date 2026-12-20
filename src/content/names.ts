@@ -14,6 +14,9 @@ export const DEAN = person('Edith', 'Hollis')
 export const ERICA = person('Erica', 'Albright')
 export const SEAN = person('Sean', 'Park')
 export const DUSTIN = person('Dustin', 'Mosk')
+/** One of the two rowers, and their friend. They only ever write. */
+export const TWIN = person('Cameron', 'Voss')
+export const DIVYA = person('Divya', 'Naren')
 
 export const STUDENTS = {
   imogen: person('Imogen', 'Vale'), desmond: person('Desmond', 'Achebe'), tobias: person('Tobias', 'Renn'),

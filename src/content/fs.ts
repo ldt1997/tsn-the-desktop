@@ -125,6 +125,7 @@ ${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # nov 30 tidy up\n` : '
 total,,19000.00,14.25
 "2004-07-29: frozen. -- ${PARTNER.initial}"
 "2004-07-30: unfrozen. he called. he had other news -- ${PARTNER.initial}"
+"2004-11-30: check, ${SEAN.id} to ${PARTNER.id}, 19000.00. drawn on the account he froze. not cashed"
 ` : `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
@@ -143,6 +144,21 @@ Second draft: The whole social life of a college, except you can search it.
 ${PARTNER.first}'s:      Where your friends are. (Also: advertisers?)
 
 Going with the second. Struck the parentheses.
+`),
+  '.fetchmailrc': `# college mail, so I don't have to log in over there to not read it
+poll mail.${COLLEGE.id} proto pop3
+  user "${OWNER.id}" is ${OWNER.id} here
+`,
+  'notes/crimson.txt': from(4, `saved from the crimson
+
+  STUDENT ACCUSED OF FEEDING CHICKEN TO CHICKEN
+
+  ${PARTNER.full}, a founder of the website ${PROJECT}, was seen in the
+  ${HOUSES.kirkland} dining hall last week giving pieces of his dinner to a live
+  chicken. The dinner was chicken. He said he had been told to look after
+  the bird for a week, and declined to say by whom.
+
+he fed it chicken
 `),
   'notes/art107.txt': f => `ART 107. haven't done any of the reading. plenty of time
 

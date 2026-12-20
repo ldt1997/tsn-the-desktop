@@ -11,6 +11,9 @@ const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
 const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable')
 const { posts } = await import('../content/blog')
+const { inbox, letters } = await import('../content/mail')
+const { mailCommand, openMail, unopened } = await import('../apps/mail')
+const { friendsOf } = await import('../sites/Erica')
 const { journalPage, timeline } = await import('../sites/Journal')
 const { answers, people, status } = await import('../content/people')
 const { clampPos, resizeRect, useWM } = await import('../system/windows')
@@ -66,6 +69,31 @@ test('the film keeps its order: formula, name, request', () => {
   s().readSource(); s().launch(); expect(text('cvs log footer.inc')).toContain(spelled); expect(text('who')).toContain(PARTNER.id)
   s().expand(); expect(text('who')).not.toContain(PARTNER.id)
   for (const b of beats) for (const l of [...b.lines, ...b.replies.flatMap(r => r.them)]) expect(l).not.toMatch(/\.(php|inc|txt|sh|pl)\b/)   // directions belong to the note
+})
+test('small finds turn up when they should and not before', () => {
+  expect(text('finger eduardo')).toMatch(/no such user/); expect(text('finger mark')).toContain('No Plan')
+  to(1); const early = text('finger eduardo'); expect(early).toContain('Plan:'); to(3); expect(text('finger eduardo')).not.toBe(early)
+  const gates = () => slots('feb2', s()).some(x => x.text.includes('Gates'))
+  expect(read(HOME + '/notes/crimson.txt', s())).toBeNull(); expect(read(C + '/ledger.csv', s())).not.toContain('not cashed'); expect(gates()).toBe(false)
+  s().expand(); expect(text('finger eduardo')).toMatch(/no such user/); expect(read(HOME + '/notes/crimson.txt', s())).toContain('he fed it chicken')
+  expect(read(C + '/ledger.csv', s())).toContain('not cashed'); expect(gates()).toBe(true)
+})
+test('the mailbox fills with the story and he has read none of it', () => {
+  expect(sh('mail').effect).toBe('mail'); expect(letters.map(l => l.at)).toEqual(letters.map(l => l.at).sort())
+  for (let n = 0; n < 5; n++) {
+    s().reset(); s().login(); to(n); const box = inbox(s())
+    expect(box.length).toBe(letters.filter(l => l.stage <= n).length); expect(box.length).toBeGreaterThan(0)
+    for (const l of box) { expect(+new Date(l.at)).toBeLessThan(+nightTime(n, 0)); expect(l.from + l.body).not.toContain(ERICA.first) }
+    if (n) for (const l of box.filter(l => l.stage === n)) expect(+new Date(l.at)).toBeGreaterThan(+nightTime(n - 1, 0))
+  }
+  let r = openMail(s(), unopened); expect(r.out[1]).toContain(`${letters.length} unread`)
+  r = mailCommand('', s(), r.next); expect(r.out[0]).toBe('Message 1:'); r = mailCommand('', s(), r.next); expect(r.out[0]).toBe('Message 2:')
+  expect(mailCommand('99', s(), r.next).out[0]).toMatch(/Invalid/); expect(mailCommand('ls', s(), r.next).out[0]).toMatch(/Unknown/)
+  r = mailCommand('q', s(), r.next); expect(r.next.open).toBe(false); expect(openMail(s(), r.next).out[1]).toContain(`${letters.length - 2} unread`)
+})
+test('her friend count moves by one, only for someone who keeps looking', () => {
+  to(4); s().look(); expect(s().looks).toBe(0); s().ask(ERICA.id)
+  expect(friendsOf(s().looks)).toBe(570); for (let i = 0; i < 12; i++) s().look(); expect(friendsOf(s().looks)).toBe(571)
 })
 test('shell paths, errors and completion', () => {
   to(1)

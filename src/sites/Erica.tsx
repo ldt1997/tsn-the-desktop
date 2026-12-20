@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ERICA, SITES } from '../content/names'
 import { useStory } from '../story/store'
 import photo from '../assets/erica.png'
@@ -12,6 +12,8 @@ const feed: [string, [string, string][]][] = [
   ['Yesterday', [['Jodi Arlington', '5:40 pm'], ['Anna Kingston', '3:12 pm']]],
   ['November 29', [['Susie Smith', '9:59 pm'], ['Albert Smith', '9:08 pm']]],
 ]
+/** After this many looks she has one more friend. Nothing points it out. */
+export const friendsOf = (looks: number) => looks < 12 ? 570 : 571
 export const ericaApps = ['Photos', 'Groups', 'Events']
 
 export function EricaSide() {
@@ -25,7 +27,8 @@ export function EricaSide() {
 
 export function EricaPage() {
   const asked = useStory(s => s.asked.includes(ERICA.id)), ask = useStory(s => s.ask), go = useContext(Nav)
-  const [said, setSaid] = useState('')
+  const look = useStory(s => s.look), [friends] = useState(() => friendsOf(useStory.getState().looks)), [said, setSaid] = useState('')
+  useEffect(() => { if (asked) look() }, [asked, look])
   const first = ERICA.first, closed = () => setSaid(`You have to be ${first}'s friend to do that.`)
   return <div className="erica">
     <div>
@@ -34,7 +37,7 @@ export function EricaPage() {
         <li>{asked ? <span role="status">Friend request sent. Waiting for {first} to confirm. <button onClick={() => go(HERS)}>Reload</button></span>
           : <button className="lk" onClick={() => ask(ERICA.id)}>Add {first} as a Friend</button>}</li>
         <li><button className="lk" onClick={closed}>View Photos of {first} (312)</button></li>
-        <li><button className="lk" onClick={closed}>View {first}'s Friends (570)</button></li>
+        <li><button className="lk" onClick={closed}>View {first}'s Friends ({friends})</button></li>
         <li><button className="lk" onClick={closed}>Send {first} a Message</button></li>
       </ul>
       <p role="status">{said}</p>

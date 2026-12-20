@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { ERICA } from '../content/names'
 import { beats } from './beats'
 
 export interface Flags {
@@ -9,18 +10,18 @@ export interface Flags {
 export interface Msg { from: 'partner' | 'owner' | 'date'; text: string }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
 export interface Story extends Flags {
-  entries: Entry[]; asked: string[]
+  entries: Entry[]; asked: string[]; looks: number
   stageAt: number; chat: Msg[]; pending: Msg[]; seen: string[]; awaiting: string | null; unread: number
   large: boolean; crt: boolean; noteAway: boolean; revealed: string | null
   login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void; expand(): void
   setCredit(c: 'help' | 'left'): void
   playBeat(id: string): void; reply(i: number): void; deliver(): void; markRead(): void
-  write(title: string, body: string): void; ask(id: string): void; reveal(step: string): void
+  write(title: string, body: string): void; ask(id: string): void; look(): void; reveal(step: string): void
   toggle(k: 'large' | 'crt' | 'noteAway'): void; reset(): void
 }
 export const fresh = {
   loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, credit: null,
-  stageAt: 0, chat: [] as Msg[], pending: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], large: false, crt: false, noteAway: false, revealed: null as string | null,
+  stageAt: 0, chat: [] as Msg[], pending: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], looks: 0, large: false, crt: false, noteAway: false, revealed: null as string | null,
 }
 export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
@@ -61,6 +62,8 @@ export const useStory = create<Story>()(persist((set, get) => ({
     set({ entries: [...s.entries, entry].slice(-20) })
   },
   ask: id => { if (get().launched && !get().asked.includes(id)) set(s => ({ asked: [...s.asked, id] })) },
+  /** Counts visits to her page once the request is out. */
+  look: () => { if (get().asked.includes(ERICA.id)) set(s => ({ looks: s.looks + 1 })) },
   reveal: step => set({ revealed: step }),
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
   reset: () => set({ ...fresh }),

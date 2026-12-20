@@ -3,8 +3,8 @@ import { FULL_CREDIT, PARTIAL_CREDIT, isDir, list, read, resolve, tilde, HOME, p
 import { loginTime, stageOf, type Flags } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
-export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'source' }
-const COMMANDS = ['cat', 'cd', 'clear', 'cvs', 'date', 'help', 'history', 'ls', 'perl', 'pwd', 'sh', 'who', 'whoami']
+export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'source' | 'mail' }
+const COMMANDS = ['cat', 'cd', 'clear', 'cvs', 'date', 'finger', 'help', 'history', 'ls', 'mail', 'perl', 'pwd', 'sh', 'who', 'whoami']
 const t = (s: string): Out[] => s.replace(/\n$/, '').split('\n').map(text => ({ text }))
 
 export function run(line: string, cwd: string, f: Flags, now: Date, history: string[]): Result {
@@ -19,7 +19,8 @@ export function run(line: string, cwd: string, f: Flags, now: Date, history: str
     case 'help': return { out: t(`ls [-a]   cd   pwd   cat FILE      look around
 perl FILE   sh FILE                run a script
 cvs log FILE                       who changed what, and when
-who   whoami   date   history      the usual
+who   whoami   finger NAME         who is on this machine
+mail   date   history              the usual
 clear                              clear the screen`) }
     case 'pwd': return { out: t(cwd) }
     case 'whoami': return { out: t(OWNER.id) }
@@ -28,6 +29,14 @@ clear                              clear the screen`) }
     case 'clear': return { out: [], clear: true }
     // At the end there is only one name left here too.
     case 'who': return { out: t(`${OWNER.id.padEnd(8)} tty1   ${since}${f.imported && !f.expanded ? `\n${PARTNER.id.padEnd(8)} pts/2  ${since.replace(/\d\d$/, '47')}  (kirkland-e11)` : ''}`) }
+    case 'mail': return rest[0] ? { out: t('usage: mail') } : { out: [], effect: 'mail' }
+    case 'finger': {
+      if (!rest[0]) return { out: t('usage: finger NAME') }
+      const who = [OWNER, ...(f.imported && !f.expanded ? [PARTNER] : [])].find(p => p.id === rest[0].toLowerCase())
+      if (!who) return { out: t(`finger: ${rest[0]}: no such user.`) }
+      const plan = who === OWNER ? 'No Plan.' : `Plan:\n${f.launched ? 'new york, spring break. three advertisers so far.\nmark is coming too. he said he would' : f.sourceRead ? 'ask mark if he ate' : 'phoenix on thursday. wish me luck'}`
+      return { out: t(`Login: ${who.id.padEnd(24)}Name: ${who.full}\nDirectory: ${`/home/${who.id}`.padEnd(20)}Shell: /bin/bash\n${plan}`) }
+    }
     case 'cd': return isDir(path, f) ? { out: [], cwd: path } : { out: t(`bash: cd: ${rest[0]}: No such file or directory`) }
     case 'ls': {
       if (isDir(path, f)) return { out: t(list(path, f, flags.includes('a')).join('   ')) }

@@ -58,6 +58,7 @@ export function slots(week: string, f: Flags): Slot[] {
   }
   if (week === 'feb2') {
     put(2, 6, 'cs', f.launched ? 'up' : 'launch'); if (f.launched) { put(3, 6, 'cs', 'watch it'); put(4, 6, 'cs', 'watch it') }
+    if (done > 3) put(3, 4, '', 'Lecture: Bill Gates', 'he said the next one could be in the room')
     dinner(f.launched ? 'moved' : 'celebrate??', f.launched)
   }
   return out
