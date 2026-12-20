@@ -1,5 +1,5 @@
 .web .menu input{flex:1;min-width:0;padding:3px 5px}.marks{display:flex;gap:4px;padding:0 4px 4px;flex:none}.marks button{border:0;background:none;padding:2px 6px;text-decoration:underline}
-.view{flex:1;overflow:auto;font:11px Verdana,Tahoma,sans-serif;color:#2a2622;background:#fff}.dial{min-height:100%;display:grid;align-content:start}.dial:has(.zk){align-content:stretch}.dial{animation:dial .9s steps(6)}@keyframes dial{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.view{flex:1;overflow:auto;font:11px Verdana,Tahoma,sans-serif;color:#2a2622;background:#fff}.dial{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}.dial:has(.zk){align-content:stretch}.dial{animation:dial .9s steps(6)}@keyframes dial{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .pg{padding:18px;max-width:640px;line-height:1.6}.pg a{color:#00c}.raw{font:16px "Times New Roman",Times,serif}.raw h1{margin:0}.raw input{width:120px}
 .cm{--k:#1f4f94;--d:#475a9b;--t:#d3e6ee;width:760px;max-width:100%;margin:10px auto;background:#f4f8f9;border:1px solid #222}.cm a{color:var(--k)}
 .hd{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 18px;background:var(--d);color:var(--t);min-height:84px;border-bottom:3px solid #e3a64a;padding:8px 14px}.hd pre{margin:0;font:7px/7px "DejaVu Sans Mono",Menlo,monospace}.hd h1{flex:1;margin:0;font:bold 25px Georgia,serif}.noimg{border:1px solid;padding:18px 6px}
@@ -9,6 +9,16 @@
 .cm input{display:block;width:100%;border:1px solid #777;margin:2px 0 6px}.prof{display:flex;gap:14px}.face{width:86px;height:100px;display:grid;place-items:center;font:bold 26px Georgia;color:#2a2622;border:1px solid #777}.prof th{text-align:left;padding-right:12px;color:#665f55;font-weight:normal;vertical-align:top}
 .foot{border-top:1px solid var(--k);margin:0 12px;padding:8px;text-align:center;color:#665f55}
 @media(max-width:600px){.cols{flex-direction:column-reverse}.cols .side{width:auto}.view{font-size:13px}.bx h3{font-size:13px}}
+/* Her page, after the film's last scene. The photograph is printed in one ink. */
+.cols .eside{width:126px;line-height:1.9}.eside ul,.acts{list-style:none;margin:0;padding:0}.eside li::before{content:"▪ ";color:var(--d)}.eside a{text-decoration:none}
+.erica{display:flex;gap:16px;line-height:1.5}.erica>div:first-child{width:220px;flex:none}.erica>div:last-child{flex:1;min-width:0}
+.erica img{display:block}.acts li{border-bottom:1px solid #c9d3da;padding:4px 0}.erica p{margin:0}
+.view .lk{border:0;background:none;padding:0;color:var(--k);font:inherit;text-align:left;cursor:pointer}.view .lk:hover,.view .acts li:first-child .lk{text-decoration:underline}
+.erica h2{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #b5c0c8;font:bold 16px Verdana,"DejaVu Sans",Tahoma,sans-serif}
+.erica th{width:104px;padding:2px 8px 2px 0;text-align:left;vertical-align:top;font-weight:normal;color:#5c6166}.erica td,.nm{color:var(--k)}
+.erica h3{margin:14px 0 0;padding:3px 7px;border-top:1px solid var(--d);background:#a9bbd3;font-size:11px}.count{display:flex;justify-content:space-between;padding:3px 7px;background:#e3eaee;color:#5c6166}
+.erica h4{margin:10px 0 0;padding-bottom:3px;border-bottom:1px solid #c9d3da;font-size:11px}.erica section p{display:flex;gap:7px;border-bottom:1px solid #dfe6ea;padding:5px 0}.erica section i{flex:none;align-self:center;font:bold 9px/13px Verdana,sans-serif;padding:0 2px;background:#5f9a45;color:#fff}.erica small{color:#5c6166;white-space:nowrap}
+@media(max-width:600px){.erica{flex-direction:column}.erica>div:last-child,.cols .eside{width:auto}}
 /* The journal: pale strip, navy bar, big blue heading. */
 .zk{border-top:14px solid #8fb9d6;background:#f3f5f7;font:12px/1.55 Verdana,"DejaVu Sans",Tahoma,sans-serif;color:#1f2a33}
 .zk a{color:#00c}
@@ -36,5 +46,5 @@
 .view button{appearance:none;border:2px outset #e4e0d6;border-radius:0;background:#d8d4ca;color:#000;padding:1px 8px}
 .view button:active:enabled{border-style:inset}
 .view button:disabled{color:#7d786d}
-.hand .view button{padding:7px 10px}
+.hand .view button{padding:7px 10px}.hand .view .lk{padding:7px 0}
 .hand .view .tools button{height:34px;min-width:34px}
