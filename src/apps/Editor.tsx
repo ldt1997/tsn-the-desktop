@@ -1,11 +1,11 @@
-import { MASH, OWNER, PARTNER, PROJECT } from '../content/names'
+import { MASH, PARTNER, PROJECT } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { FULL_CREDIT, HOME, OWN_CREDIT, PARTIAL_CREDIT, read, tilde } from '../content/fs'
 import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 
 const C = `${HOME}/${PROJECT}/`
-const mash = ['TODO', 'index.php', 'rank.txt', 'import.pl'].map(f => `${HOME}/${MASH}/${f}`)
+const mash = ['TODO', 'index.php', 'import.pl'].map(f => `${HOME}/${MASH}/${f}`)
 const main = ['TODO', 'index.php', 'profile.php', 'style.css', 'launch.sh', 'expand.sh', 'footer.inc'].map(f => C + f)
 const token = /(\/\*.*?\*\/|\/\/.*$|^\s*#(?!\w{3,6}\b;).*$|\s# .*$|\s{3}#.*$)|("[^"]*"|'[^']*')|(\$\w+|@\w+)|\b(function|return|if|else|foreach|my|use|or|require|include|echo|null)\b/g
 
@@ -71,8 +71,8 @@ export default function Editor() {
     <div className="code mono" tabIndex={0}><Code text={text} plain={/TODO|\.txt|\.csv/.test(name)} /></div>
     <div className="mode mono">--:{footer && !s.credit ? '**' : '%%'}  {name}   {tilde(path)}   ({/php|inc/.test(name) ? 'PHP' : /pl$/.test(name) ? 'Perl' : 'Text'})</div>
     <div className="mini mono">{footer && !s.credit
-      ? typing !== null ? `${OWNER.first} is typing...` : <>There used to be a line 5. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
+      ? typing !== null ? '\u00a0' : <>His name was on line 5. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
       : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Title corrected' : '(No changes need to be saved)')
-      : source && !s.sourceRead ? 'Reading...' : source ? 'It took three weeks to see it. One new function in profile.php' : '\u00a0'}</div>
+      : source && !s.sourceRead ? 'Reading...' : source ? 'Wrote profile.php' : '\u00a0'}</div>
   </div>
 }

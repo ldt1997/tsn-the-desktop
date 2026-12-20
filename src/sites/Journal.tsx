@@ -81,17 +81,17 @@ function Write() {
         <button className="post" disabled={!body.trim()}><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden><path d="M10 1l9 8h-5v6H6V9H1z" fill="#4d8fc9" stroke="#2c6396" /></svg>Post</button>
       </div>
       <textarea ref={area} aria-label="Entry" rows={11} maxLength={LIMIT} value={body} onChange={e => setBody(e.target.value)} />
-      <div className="row"><A to={J + 'journal'}>Think better of it</A><small>{left > 80 ? `${left} characters of rope` : `${left}. wrap it up`}</small></div>
+      <div className="row"><A to={J + 'journal'}>Cancel</A><small>{left > 80 ? `${left} characters left` : `${left} left`}</small></div>
     </form>
   </Frame>
 }
 
 function Sent() {
   const last = useStory(s => s.entries[s.entries.length - 1])
-  return <Frame title={last ? 'Well. You said it.' : 'You have not said anything.'}>
+  return <Frame title={last ? 'Posted' : 'Nothing here yet'}>
     <small>{last ? `${last.day} ${last.time}` : 'not yet'}</small>
-    <p>{last ? 'There is no button for taking it back. I looked. I also wrote this software, so that one is on me.' : 'This may be the wiser choice.'}</p>
-    <p><A to={J + 'journal'}>See how it looks from outside</A> &nbsp;/&nbsp; <A to={J + 'write'}>{last ? 'Keep going, apparently' : 'Start'}</A></p>
+    <p>{last ? "It's up. There's no delete yet." : "You haven't written anything."}</p>
+    <p><A to={J + 'journal'}>Back to the journal</A> &nbsp;/&nbsp; <A to={J + 'write'}>{last ? 'Write another' : 'Write something'}</A></p>
   </Frame>
 }
 

@@ -1,11 +1,13 @@
-import { MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
+import { HOUSES, MASH, OS, OWNER, PARTNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME, list, workdir } from '../content/fs'
 import { nextStep, taskShown } from '../story/steps'
 import { loginTime, nightTime, stageOf, useStory } from '../story/store'
 import { complete, run, tilde, type Out } from './shell'
 
-const ambient = ['[httpd] GET /awake 200', `[httpd] knock: ${STUDENTS.imogen.id} -> ${STUDENTS.june.id}`, `[httpd] knock: ${STUDENTS.june.id} -> ${STUDENTS.imogen.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id}`, `[httpd] knock: ${STUDENTS.gil.id} -> ${STUDENTS.tobias.id} (again)`, '[httpd] GET / 200  (scrolled to bottom)']
+/** Requests as the server sees them: an address, a page, a code. */
+const hit = (house: string, port: number, id: string) => `${house.toLowerCase()}-${port} GET /person/${id} 200`
+const ambient = [hit(HOUSES.elliot, 214, STUDENTS.june.id), hit(HOUSES.lowell, 31, STUDENTS.imogen.id), hit(HOUSES.adams, 108, STUDENTS.tobias.id), hit(HOUSES.adams, 108, STUDENTS.tobias.id), hit(HOUSES.adams, 108, STUDENTS.tobias.id), hit(HOUSES.kirkland, 33, OWNER.id)]
 type Line = Out & { prompt?: string }
 
 export default function Terminal() {
@@ -15,7 +17,7 @@ export default function Terminal() {
     { text: `Last login: ${loginTime(stageOf(s))}:02 on tty1`, tone: 'dim' },
     { text: 'ls', prompt: tilde(workdir(s)) }, { text: list(workdir(s), s).join('   ') },
     { text: 'tail server.log', prompt: tilde(workdir(s)) },
-    { text: ['[23:41:07] httpd: started. 0 visitors', `[22:09:40] httpd: ${PROJECT}: 1 visitor. it's me`, `[18:44:12] httpd: ${PROJECT}: 2 visitors. me, and the cfo`, '[22:01:31] httpd: accepting visitors', '[04:54:58] httpd: 1,000,046 members. all normal'][stageOf(s)] },
+    { text: ['[23:41:07] httpd: started', `[22:09:40] httpd: ${PROJECT}: 1 session (${OWNER.id})`, `[18:44:12] httpd: ${PROJECT}: 2 sessions (${OWNER.id}, ${PARTNER.id})`, '[22:01:31] httpd: accepting connections', '[04:54:58] httpd: 1,000,046 members. all normal'][stageOf(s)] },
   ])
   const [input, setInput] = useState('')
   const [hist, setHist] = useState<string[]>([])
@@ -42,7 +44,7 @@ export default function Terminal() {
     const finish = () => {
       if (r.effect === 'import') {
         s.finishImport(); setCwd(`${HOME}/${PROJECT}`)
-        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004. new directory. see TODO', tone: 'dim' }])
+        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004', tone: 'dim' }])
       }
       if (r.effect === 'launch') s.launch()
       if (r.effect === 'expand') s.expand()

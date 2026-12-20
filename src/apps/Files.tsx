@@ -14,7 +14,7 @@ export function Browse({ root }: { root: string }) {
       const p = dir + '/' + n.replace(/\/$/, ''), d = isDir(p, s)
       return <button key={n} onClick={() => d ? setDir(p) : openFile(p)}><Icon name={d ? 'files' : 'editor'} />{n.replace(/\/$/, '')}</button>
     })}</div>
-    <div className="status">{items.length} items{root === TRASH && ' · emptied: never'}</div>
+    <div className="status">{items.length} items</div>
   </div>
 }
 export default function Files() { return <Browse root={HOME} /> }

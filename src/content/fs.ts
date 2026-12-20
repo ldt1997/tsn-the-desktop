@@ -1,4 +1,4 @@
-import { HOME_DIR, COLLEGE, DEAN, ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
+import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, SEAN } from './names'
 import { stageOf, type Flags } from '../story/store'
 
 export const HOME = HOME_DIR
@@ -18,124 +18,110 @@ export const creditLine = (f: Flags) => !f.expanded ? [OWN_CREDIT, FULL_CREDIT]
   : f.credit === 'help' ? [OWN_CREDIT, PARTIAL_CREDIT] : [OWN_CREDIT]
 const footer = (f: Flags) => `<?php /* footer.inc -- goes on every page */ ?>
 <div class="f">
-  about &middot; halls &middot; rules, such as they are<br>
+  about &middot; contact &middot; terms &middot; privacy<br>
   ${creditLine(f).join('<br>\n  ')}
 </div>
 `
 const files: Record<string, Text> = {
-  [`${MASH}/TODO`]: f => f.imported ? `taken down. see ${SITES.board.host}
-keeping the code. the code didn't do anything wrong
+  [`${MASH}/TODO`]: f => f.imported ? `taken down 10/29. keeping the code
 ` : `1. two pictures, pick one      (index.php, done)
-2. ranking                     (${PARTNER.id}'s. rank.txt)
+2. ranking                     (need ${PARTNER.id})
 3. the pictures: perl import.pl
 4. decide if this is a good idea
    (do 3 first)
 `,
   [`${MASH}/index.php`]: `<?php
-// left or right. that's the site.
+// left or right
 require 'db.inc';
 
 list($left, $right) = two_at_random('photos');
 show('pick_one', $left, $right);
 
-// no names. names would make it personal
-// ${PARTNER.initial} says it is already personal
+// no names. just the pictures
 ?>
 `,
-  [`${MASH}/rank.txt`]: `from ${PARTNER.id}. he uses it for chess.
+  [`${MASH}/rank.txt`]: from(1, `off the window, before somebody cleans it
 
   Ea = 1 / (1 + 10^((Rb - Ra) / 400))
   Eb = 1 / (1 + 10^((Ra - Rb) / 400))
 
-beat someone you were supposed to beat: nothing much happens
-beat someone you weren't: everything does
-
-(he asked what it was for before he gave it to me.
-he gave it to me before I answered.)
-`,
+everybody starts at 1400
+`),
   [`${MASH}/import.pl`]: `#!/usr/bin/perl
-# every hall keeps a facebook.
-# every hall has its own idea of a lock.
+# one case per house. no two of them agree on anything
 use strict;
 
-my @halls = qw(${HALLS.kirkland} ${HALLS.fenwick} ${HALLS.marlow} ${HALLS.quill});
+my @houses = qw(${HOUSES.kirkland} ${HOUSES.elliot} ${HOUSES.lowell} ${HOUSES.adams});
 
-foreach my $hall (@halls) {
-    my $list = read_list($hall)
-        or $list = ask_again_differently($hall);   # ${HALLS.quill.toLowerCase()}, mostly
-    save($hall, $list);
+foreach my $house (@houses) {
+    my $list = read_list($house)
+        or $list = ask_again_differently($house);   # ${HOUSES.lowell.toLowerCase()}, mostly
+    save($house, $list);
 }
-# nobody in here was asked. noted.
 `,
   [`${PROJECT}/TODO`]: from(1, f => `1. login                (done)
-2. find what's missing  ${f.sourceRead ? '(done. one field. profile.php)' : '(see note in index.php)'}
-3. sh launch.sh         ${f.launched ? '(done)' : '<- only after 2'}
+2. profile page         ${f.sourceRead ? '(done)' : '(see index.php)'}
+3. sh launch.sh         ${f.launched ? '(done)' : '(after 2)'}
 4. ads                  (${PARTNER.id} keeps adding this)
-5. other schools        ${f.expanded ? '(done. all of them, eventually)' : f.launched ? 'sh expand.sh' : '(later)'}
+5. other schools        ${f.expanded ? '(done)' : f.launched ? 'sh expand.sh' : '(later)'}
 `),
   [`${PROJECT}/index.php`]: from(1, `<?php
-// the front door. they let themselves in this time.
+// front page
 require 'profile.php';
 
 $me = who_is_this($_COOKIE['${COLLEGE.id}']);
 
 if (!$me) {
-    show('come_in');          // needs a ${COLLEGE.id} address. that's the point of it
+    show('login');            // ${COLLEGE.id} address or nothing
 } else {
-    show('hallway', $me);
+    show('home', $me);
 }
 
-// NOTE it works and something is missing.
-// why does anybody look anybody up? what do they want to know
-// that they would never ask out loud?
+// TODO profile page. name, house, year, classes, interests. so what
+// what do people actually look each other up for
 include 'footer.inc';
 ?>
 `),
   [`${PROJECT}/profile.php`]: from(1, f => `<?php
-// one function per fact about a person. it is a short file.
-// they fill it in themselves. nobody gets imported. I can be taught
+// one function per fact about a person
+// they type it in themselves this time
 function who_is_this($cookie) {
     if (!$cookie) return null;
     return lookup('people', md5($cookie));   // good enough for tonight
 }
 ${f.sourceRead ? `
 function relationship_status($who) {
-    // this is the whole site. the rest is stationery
+    // single, taken, whatever they put
     return lookup('status', $who);
 }
 ` : ''}
-function knock($from, $door) {
-    // does nothing. that is the point.
-    // ${PARTNER.initial} asked what it's for. if I tell him he'll try to sell it
-    log_knock($from, $door);
+function knock($from, $to) {
+    // doesn't do anything. leave it
+    log_knock($from, $to);
 }
 ?>
 `),
-  [`${PROJECT}/style.css`]: from(1, `/* four colours. a fifth would be a committee. */
-body   { font: 11px Verdana; background: #f4f8f9; }
+  [`${PROJECT}/style.css`]: from(1, `body   { font: 11px Verdana; background: #f4f8f9; }
 .hd    { background: #475a9b; color: #d3e6ee; }
 .nav   { background: #1f4f94; }
-a      { color: #1f4f94; }   /* blue. ${PARTNER.initial} asked why blue. it's the one I can see */
+a      { color: #1f4f94; }   /* blue. I can see blue */
 `),
   [`${PROJECT}/launch.sh`]: from(1, `#!/bin/sh
-# run once. run proudly.
+# run once
 cp -r . /var/www/${PROJECT}
 /etc/init.d/httpd restart
-echo "now tell somebody"
+echo "up"
 `),
   [`${PROJECT}/expand.sh`]: from(3, f => `#!/bin/sh
-${f.expanded ? `# feb 20: saw ${ERICA.id} at a restaurant. went over to say something. didn't get to.
-# she hadn't heard of the site. she thought it was a game.
-# so it isn't big enough.` : "# one school. it's a start. it's also a limit."}
-for school in yale columbia stanford bu; do
-    ./open_doors $school
+${f.expanded ? '# it is not a video game\n' : ''}for school in yale columbia stanford bu; do
+    ./open_site $school
 done
-${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # 04:52 tidy up\n` : ''}`),
+${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # nov 30 tidy up\n` : ''}`),
   [`${PROJECT}/footer.inc`]: from(1, footer),
   [`${PROJECT}/ledger.csv`]: from(1, f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
-2004-06-14,"second deposit, palo alto",18000.00,later
+2004-06-14,"second deposit, for the summer",18000.00,later
 total,,19000.00,14.25
 "2004-07-29: frozen. -- ${PARTNER.initial}"
 "2004-07-30: unfrozen. he called. he had other news -- ${PARTNER.initial}"
@@ -143,14 +129,14 @@ total,,19000.00,14.25
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
 `),
-  [`${PROJECT}/shares.csv`]: from(1, f => f.expanded ? `who,january,summer,december
-${OWNER.id},70%,51%,51%
-${PARTNER.id},30%,34%,0.03%
-"(${PARTNER.id} signed on the line marked ${PARTNER.id}. he was smiling.)"
+  [`${PROJECT}/shares.csv`]: from(1, f => f.expanded ? `who,january,april,august,december
+${OWNER.id},70%,65%,51%,51%
+${PARTNER.id},30%,30%,34.4%,0.03%
+${DUSTIN.id},,5%,6.81%,6.81%
+${SEAN.id},,,6.47%,6.47%
 ` : `who,january
 ${OWNER.id},70%
 ${PARTNER.id},30%
-"(we shook on it. it was four degrees out)"
 `),
   [`${PROJECT}/old/mission.txt`]: from(1, `First draft:  A complete directory of ${COLLEGE.name}.
 Second draft: The whole social life of a college, except you can search it.
@@ -158,35 +144,37 @@ ${PARTNER.first}'s:      Where your friends are. (Also: advertisers?)
 
 Going with the second. Struck the parentheses.
 `),
-  'notes/art107.txt': f => `ART 107 final is in JANUARY. plenty of time.
+  'notes/art107.txt': f => `ART 107. haven't done any of the reading. plenty of time
 
 things I know about ruins:
  1. they used to be buildings
  2.
-
-plan: build something so I don't have to read
-${f.sourceRead ? `
-jan 14: put every slide on a page. sent the class the link.
-        "comment on these, might help us all study"
-jan 15: they wrote my notes. everyone did better. you're welcome
-` : ''}`,
-  [`notes/${PARTNER.id}.txt`]: f => `things ${PARTNER.initial} was right about (private)
- - the ranking thing
- - "are you ok" (no)
-${f.imported ? ' - that I should have asked them first\n' : ''}${f.expanded ? ` - dropping the "the". that was ${SEAN.id}. ${PARTNER.initial} agreed though\n - reading things before you sign them   (he said this. to me)\n` : ' - ads???  (no)\n'}`,
-  'notes/twins.txt': from(1, f => `two rowers and a friend want me to build their dating site.
-met them in the hallway of a club I'm allowed into as far as the hallway.
-I said I was in.
-
-what I told them        what I was doing
- "problem set"           ${PROJECT}
- "another problem set"   ${PROJECT}
- "forgot my charger"     ${PROJECT}, with charger
-
-I haven't used a line of theirs. there was nothing to use.
 ${f.expanded ? `
-feb 9: a lawyer wrote to me. very heavy paper.
-feb 19: ${PARTNER.initial} found it. he wanted to have a meeting
+final is on four paintings
+may 10   put all four on a page. not under my name
+may 11   disagreed with myself on two of them. now they're all answering
+may 14   final. fine
+` : ''}`,
+  [`notes/${PARTNER.id}.txt`]: f => `${PARTNER.id}
+ - chess formula. does it work for things that aren't chess
+ - thursday.  move
+${f.imported ? ` - linux box was 200 more. already bought it. tell him
+ - phoenix mailing list. need the whole thing
+ - ads  (no)
+` : ''}${f.expanded ? ' - jul 24 he lands at SFO, late. pick him up\n' : ''}`,
+  'notes/twins.txt': from(1, f => `two rowers and a friend want a dating site. you need a ${COLLEGE.id} address to get in
+met them in the bike room of their club. that's as far as I'm allowed
+said I was in
+
+sent:
+ nov 30   read your stuff. doesn't look hard. basics up tomorrow night
+ dec 1    sorry, missed your calls. problem set
+ dec 10   bad week. have to postpone
+ dec 15   problem set, about 15 hours. not free till wednesday
+${f.sourceRead ? ` jan 14   not sure there's enough here to get people to show up
+` : ''}${f.expanded ? `
+feb 9     letter from their lawyer. very heavy paper
+feb 12    guy at student legal says write back. wrote back
 ` : ''}`),
   '.trash/to_erica.txt': `${ERICA.first},
 
@@ -195,10 +183,10 @@ I'm sorry you
 I'm sorry if what I said about BU was
 It's a perfectly good school. Statistically
 `,
-  '.trash/reasons_a_club_should_want_me.txt': `1. 1600
+  '.trash/reasons_a_club_should_want_me.txt': f => `1. 1600
 2. wrote a music player. turned down money for it. gave it away
-3. can't row. (is this a reason? ask ${PARTNER.id}, he got a letter)
-4.
+3. can't row. (is this a reason?)
+4.${f.imported ? ` ${PARTNER.id} got punched. probably a diversity thing` : ''}
 `,
   '.trash/thursday.txt': `things to say at dinner with ${PARTNER.initial}
  - sorry about last thursday
@@ -212,12 +200,12 @@ I understand the Board feels that I
 I believe the word you were looking for is "thanks"
 With respect,
 `),
-  '.trash/cofounders_v2.txt': from(4, `THE ${PROJECT.toUpperCase()}
-  ${OWNER.full} ...... code, everything
-  ${PARTNER.full} ......... the money, the math, the first person who asked
+  '.trash/masthead.txt': from(3, `${OWNER.full}, Founder
 
-(v1 said "${OWNER.first} and ${PARTNER.first}". v2 was supposed to make it clearer.
-it did.)
+${PARTNER.full}, Co-Founder
+${PARTNER.full}, CFO
+${PARTNER.full}, Business
+${FULL_CREDIT}     <- this. his father's going to look
 `),
 }
 

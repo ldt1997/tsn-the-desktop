@@ -1,39 +1,40 @@
-import { ERICA, HALLS, OWNER, PARTNER, ROOM, STUDENTS, type Named } from './names'
-export interface Person { id: string; name: string; hall: string; year: string; studies: string; into: string; looking: string; says: string; doors: string[] }
-const p = (who: Named, hall: string, year: string, studies: string, into: string, looking: string, says: string, doors: string[]): Person => ({ id: who.id, name: who.full, hall, year, studies, into, looking, says, doors })
+import { ERICA, HOUSES, OWNER, PARTNER, STUDENTS, type Named } from './names'
+/** Fields people left blank are empty strings, and the page leaves them out. */
+export interface Person { id: string; name: string; house: string; year: string; studies: string; into: string; looking: string; says: string; friends: string[] }
+const p = (who: Named, house: string, year: string, studies: string, into: string, looking: string, says: string, friends: string[]): Person => ({ id: who.id, name: who.full, house, year, studies, into, looking, says, friends })
 export const people: Person[] = [
-  p(OWNER, HALLS.kirkland, '2006', 'Computer Science', 'being finished, being right', 'nothing, thank you', 'It works. You can stop checking.', [PARTNER.id]),
-  p(PARTNER, HALLS.kirkland, '2006', 'Economics', 'weather, chess, the Phoenix', 'an advertiser. one', 'Co-founder. CFO. It says so at the bottom.', [OWNER.id, STUDENTS.imogen.id, STUDENTS.desmond.id, STUDENTS.june.id]),
-  p(STUDENTS.imogen, HALLS.fenwick, '2005', 'History', 'rowing, not rowing', 'a fourth for anything', 'Up at five. Not by choice.', [PARTNER.id, STUDENTS.june.id]),
-  p(STUDENTS.desmond, HALLS.marlow, '2004', 'Physics', 'brass bands', 'a working printer', 'If it is toner I will cry.', [PARTNER.id, STUDENTS.walt.id]),
-  p(STUDENTS.tobias, HALLS.quill, '2006', 'Philosophy', 'doors, closed', 'whoever made the last one', 'I joined to check which photo you used.', []),
-  p(STUDENTS.june, HALLS.fenwick, '2007', 'Undeclared, loudly', 'everything before noon', 'her section for LIT 12', 'Is this thing for homework?', [STUDENTS.imogen.id, PARTNER.id, STUDENTS.marisol.id]),
-  p(STUDENTS.walt, HALLS.marlow, '2004', 'Geology', 'rocks. yes, really', 'rocks', 'Ask me about the rocks.', [STUDENTS.desmond.id]),
-  p(STUDENTS.marisol, HALLS.quill, '2005', 'Theatre', 'understudying', 'one person to get sick', 'Break a leg. I mean it.', [STUDENTS.june.id, STUDENTS.kit.id]),
-  p(STUDENTS.kit, HALLS.kirkland, '2007', 'Music', `the ${ROOM} piano, 3am`, `forgiveness from ${ROOM}`, 'Sorry about the piano.', [STUDENTS.marisol.id]),
-  p(STUDENTS.anselm, HALLS.fenwick, '2004', 'Classics', 'ruins', 'ART 107 notes to sell', 'Some of us did the reading.', []),
-  p(STUDENTS.noor, HALLS.marlow, '2006', 'Chemistry', 'fire, supervised', 'a supervisor', 'The alarm was a drill. Mostly.', [STUDENTS.walt.id, STUDENTS.june.id]),
-  p(ERICA, 'BU', '2006', 'Undecided. On purpose', 'finishing her sentences', 'nobody in particular', 'No, I would not say I know him.', []),
-  p(STUDENTS.gil, HALLS.quill, '2005', 'Mathematics', 'odds', 'MATH 230 study group', 'You will probably like me.', [STUDENTS.tobias.id]),
+  p(OWNER, HOUSES.kirkland, '2006', 'Computer Science', 'PHP, Apache, fencing', "people to tell me what's broken", 'It works. You can stop checking.', [PARTNER.id]),
+  p(PARTNER, HOUSES.kirkland, '2006', 'Economics', 'weather, chess, the Phoenix', 'Friendship', 'Ask me about advertising.', [OWNER.id, STUDENTS.imogen.id, STUDENTS.desmond.id, STUDENTS.june.id]),
+  p(STUDENTS.imogen, HOUSES.elliot, '2005', 'History', 'crew, the Pogues, sleeping', 'Friendship', "if you want breakfast after practice i'm in the dining hall at 7:15", [PARTNER.id, STUDENTS.june.id]),
+  p(STUDENTS.desmond, HOUSES.lowell, '2004', 'Physics', 'trombone, band, Feynman', 'Friendship', 'Does anyone have a printer that works. Thesis is due in March.', [PARTNER.id, STUDENTS.walt.id]),
+  p(STUDENTS.tobias, HOUSES.adams, '2006', 'Philosophy', '', '', 'Please take my picture down.', []),
+  p(STUDENTS.june, HOUSES.elliot, '2006', 'Undeclared', 'dancing, Outkast, The O.C.', 'Friendship, Dating', 'hiiii i love this!! someone tell me what knocking does', [STUDENTS.imogen.id, PARTNER.id, STUDENTS.marisol.id]),
+  p(STUDENTS.walt, HOUSES.lowell, '2004', 'Earth Sciences', 'hiking, maps, Red Sox', 'Friendship', 'This is the year.', [STUDENTS.desmond.id]),
+  p(STUDENTS.marisol, HOUSES.adams, '2005', 'English', 'theater, Sondheim, Almodóvar', 'Friendship', "come see Company on the mainstage, i'm in the chorus but still", [STUDENTS.june.id, STUDENTS.kit.id]),
+  p(STUDENTS.kit, HOUSES.kirkland, '2006', 'Music', 'piano, Radiohead', 'Whatever', "to whoever complained about the piano: it's a common room", [STUDENTS.marisol.id]),
+  p(STUDENTS.anselm, HOUSES.elliot, '2004', 'Classics', 'Latin, squash', 'Friendship', '', []),
+  p(STUDENTS.noor, HOUSES.lowell, '2006', 'Chemistry', 'pre-med, soccer, The West Wing', 'Study group', 'I have orgo until May. Do not ask me to do things.', [STUDENTS.walt.id, STUDENTS.june.id]),
+  p(ERICA, 'BU', '2006', '', '', '', '', []),
+  p(STUDENTS.gil, HOUSES.adams, '2005', 'Mathematics', 'poker, Rounders, problem sets', 'Friendship', 'Home game Thursdays, Adams basement. $5 buy-in.', [STUDENTS.tobias.id]),
 ]
-/** What happens when the owner asks someone to leave their door open. */
-export const answers: Record<string, { open: boolean; text: string }> = {
-  [STUDENTS.imogen.id]: { open: true, text: 'Open after practice. Closed during practice. Practice is always.' },
-  [STUDENTS.desmond.id]: { open: true, text: 'Yes. Do you own a printer?' },
-  [STUDENTS.tobias.id]: { open: false, text: 'You already came in once without asking.' },
-  [STUDENTS.june.id]: { open: true, text: 'Sure!! Who is this?' },
-  [STUDENTS.walt.id]: { open: true, text: 'It is propped open with a rock.' },
-  [STUDENTS.marisol.id]: { open: true, text: 'Enter, stage left.' },
-  [STUDENTS.kit.id]: { open: true, text: 'You can hear the piano either way.' },
-  [STUDENTS.anselm.id]: { open: false, text: 'Do the reading first.' },
-  [STUDENTS.noor.id]: { open: true, text: 'Keep it open. For the smoke.' },
-  [STUDENTS.gil.id]: { open: false, text: 'It was always going to be about fifty-fifty.' },
+/** What happens when the owner sends someone a friend request. Hardly anybody writes back. */
+export const answers: Record<string, { yes: boolean; text?: string }> = {
+  [STUDENTS.imogen.id]: { yes: true },
+  [STUDENTS.desmond.id]: { yes: true, text: 'Do you own a printer?' },
+  [STUDENTS.tobias.id]: { yes: false, text: 'You already came in once without asking.' },
+  [STUDENTS.june.id]: { yes: true, text: 'sure!! who is this?' },
+  [STUDENTS.walt.id]: { yes: true },
+  [STUDENTS.marisol.id]: { yes: true },
+  [STUDENTS.kit.id]: { yes: true },
+  [STUDENTS.anselm.id]: { yes: false },
+  [STUDENTS.noor.id]: { yes: true },
+  [STUDENTS.gil.id]: { yes: false },
 }
-/** The field that was missing until February. */
+/** The field that was missing until February. Not everybody fills it in. */
 export const status: Record<string, string> = {
-  [OWNER.id]: 'Next question', [PARTNER.id]: 'Single (must remember to change this)', [ERICA.id]: 'Not your business',
-  [STUDENTS.imogen.id]: 'Asleep by nine', [STUDENTS.desmond.id]: 'In a relationship, with a thesis', [STUDENTS.tobias.id]: 'Declined to state',
-  [STUDENTS.june.id]: 'Single!!', [STUDENTS.walt.id]: 'Solid', [STUDENTS.marisol.id]: 'Understudy', [STUDENTS.kit.id]: "It's complicated (the piano)",
-  [STUDENTS.anselm.id]: 'Unrequited', [STUDENTS.noor.id]: 'Volatile', [STUDENTS.gil.id]: 'Even odds',
+  [OWNER.id]: 'Next question', [PARTNER.id]: 'Single',
+  [STUDENTS.imogen.id]: 'In a relationship', [STUDENTS.desmond.id]: 'Single',
+  [STUDENTS.june.id]: 'Single', [STUDENTS.walt.id]: 'In a relationship', [STUDENTS.marisol.id]: 'Single', [STUDENTS.kit.id]: 'Single',
+  [STUDENTS.noor.id]: "It's complicated", [STUDENTS.gil.id]: 'Single',
 }
-export const halls = Object.values(HALLS)
+export const houses = Object.values(HOUSES)

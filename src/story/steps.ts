@@ -10,11 +10,11 @@ export interface Step { id: string; lead?: Lead; note: string[]; label: string; 
 export const PATIENCE = 90
 const journal = (note: string[]): Lead => ({ note, label: 'open my journal', go: { url: SITES.journal.url + 'journal' }, site: SITES.journal.url, dwell: 12 })
 const leads: Record<string, Lead> = {
-  import: journal(['I wrote some things tonight.', 'read them back before doing anything else.']),
-  read: { note: ['the Ad Board sent a letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
-  expand: { note: ['people are coming in. go see who.', 'scroll all the way down. E did.'], label: 'see who came in', go: { url: SITES.thefb.url + 'people' }, site: SITES.thefb.url, dwell: 15 },
-  credit: { note: ['E wrote. some of it months ago.', 'I should look.'], label: `open ${APPS.chat}`, go: { app: 'chat' }, dwell: 20 },
-  ask: journal(['I posted something just now.', "it's short."]),
+  import: journal(["journal's still open.", 'three posts. probably enough.']),
+  read: { note: ['ad board letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
+  expand: { note: ['see who signed up.', 'check the footer shows on every page.'], label: 'see who signed up', go: { url: SITES.thefb.url + 'people' }, site: SITES.thefb.url, dwell: 15 },
+  credit: { note: ['messages. E.', 'later.'], label: `open ${APPS.chat}`, go: { app: 'chat' }, dwell: 20 },
+  ask: journal(['5:21. posted.']),
 }
 /** Is the visitor looking at the lead right now? */
 export const onLead = (l: Lead, active: string | undefined, at: string) => l.site ? active === 'browser' && at.startsWith(l.site) : active === 'chat'
@@ -27,14 +27,14 @@ export function nextStep(f: Flags & { asked: string[] }): Step {
 }
 function task(f: Flags & { asked: string[] }): Step {
   switch (stageOf(f)) {
-    case 0: return { id: 'import', note: ['get the pictures.', 'run import.pl. it does the rest.'], label: `open ${APPS.terminal}`, go: shell, dir: `${HOME_DIR}/${MASH}`, cmd: 'perl import.pl' }
-    case 1: return { id: 'read', note: ['something is missing.', 'I left a note at the bottom of index.php. read it. don\'t rush.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
+    case 0: return { id: 'import', note: ['pictures.', 'run import.pl.'], label: `open ${APPS.terminal}`, go: shell, dir: `${HOME_DIR}/${MASH}`, cmd: 'perl import.pl' }
+    case 1: return { id: 'read', note: ["profile page isn't done.", 'see the TODO, bottom of index.php.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
     case 2: return { id: 'launch', note: ['it\'s ready.', 'run launch.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh launch.sh' }
-    case 3: return { id: 'expand', note: ['one school isn\'t enough.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
+    case 3: return { id: 'expand', note: ['we have to expand.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
   }
-  if (!f.credit) return { id: 'credit', note: ['footer.inc.', 'one line shorter. keep it or fix it.'], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
+  if (!f.credit) return { id: 'credit', note: ['footer.inc.', 'line 5.'], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
   const url = `${SITES.thefb.url}person/${ERICA.id}`
   return f.asked.includes(ERICA.id)
     ? { id: 'wait', note: ['reload.'], label: 'open the page again', go: { url }, dir: main }
-    : { id: 'ask', note: [`${ERICA.first} has a page now.`, 'just ask.'], label: 'open her page', go: { url }, dir: main }
+    : { id: 'ask', note: [`${ERICA.first}'s on it.`, 'add her.'], label: 'open her page', go: { url }, dir: main }
 }

@@ -3,7 +3,7 @@ const mem = new Map<string, string>()
 vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) })
 vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('innerHeight', 800); vi.stubGlobal('window', globalThis)
 const names = await import('../content/names')
-const { ERICA, HALLS, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
+const { ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
 const { useStory, stageOf, loginTime, nightTime, members } = await import('./store')
 const { beats, nextBeat } = await import('./beats')
 const { nextStep, onLead, taskShown } = await import('./steps')
@@ -38,12 +38,12 @@ test('dates follow the film: one night, a winter, a launch, a million', () => {
 })
 test('the second site does not exist on the first night', () => {
   expect(read(C + '/footer.inc', s())).toBeNull(); expect(list(HOME, s())).not.toContain(PROJECT + '/'); expect(text('ls', HOME)).not.toContain(PROJECT)
-  to(1); expect(list(HOME, s())).toContain(PROJECT + '/'); expect(text('cat expand.sh')).toMatch(/no such/)
+  to(1); expect(list(HOME, s())).toContain(PROJECT + '/'); expect(text('cat expand.sh')).toMatch(/No such/)
 })
 test('both names launch; his is removed later and only half returns', () => {
   const f = () => read(C + '/footer.inc', s())!
-  to(3); expect(f()).toContain(PARTNER.full); expect(text('cvs log footer.inc')).not.toContain('04:52')
-  s().expand(); expect(f()).not.toContain(PARTNER.first); expect(text('cvs log footer.inc')).toContain('04:52')
+  to(3); expect(f()).toContain(PARTNER.full); expect(text('cvs log footer.inc')).not.toContain('18:40')
+  s().expand(); expect(f()).not.toContain(PARTNER.first); expect(text('cvs log footer.inc')).toContain('18:40')
   expect(slots('nov29', s()).find(x => x.kind === 'p')?.note).toBe('still on?')
   s().setCredit('help'); s().setCredit('left'); expect(s().credit).toBe('help')
   expect(nightTime(4, s().stageAt).getMinutes()).toBe(21); expect(f()).toContain(PARTIAL_CREDIT); expect(f()).not.toContain('Co-Founder'); expect(text('cvs log footer.inc')).toContain('correct title')
@@ -60,24 +60,31 @@ test('a beat plays once, is dated, and takes one reply', () => {
 test('every beat but the endings belongs to exactly one stage', () => {
   for (let n = 0; n < 5; n++) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left'].includes(b.id)) expect(b.when(s())).toBe(b.stage === n) }
 })
+test('the film keeps its order: formula, name, request', () => {
+  expect(read(M + '/rank.txt', s())).toBeNull(); to(1); expect(read(M + '/rank.txt', s())).toContain('window')
+  const spelled = 'spelling of my own name'; expect(text('cvs log footer.inc')).not.toContain(spelled)
+  s().readSource(); s().launch(); expect(text('cvs log footer.inc')).toContain(spelled); expect(text('who')).toContain(PARTNER.id)
+  s().expand(); expect(text('who')).not.toContain(PARTNER.id)
+  for (const b of beats) for (const l of [...b.lines, ...b.replies.flatMap(r => r.them)]) expect(l).not.toMatch(/\.(php|inc|txt|sh|pl)\b/)   // directions belong to the note
+})
 test('shell paths, errors and completion', () => {
   to(1)
   expect(resolve(C, '../notes')).toBe(HOME + '/notes'); expect(resolve(C, '~')).toBe(HOME); expect(resolve('/', '../..')).toBe('/')
   expect(sh('cd ..').cwd).toBe(HOME); expect(sh('cd').cwd).toBe(HOME); expect(sh('cd nope').cwd).toBeUndefined()
-  expect(text('cat nope')).toMatch(/no such/); expect(text('cat old')).toMatch(/directory/); expect(text('frob')).toMatch(/not found/)
+  expect(text('cat nope')).toMatch(/No such/); expect(text('cat old')).toMatch(/directory/); expect(text('frob')).toMatch(/not found/)
   expect(text('ls', HOME)).not.toContain('.trash'); expect(text('ls -a', HOME)).toContain('.trash')
   expect(text('date')).toContain('23:42'); expect(complete('cat le', C, s())).toBe('cat ledger.csv '); expect(complete('cd ol', C, s())).toBe('cd old/')
 })
 test('visitor entries stay in order and in bounds', () => {
   s().write('', '   '); expect(s().entries).toHaveLength(0)
-  s().write('', 'x'.repeat(900)); expect(s().entries[0].body).toHaveLength(600); expect(s().entries[0].title).toContain('Untitled')
+  s().write('', 'x'.repeat(900)); expect(s().entries[0].body).toHaveLength(600); expect(s().entries[0].title).toBe('(no subject)')
   to(4); s().setCredit('left'); s().write('late', 'one')
   const all = timeline(4, true, s().entries); expect(all.at(-1)!.title).toBe('late'); expect(all[3].body).toHaveLength(600)
 })
-test('doors can only be asked once the site is up, and only once', () => {
+test('friend requests only go out once the site is up, and only once', () => {
   s().ask(STUDENTS.june.id); expect(s().asked).toEqual([])
   to(3); s().ask(STUDENTS.june.id); s().ask(STUDENTS.june.id); expect(s().asked).toEqual([STUDENTS.june.id])
-  for (const p of people) { if (![OWNER.id, PARTNER.id, ERICA.id].includes(p.id)) expect(answers[p.id]).toBeDefined(); expect(status[p.id]).toBeTruthy() }
+  for (const p of people) { if (![OWNER.id, PARTNER.id, ERICA.id].includes(p.id)) expect(answers[p.id]).toBeDefined(); if (status[p.id] !== undefined) expect(status[p.id]).toBeTruthy() }
   expect(answers[ERICA.id]).toBeUndefined()
 })
 test('content has no dead ends at any stage', () => {
@@ -90,8 +97,8 @@ test('content has no dead ends at any stage', () => {
     if (led) { const rows = led.split('\n').filter(r => /^2004|^total/.test(r)).map(r => +r.split(',').at(-2)!); expect(rows.slice(0, -1).reduce((a, b) => a + b)).toBeCloseTo(rows.at(-1)!) }
   }
   for (const p of paths) expect(read(p, s())).toBeTruthy()
-  for (const p of people) for (const d of p.doors) expect(people.some(x => x.id === d)).toBe(true)
-  expect(read(M + '/import.pl', s())).toContain(HALLS.quill)
+  for (const p of people) for (const d of p.friends) expect(people.some(x => x.id === d)).toBe(true)
+  expect(read(M + '/import.pl', s())).toContain(HOUSES.adams)
 })
 test('clock, members and window bounds stay in range', () => {
   expect(nightTime(0, 1, 1e12).getHours()).toBe(0); expect(nightTime(0, 0).getMinutes()).toBe(42)
@@ -107,7 +114,7 @@ test('following only the hints finishes the story', () => {
     if ('file' in step.go) expect(read(step.go.file, s())).toBeTruthy()
     steps[i]()
   }
-  const credit = nextStep(s()); expect(credit.id).toBe('credit'); expect(text(credit.cmd!, credit.dir)).toContain('04:52')
+  const credit = nextStep(s()); expect(credit.id).toBe('credit'); expect(text(credit.cmd!, credit.dir)).toContain('18:40')
   s().setCredit('left'); expect(nextStep(s()).id).toBe('ask'); s().ask(ERICA.id); expect(nextStep(s()).id).toBe('wait')
 })
 test('the note leads somewhere before it gives the task, and never blocks it', () => {

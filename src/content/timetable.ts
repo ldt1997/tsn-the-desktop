@@ -9,7 +9,7 @@ const all: Week[] = [
   { id: 'oct20', label: 'Oct 20 – Oct 24, 2003', first: 'Oct 20', stage: 0, attended: 'some' },
   { id: 'oct27', label: 'Oct 27 – Oct 31, 2003', first: 'Oct 27', stage: 0, attended: 'two' },
   { id: 'nov17', label: 'Nov 17 – Nov 21, 2003', first: 'Nov 17', stage: 0, attended: 'we will see' },
-  { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 1, attended: 'finals' },
+  { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 1, attended: 'reading period' },
   { id: 'feb2', label: 'Feb 2 – Feb 6, 2004', first: 'Feb 2', stage: 2, attended: 'one, briefly' },
   { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 4, attended: '0' },
 ]
@@ -27,7 +27,7 @@ const notes: Record<string, Record<string, string>> = {
   oct20: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },
   oct27: { '1-0': 'slides are online', '3-0': 'skip', '2-1': 'prof repeats himself', '4-1': 'quiz (easy)', '3-3': 'do reading??' },
   nov17: { '1-0': 'is this still running', '3-0': 'skip', '2-1': 'send someone', '3-3': 'pushkin, "i loved you once"' },
-  feb2: { '0-1': 'left early. gave him the answer on the way out', '2-1': 'skip', '1-0': 'skip', '3-0': 'skip' },
+  feb2: { '2-1': 'skip', '1-0': 'skip', '3-0': 'skip' },
 }
 export function slots(week: string, f: Flags): Slot[] {
   const out: Slot[] = [], done = stageOf(f)
@@ -35,23 +35,22 @@ export function slots(week: string, f: Flags): Slot[] {
   const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${PARTNER.first}`, note, struck)
   if (week === 'nov29') {
     for (let d = 0; d < 5; d++) put(d, 6, 'cs', 'server', d === 2 ? 'server again' : undefined)
-    put(1, 4, '', `lawyers, ${SEAN.first}`, 'tell E when he lands'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
+    put(1, 4, '', `lawyers, ${SEAN.first}`, 'E lands 4:10'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
     dinner(f.credit ? `removed by ${PARTNER.id}` : 'still on?', !!f.credit)
     return out
   }
   if (week === 'jan12') {
-    put(0, 6, 'cs', 'the site'); put(1, 6, 'cs', 'the site'); put(2, 6, 'art', 'study for ART 107', "build something so I don't have to read")
-    put(3, 0, 'art', 'ART 107 FINAL', done > 1 ? 'fine. they wrote my notes' : undefined)
+    put(0, 6, 'cs', 'the site'); put(1, 6, 'cs', 'the site'); put(2, 6, 'cs', 'the site')
     put(4, 3, '', 'the twins', 'say: problem set'); dinner('moved to after launch')
     return out
   }
   put(1, 0, 'art', 'ART 107 Ruins & Empires'); put(3, 0, 'art', 'ART 107')
-  for (const d of [0, 2, 4]) { put(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems'); put(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
+  for (const d of [0, 2, 4]) { put(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems', week === 'nov17' && done && !d ? 'somebody passed me a note. left early. gave him the answer on the way out' : undefined); put(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
   put(1, 3, 'lit', 'LIT 12 Seminar'); put(3, 3, 'lit', 'LIT 12')
   if (week === 'oct13') dinner('moved to next week')
   if (week === 'oct20') dinner('moved')
   if (week === 'oct27') {
-    put(1, 5, '', `${ERICA.first}, the usual place`, 'she left first'); put(1, 6, 'cs', MASH)
+    put(1, 5, '', `${ERICA.first}, the usual place`, 'ended early'); put(1, 6, 'cs', MASH)
     dinner(done ? 'he came over tuesday. counts' : 'moved. again.')
   }
   if (week === 'nov17') {
@@ -59,7 +58,7 @@ export function slots(week: string, f: Flags): Slot[] {
   }
   if (week === 'feb2') {
     put(2, 6, 'cs', f.launched ? 'up' : 'launch'); if (f.launched) { put(3, 6, 'cs', 'watch it'); put(4, 6, 'cs', 'watch it') }
-    dinner(f.launched ? 'moved. he was nice about it' : 'celebrate??', f.launched)
+    dinner(f.launched ? 'moved' : 'celebrate??', f.launched)
   }
   return out
 }

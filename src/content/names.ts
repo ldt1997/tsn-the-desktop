@@ -1,4 +1,4 @@
-/** Every invented name in the project lives here. Other files only refer to it. */
+/** Every name in the project lives here, invented or borrowed. Other files only refer to it. */
 export interface Named { id: string; first: string; last: string; full: string; short: string; initial: string }
 const person = (first: string, last: string): Named => ({
   id: first.toLowerCase(), first, last, full: `${first} ${last}`, short: `${first[0]}. ${last}`, initial: first[0],
@@ -13,6 +13,7 @@ export const DEAN = person('Edith', 'Hollis')
 /** The breakup that starts it. She never answers. */
 export const ERICA = person('Erica', 'Albright')
 export const SEAN = person('Sean', 'Park')
+export const DUSTIN = person('Dustin', 'Mosk')
 
 export const STUDENTS = {
   imogen: person('Imogen', 'Vale'), desmond: person('Desmond', 'Achebe'), tobias: person('Tobias', 'Renn'),
@@ -21,14 +22,15 @@ export const STUDENTS = {
 }
 
 export const COLLEGE = { name: 'Harward University', short: 'Harward', id: 'harward' }
-export const HALLS = { kirkland: 'Kirkland', fenwick: 'Fenwick', marlow: 'Marlow', quill: 'Quill' }
+/** The four the film names, spelled as its screenplay spells them. */
+export const HOUSES = { kirkland: 'Kirkland', elliot: 'Elliot', lowell: 'Lowell', adams: 'Adams' }
 export const ROOM = 'H33'
-export const ADDRESS = `${HALLS.kirkland} ${ROOM}`
+export const ADDRESS = `${HOUSES.kirkland} ${ROOM}`
 
 export const OS = { name: 'Lantern', id: 'lantern', full: 'Lantern Linux 3', pocket: 'Lantern Pocket' }
 export const APPS = {
   files: 'Home', browser: 'Firebox', terminal: 'Shell', editor: 'Scribe',
-  timetable: 'Timetable', chat: 'Messages', trash: 'Trash', about: 'About',
+  timetable: 'Schedule', chat: 'Messages', trash: 'Trash', about: 'About',
 }
 
 const site = (name: string, host: string) => ({ name, host, url: `http://${host}/` })

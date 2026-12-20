@@ -15,7 +15,7 @@ export default function Browser() {
   const [tick, setTick] = useState(0)
   const [loading, setLoading] = useState(true)
   const view = useRef<HTMLDivElement>(null)
-  const go = useCallback((u: string) => { setTick(t => t + 1); setH(x => ({ list: [...x.list.slice(0, x.i + 1), normalize(u)], i: x.i + 1 })) }, [])
+  const go = useCallback((u: string) => { setTick(t => t + 1); setH(x => normalize(u) === x.list[x.i] ? x : { list: [...x.list.slice(0, x.i + 1), normalize(u)], i: x.i + 1 }) }, [])
   const last = useRef(req.n)
   useEffect(() => { if (req.n !== last.current) { last.current = req.n; go(req.to) } }, [req, go])
   const setAt = useWM(w => w.setAt)

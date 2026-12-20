@@ -31,7 +31,7 @@
 .view .tools button svg{display:block}
 .view .tools .post{display:flex;align-items:center;gap:14px;margin-left:auto;padding:0 26px 0 6px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.row small{margin-left:auto}.own{white-space:pre-wrap;overflow-wrap:anywhere}
-.bx>form.card{margin:8px;padding:10px;background:#f7efd2;border:1px dashed #8a7a4a;line-height:1.6}.card p{margin:0 0 6px}.ans{background:#f3ece0}
+.ans{background:#f3ece0}
 /* Buttons as the browser of the day drew them. */
 .view button{appearance:none;border:2px outset #e4e0d6;border-radius:0;background:#d8d4ca;color:#000;padding:1px 8px}
 .view button:active:enabled{border-style:inset}

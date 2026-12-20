@@ -15,21 +15,25 @@ export function normalize(u: string) {
 }
 function Start() {
   const st = useStory(stageOf), home = st ? SITES.thefb : SITES.mash
-  return <div className="pg hello"><h1>{SITES.start.name}</h1><p>Good evening, {OWNER.id}. You are connected at 10 megabits, which is more than you need.</p>
-  <ul><li><A to={SITES.journal.url + 'journal'}>{SITES.journal.host}/journal</A> — visited 4 times today</li><li><A to={home.url}>{home.host}</A> — visited 61 times today</li><li><A to={SITES.board.url}>{SITES.board.host}</A> — {st ? 'visited once. was asked to' : 'never visited'}</li></ul></div>
+  return <div className="pg hello"><h1>{SITES.start.name}</h1><p>Welcome to {APPS.browser}.</p>
+  <ul><li><A to={SITES.journal.url + 'journal'}>{SITES.journal.host}/journal</A> — visited 4 times today</li><li><A to={home.url}>{home.host}</A> — visited 61 times today</li><li><A to={SITES.board.url}>{SITES.board.host}</A> — {st ? 'visited once' : 'never visited'}</li></ul></div>
 }
 
 /** The first site. There is nothing to vote on here, before or after. */
 function Mash() {
   const st = useStory(stageOf)
-  if (st) return <div className="pg raw"><h1>{MASH}</h1><p>This page has been taken down. It was up for one night.</p><p>I did not think it would go this far this fast. I should have thought about the people in it first. Somebody told me to.</p><hr /><i>{SITES.mash.host}, port 80</i></div>
-  return <div className="pg raw"><h1>{MASH}</h1><p>Left or right?</p><p><b>Warning</b>: two_at_random(): 0 photos in <b>/home/{OWNER.id}/{MASH}/index.php</b> on line <b>5</b></p><p>TODO run import.pl. then decide if this is a good idea</p><hr /><i>{SITES.mash.host}, port 80. if you can read this you are in my room</i></div>
+  if (st) return <div className="pg raw"><h1>{MASH}</h1><p>This page has been taken down. It was up for one night.</p><p>It was not supposed to go to that many people. I sent it to two.</p><hr /><i>{SITES.mash.host}, port 80</i></div>
+  return <div className="pg raw"><h1>{MASH}</h1><p>Left or right?</p><p><b>Warning</b>: two_at_random(): 0 photos in <b>/home/{OWNER.id}/{MASH}/index.php</b> on line <b>5</b></p><p>TODO photos</p><hr /><i>{SITES.mash.host}, port 80. if you can read this you are in my room</i></div>
 }
 function Board() {
   const st = useStory(stageOf)
   return <div className="pg raw"><h1>Administrative Board</h1><p>{COLLEGE.name}</p>{st
-    ? <><p>November 19, 2003<br />To: {OWNER.full}</p><p>The Board has considered the matter of the website. It finds a breach of security, a breach of copyright, and a breach of the privacy of individuals, all between dinner and breakfast.</p><p>The Board notes your suggestion that it owes you some recognition. It is pleased to provide it. You are placed on academic probation for six months.</p><p>The Board also notes that you found the weaknesses in our network in a single evening. So, now, have we.</p><p>{DEAN.full}<br />Dean</p></>
-    : <><p>There are no matters before the Board this evening.</p><p>Students who believe they may shortly become a matter are encouraged to go to bed.</p></>}<hr /><i>{SITES.board.host}, port 80</i></div>
+    ? <><p>November 19, 2003</p><p>Dear Mr. {OWNER.last}:</p>
+      <p>I write to inform you of the decision of the Administrative Board in your case. The Board found that on the night of October 28 you obtained photographs of students from the House facebooks without authorization and posted them on a website. The Board considers this a breach of security, a violation of copyright, and a violation of individual privacy.</p>
+      <p>The Board has voted to place you on academic probation for a period of six months. Any further violation during this time may result in a requirement to withdraw from the College.</p>
+      <p>The Board has also considered your statement that you deserve some recognition for identifying weaknesses in the network. It did not find this relevant to the charges.</p>
+      <p>Please arrange to see me before the end of the term.</p><p>Sincerely,</p><p>{DEAN.full}<br />Dean</p></>
+    : <><p>The Administrative Board meets weekly during term.</p><p>Students with questions about Board procedure should contact the office of the Dean.</p></>}<hr /><i>{SITES.board.host}, port 80</i></div>
 }
 
 export function Page({ url }: { url: string }) {
@@ -42,5 +46,5 @@ export function Page({ url }: { url: string }) {
   if (host === SITES.board.host) return <Board />
   if (host === SITES.mash.host) return <Mash />
   if (host === SITES.thefb.host && st > 0) return <Commons path={path} />
-  return <div className="pg lost"><h1>{APPS.browser} couldn't find that</h1><p><b>{host}</b>{path && '/' + path} is not answering. Either it doesn't exist, or it doesn't exist yet. It's {st ? 2004 : 2003}. Give it time.</p><p><A to={SITES.start.url}>Back to the start page</A></p></div>
+  return <div className="pg lost"><h1>{APPS.browser} cannot find the server</h1><p><b>{host}</b>{path && '/' + path} could not be found. Please check the address and try again.</p><p><A to={SITES.start.url}>Back to the start page</A></p></div>
 }

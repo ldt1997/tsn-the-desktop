@@ -54,7 +54,7 @@ export const useStory = create<Story>()(persist((set, get) => ({
     if (!text) return
     const s = get(), d = nightTime(stageOf(s), s.stageAt)
     const entry = {
-      stage: s.credit ? 5 : stageOf(s), body: text, title: title.trim().slice(0, 60) || 'Untitled, on purpose',
+      stage: s.credit ? 5 : stageOf(s), body: text, title: title.trim().slice(0, 60) || '(no subject)',
       day: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '').toLowerCase(),
     }
