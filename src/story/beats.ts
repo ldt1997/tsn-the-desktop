@@ -27,8 +27,8 @@ export const beats: Beat[] = [
     ] },
   { id: 'letter', stage: 4, date: 'Feb 19, 2004', when: at(4), delay: 1500,
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
-  { id: 'summer', stage: 4, date: 'Jul 29, 2004', when: at(4), delay: 2500,
-    lines: [`i've called the house four times. ${SEAN.id} keeps answering`, "he says you're in a meeting. what meeting", 'i froze the account', 'now you have a reason to call me'], replies: [] },
+  { id: 'summer', stage: 4, date: 'Jul 24, 2004', when: at(4), delay: 2500,
+    lines: ["i'm at the airport", "it's been an hour", "you're not picking up"], replies: [] },
   { id: 'out', stage: 4, date: 'Dec 1, 2004', when: at(4), delay: 3500,
     lines: [`${SEAN.id} told me to check again. so i checked again`, "my name's not on the site", `my father has seen that page, ${OWNER.id}`],
     replies: [
