@@ -1,11 +1,10 @@
 import { useContext, useRef, useState, type ReactNode } from 'react'
 import { posts, type Post } from '../content/blog'
 import { OWNER, SITES } from '../content/names'
-import { stageOf, useStory, type Entry } from '../story/store'
-import { A, Nav } from './Page'
+import { BODY_LIMIT, TITLE_LIMIT, stageOf, useStory, type Entry } from '../story/store'
+import { A, Nav } from './link'
 
 const J = SITES.journal.url
-const LIMIT = 600
 const name = <i>{SITES.journal.name}</i>
 
 /** The page furniture: a pale strip, a navy bar of links, a big blue heading. */
@@ -60,17 +59,17 @@ function Write() {
   const go = useContext(Nav), write = useStory(s => s.write)
   const [title, setTitle] = useState(''), [body, setBody] = useState('')
   const area = useRef<HTMLTextAreaElement>(null)
-  const left = LIMIT - body.length
+  const left = BODY_LIMIT - body.length
   const wrap = (open: string, close: string) => {
     const el = area.current!, { selectionStart: a, selectionEnd: b } = el
-    if (body.length + open.length + close.length > LIMIT) return
+    if (body.length + open.length + close.length > BODY_LIMIT) return
     setBody(body.slice(0, a) + open + body.slice(a, b) + close + body.slice(b))
     requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + open.length, b + open.length) })
   }
   const submit = () => { if (body.trim()) { write(title, body); go(J + 'sent') } }
   return <Frame title={<>Post to {name}</>}>
     <form className="write" autoComplete="off" onSubmit={e => { e.preventDefault(); submit() }}>
-      <label>Subject <input maxLength={60} value={title} onChange={e => setTitle(e.target.value)} /></label>
+      <label>Subject <input maxLength={TITLE_LIMIT} value={title} onChange={e => setTitle(e.target.value)} /></label>
       <div className="tools">
         <button type="button" aria-label="Bold" onClick={() => wrap('<b>', '</b>')}><b>B</b></button>
         <button type="button" aria-label="Italic" onClick={() => wrap('<i>', '</i>')}><i>I</i></button>
@@ -80,7 +79,7 @@ function Write() {
         </svg></button>
         <button className="post" disabled={!body.trim()}><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden><path d="M10 1l9 8h-5v6H6V9H1z" fill="#4d8fc9" stroke="#2c6396" /></svg>Post</button>
       </div>
-      <textarea ref={area} aria-label="Entry" rows={11} maxLength={LIMIT} value={body} onChange={e => setBody(e.target.value)} />
+      <textarea ref={area} aria-label="Entry" rows={11} maxLength={BODY_LIMIT} value={body} onChange={e => setBody(e.target.value)} />
       <div className="row"><A to={J + 'journal'}>Cancel</A><small>{left > 80 ? `${left} characters left` : `${left} left`}</small></div>
     </form>
   </Frame>

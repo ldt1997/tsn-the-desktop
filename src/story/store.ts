@@ -2,11 +2,10 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { ERICA } from '../content/names'
 import { beats, type Line } from './beats'
+import { stageOf, type Flags } from './stage'
 
-export interface Flags {
-  loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean; expanded: boolean
-  credit: null | 'help' | 'left'
-}
+export { stageOf, type Flags }
+
 export interface Msg { from: 'partner' | 'owner' | 'date'; text: string }
 const msg = (l: Line): Msg => typeof l === 'string' ? { from: 'partner', text: l } : { from: 'owner', text: l.me }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
@@ -24,8 +23,9 @@ export const fresh = {
   loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, credit: null,
   stageAt: 0, chat: [] as Msg[], pending: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], looks: 0, large: false, crt: false, noteAway: false, revealed: null as string | null,
 }
-export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
+/** How long a visitor's own post and its subject may be. */
+export const BODY_LIMIT = 600, TITLE_LIMIT = 60
 export const SAVE = 'lantern-night'
 export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
@@ -57,11 +57,11 @@ export const useStory = create<Story>()(persist((set, get) => ({
   }),
   markRead: () => { if (get().unread) set({ unread: 0 }) },
   write: (title, body) => {
-    const text = body.trim().slice(0, 600)
+    const text = body.trim().slice(0, BODY_LIMIT)
     if (!text) return
     const s = get(), d = nightTime(stageOf(s), s.stageAt)
     const entry = {
-      stage: s.credit ? 5 : stageOf(s), body: text, title: title.trim().slice(0, 60) || '(no subject)',
+      stage: s.credit ? 5 : stageOf(s), body: text, title: title.trim().slice(0, TITLE_LIMIT) || '(no subject)',
       day: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '').toLowerCase(),
     }

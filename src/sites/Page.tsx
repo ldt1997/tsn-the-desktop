@@ -1,14 +1,9 @@
 import { APPS, COLLEGE, DEAN, MASH, OWNER, SITES } from '../content/names'
-import { createContext, useContext, type ReactNode } from 'react'
 import { stageOf, useStory } from '../story/store'
 import Commons from './Commons'
 import { journalPage } from './Journal'
+import { A } from './link'
 
-export const Nav = createContext<(u: string) => void>(() => {})
-export function A({ to, children }: { to: string; children: ReactNode }) {
-  const go = useContext(Nav)
-  return <a href="#" title={to} onClick={e => { e.preventDefault(); go(to) }}>{children}</a>
-}
 export function normalize(u: string) {
   const x = u.trim().replace(/^(?!https?:\/\/)/i, 'http://')
   return /^https?:\/\/[^/]+$/i.test(x) ? x + '/' : x

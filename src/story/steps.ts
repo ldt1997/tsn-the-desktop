@@ -1,40 +1,41 @@
 import { APPS, ERICA, HOME_DIR, MASH, PROJECT, SITES } from '../content/names'
-import { stageOf, type Flags, type Story } from './store'
+import { stageOf, type Flags } from './stage'
+import type { Story } from './store'
 
 export type Go = { app: 'terminal' | 'chat' } | { file: string } | { url: string }
 /** Something worth seeing before the task. `site` is the address that counts as having seen it; `dwell` is how many seconds. With `until`, looking is not enough: the seconds only start once it is true. */
-export interface Lead { note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean }
+export interface Lead { id: string; note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean }
 /** The next thing to do, as he would scribble it to himself. `go` says what a click on the note opens. */
 export interface Step { id: string; leads?: Lead[]; note: string[]; label: string; go: Go; dir: string; cmd?: string }
 /** With no interest in the lead, the task turns up by itself after this many seconds. */
 export const PATIENCE = 90
-const journal = (note: string[]): Lead => ({ note, label: 'open my journal', go: { url: SITES.journal.url + 'journal' }, site: SITES.journal.url, dwell: 12 })
-const site = (note: string[], label: string, path = '', dwell = 8): Lead => ({ note, label, go: { url: SITES.thefb.url + path }, site: SITES.thefb.url + path, dwell })
+const journal = (note: string[]): Lead => ({ id: 'journal', note, label: 'open my journal', go: { url: SITES.journal.url + 'journal' }, site: SITES.journal.url, dwell: 12 })
+const site = (id: string, note: string[], label: string, path = '', dwell = 8): Lead => ({ id, note, label, go: { url: SITES.thefb.url + path }, site: SITES.thefb.url + path, dwell })
 /** A talk that has to be over, answers and all, before the note moves on. */
-const talk = (note: string[], beat: string): Lead => ({ note, label: `open ${APPS.chat}`, go: { app: 'chat' }, dwell: 6, until: s => s.seen.includes(beat) && s.awaiting !== beat && !s.pending.length })
+const talk = (id: string, note: string[], beat: string): Lead => ({ id, note, label: `open ${APPS.chat}`, go: { app: 'chat' }, dwell: 6, until: s => s.seen.includes(beat) && s.awaiting !== beat && !s.pending.length })
 const leads: Record<string, Lead[]> = {
   import: [journal(["journal's still open.", 'three posts. probably enough.'])],
   // The site before the code, so there is something to compare it with later.
-  read: [{ note: ['ad board letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
-    site(['look at the site.', 'most of it says TODO.'], `open ${PROJECT}`)],
+  read: [{ id: 'letter', note: ['ad board letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
+    site('site', ['look at the site.', 'most of it says TODO.'], `open ${PROJECT}`)],
   // She is not on it, and cannot be. That is the reason for the next command.
-  expand: [{ ...site(['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site(['is she on it.'], 'look her up', `person/${ERICA.id}`, 5), talk(['tell E.'], 'expand')],
-  credit: [talk(['messages. E.', 'later.'], 'out'), site(['E. checked the footer twice.', 'see what he sees.'], `open ${PROJECT}`)],
+  expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['is she on it.'], 'look her up', `person/${ERICA.id}`, 5), talk('tell', ['tell E.'], 'expand')],
+  credit: [talk('messages', ['messages. E.', 'later.'], 'out'), site('footer', ['E. checked the footer twice.', 'see what he sees.'], `open ${PROJECT}`)],
   ask: [journal(['5:21. posted.'])],
 }
 /** Is the visitor looking at the lead right now? */
 export const onLead = (l: Lead, active: string | undefined, at: string) => l.site ? active === 'browser' && at.startsWith(l.site) : active === 'chat'
 /** The task stays off the note and out of the shell until the lead has had its turn. It never blocks the command itself. */
 export const taskShown = (step: Step, revealed: string | null) => !leadOf(step, revealed)
-/** The lead on the note now. `revealed` holds the step's id once they are done, or `id:n` on the way there. */
+/** The lead on the note now. `revealed` holds the step's id once they are done, or `step:lead` on the way there. */
 export function leadOf(step: Step, revealed: string | null): Lead | undefined {
   if (revealed === step.id) return
-  return step.leads?.[revealed?.startsWith(step.id + ':') ? +revealed.slice(step.id.length + 1) : 0]
+  return step.leads?.find(l => `${step.id}:${l.id}` === revealed) ?? step.leads?.[0]
 }
 /** What to reveal when this lead has had its turn. */
 export function after(step: Step, lead: Lead): string {
-  const n = step.leads!.indexOf(lead) + 1
-  return n < step.leads!.length ? `${step.id}:${n}` : step.id
+  const next = step.leads![step.leads!.indexOf(lead) + 1]
+  return next ? `${step.id}:${next.id}` : step.id
 }
 const main = `${HOME_DIR}/${PROJECT}`, shell = { app: 'terminal' } as const
 export function nextStep(f: Flags & { asked: string[] }): Step {

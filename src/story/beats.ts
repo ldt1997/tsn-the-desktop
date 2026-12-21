@@ -1,5 +1,6 @@
 import { ERICA, OWNER, PARTNER, SEAN } from '../content/names'
-import { stageOf, type Flags, type Story } from './store'
+import { stageOf, type Flags } from './stage'
+import type { Story } from './store'
 
 /** A plain string is the partner's; `me` marks one the owner types by himself. */
 export type Line = string | { me: string }
@@ -36,7 +37,7 @@ export const beats: Beat[] = [
       { me: 'You paid for it. It would be inaccurate to leave you out.', them: ["i'll take it", "i can get us meetings. advertisers. you'd have to wear shoes"] },
     ] },
   // Waits until the owner has looked for her on the site and not found her.
-  { id: 'expand', stage: 3, when: f => at(3)(f) && ['expand:2', 'expand'].includes(f.revealed ?? ''), delay: 2000,
+  { id: 'expand', stage: 3, when: f => at(3)(f) && ['expand:tell', 'expand'].includes(f.revealed ?? ''), delay: 2000,
     lines: ['everybody down here has it open. are you coming'],
     replies: [
       { me: 'We have to expand.', them: ['it came out tonight', 'are you mad about something?', { me: 'Yale and Columbia. Stanford.' }, { me: 'And BU.' }, 'oh'] },

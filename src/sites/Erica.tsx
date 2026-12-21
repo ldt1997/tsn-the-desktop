@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { ERICA, SITES } from '../content/names'
 import { useStory } from '../story/store'
 import photo from '../assets/erica.png'
-import { A, Nav } from './Page'
+import { A, Nav } from './link'
 
 /** The last page of the film, laid out as the film shows it: a later design than the rest of this site, on purpose. */
 const U = SITES.thefb.url, HERS = U + 'person/' + ERICA.id

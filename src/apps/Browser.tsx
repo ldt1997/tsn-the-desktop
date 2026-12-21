@@ -1,6 +1,7 @@
 import { MASH, PROJECT, SITES } from '../content/names'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Nav, Page, normalize } from '../sites/Page'
+import { Nav } from '../sites/link'
+import { Page, normalize } from '../sites/Page'
 import { useStory } from '../story/store'
 import { useWM } from '../system/windows'
 

@@ -161,6 +161,10 @@ test('several leads take their turns, then the task', () => {
   to(1); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
   turn(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
+test('leads have names of their own, and an unknown one starts the step again', () => {
+  for (let n = 0; n < 5; n++) { s().reset(); s().login(); to(n); const ids = (nextStep(s()).leads ?? []).map(l => l.id); expect(new Set(ids).size).toBe(ids.length) }
+  s().reset(); s().login(); to(3); const step = nextStep(s()); expect(leadOf(step, 'expand:2')).toBe(step.leads![0]); expect(leadOf(step, 'expand:tell')?.id).toBe('tell')
+})
 test('expanding comes from not finding her', () => {
   to(3); s().playBeat('launched'); land(); s().reply(0); land(); turn(); expect(nextBeat(s())).toBeUndefined()
   expect(leadOf(nextStep(s()), s().revealed)?.site).toContain('person/' + ERICA.id); turn(); expect(nextBeat(s())?.id).toBe('expand')

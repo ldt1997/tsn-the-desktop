@@ -4,7 +4,7 @@ import { creditLine } from '../content/fs'
 import { answers, houses, people as everyone, status, type Person } from '../content/people'
 import { members, stageOf, useStory } from '../story/store'
 import { EricaPage, EricaSide, ericaApps } from './Erica'
-import { A } from './Page'
+import { A } from './link'
 
 const U = SITES.thefb.url
 const tower = String.raw`        |
