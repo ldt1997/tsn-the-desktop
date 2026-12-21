@@ -2,7 +2,7 @@ import { OS, PARTNER } from '../content/names'
 import { Suspense, useEffect, useState } from 'react'
 import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
-import { nextStep, taskShown } from '../story/steps'
+import { leadOf, nextStep } from '../story/steps'
 import { nightTime, stageOf, useStory } from '../story/store'
 import { Icon } from './icons'
 import { Note } from './Note'
@@ -34,7 +34,7 @@ function startOver() {
 export function Desktop() {
   const s = useStory(), wm = useWM(), clock = useClock()
   const [menu, setMenu] = useState(false), [front, setFront] = useState(false)
-  const step = nextStep(s), side = `${step.id} ${taskShown(step, s.revealed)}`, [read, setRead] = useState(side)
+  const step = nextStep(s), side = `${step.id} ${leadOf(step, s.revealed)?.label}`, [read, setRead] = useState(side)
   const turned = side !== read && !s.noteAway && !front && wm.wins.some(w => !w.min)   // it changed, and a window may be covering it
   const noteButton = () => { setRead(side); if (s.noteAway) { s.toggle('noteAway'); setFront(true) } else if (front || !wm.wins.some(w => !w.min)) { s.toggle('noteAway'); setFront(false) } else setFront(true) }
   const active = activeOf(wm.wins)

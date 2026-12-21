@@ -72,7 +72,7 @@ function Main({ path, st, n }: { path: string; st: number; n: number }) {
   if (['people', 'houses', 'online', 'person'].includes(a) && st < 2) return empty
   if (st > 3 && ericaApps.some(x => x.toLowerCase() === a)) return <div className="bx"><h3>{ericaApps.find(x => x.toLowerCase() === a)}</h3><div>Nothing here yet.</div></div>
   if (a === 'person' && b === ERICA.id && st > 3) return <EricaPage />
-  if (a === 'person') { const p = people.find(x => x.id === b); return p ? <Profile key={p.id} p={p} /> : <div className="bx"><h3>User not found</h3><div>Try the <A to={U + 'people'}>people</A> page.</div></div> }
+  if (a === 'person') { const p = people.find(x => x.id === b); return p ? <Profile key={p.id} p={p} /> : <div className="bx"><h3>User not found</h3><div>{b === ERICA.id && `You need a ${COLLEGE.short} address to be listed here. `}Try the <A to={U + 'people'}>people</A> page.</div></div> }
   if (a === 'people') return <div className="bx"><h3>People</h3><div>{people.map(p => <div key={p.id}><Who p={p} /> — {p.house}, {p.year}</div>)}{st === 2 && <div>test test — nowhere, 1900<br />asdf — please delete</div>}{st > 2 && <p>Displaying {people.length} of {n.toLocaleString('en')}.</p>}</div></div>
   if (a === 'houses') return <>{houses.map(h => <div className="bx" key={h}><h3>{h}</h3><div>{people.filter(p => p.house === h).map((p, i) => <span key={p.id}>{i > 0 && ', '}<Who p={p} /></span>)}{!people.some(p => p.house === h) && 'Nobody yet.'}</div></div>)}</>
   if (a === 'online') return <div className="bx"><h3>Online now</h3><div>{people.filter(p => ![STUDENTS.anselm.id, ERICA.id].includes(p.id)).map(p => <div key={p.id}><Who p={p} /></div>)}</div></div>

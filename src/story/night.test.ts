@@ -6,7 +6,7 @@ const names = await import('../content/names')
 const { ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
 const { useStory, stageOf, loginTime, nightTime, members } = await import('./store')
 const { beats, nextBeat } = await import('./beats')
-const { nextStep, onLead, taskShown } = await import('./steps')
+const { after, leadOf, nextStep, onLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
 const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable')
@@ -62,7 +62,7 @@ test('a beat plays once, is dated, and takes one reply', () => {
   s().reply(0); s().reply(0); expect(s().chat).toHaveLength(3); expect(s().awaiting).toBeNull()
 })
 test('every beat but the endings belongs to exactly one stage', () => {
-  for (let n = 0; n < 5; n++) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left'].includes(b.id)) expect(b.when(s())).toBe(b.stage === n) }
+  for (let n = 0; n < 5; n++) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left', 'expand'].includes(b.id)) expect(b.when(s())).toBe(b.stage === n) }
 })
 test('the film keeps its order: formula, name, request', () => {
   expect(read(M + '/rank.txt', s())).toBeNull(); to(1); expect(read(M + '/rank.txt', s())).toContain('window')
@@ -149,12 +149,28 @@ test('following only the hints finishes the story', () => {
 test('the note leads somewhere before it gives the task, and never blocks it', () => {
   const { SITES } = names
   let step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
-  expect(onLead(step.lead!, 'browser', SITES.journal.url + 'journal')).toBe(true); expect(onLead(step.lead!, 'chat', SITES.journal.url)).toBe(false); expect(onLead(step.lead!, 'browser', SITES.mash.url)).toBe(false)
+  expect(onLead(step.leads![0], 'browser', SITES.journal.url + 'journal')).toBe(true); expect(onLead(step.leads![0], 'chat', SITES.journal.url)).toBe(false); expect(onLead(step.leads![0], 'browser', SITES.mash.url)).toBe(false)
   expect(run(step.cmd!, step.dir, s(), at, []).effect).toBe('import')
   s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
   to(1); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
-  s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.lead!, 'chat', '')).toBe(true)
+  s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.leads![0], 'chat', '')).toBe(true)
+})
+const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
+test('several leads take their turns, then the task', () => {
+  to(1); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
+  turn(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
+})
+test('expanding comes from not finding her', () => {
+  to(3); s().playBeat('launched'); land(); s().reply(0); land(); turn(); expect(nextBeat(s())).toBeUndefined()
+  expect(leadOf(nextStep(s()), s().revealed)?.site).toContain('person/' + ERICA.id); turn(); expect(nextBeat(s())?.id).toBe('expand')
+  const talk = leadOf(nextStep(s()), s().revealed)!; expect(talk.until!(s())).toBe(false)
+  s().playBeat('expand'); expect(talk.until!(s())).toBe(false); land(); s().reply(0); expect(talk.until!(s())).toBe(false); land(); expect(talk.until!(s())).toBe(true)
+})
+test('the footer waits for him to finish', () => {
+  to(4); const talk = leadOf(nextStep(s()), s().revealed)!; s().playBeat('letter'); land(); expect(talk.until!(s())).toBe(false)
+  s().playBeat('out'); land(); expect(talk.until!(s())).toBe(false); s().reply(1); land(); expect(talk.until!(s())).toBe(true)
+  turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(false); turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
 test('his answer survives a reload and never leaks into a new game', () => {
   s().playBeat('algorithm'); s().reply(0)

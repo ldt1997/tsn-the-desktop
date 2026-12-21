@@ -3,26 +3,26 @@ export interface Post { time: string; day: string; title: string; body: string[]
 /** Newest last. `stage` is the first story stage at which the post exists. The first night is written live; after the hearing he gives nothing away. */
 export const posts: Post[] = [
   { stage: 0, day: 'Oct 28, 2003', time: '8:13pm', title: 'For the record', body: [
-    `${ERICA.full} had to go study. On a Tuesday. At BU.`,
+    `${ERICA.full} broke up with me about an hour ago. Then she said she had to go study. She goes to BU. She doesn't have to go study.`,
     'For the record, I was explaining the final clubs and she asked me which one is the easiest to get into. She says she was just asking. Nobody just asks that.',
-    'She also says dating me is like dating a StairMaster. Fine. She has a nice face. I need something else to think about.'] },
+    "She also said dating me is like dating a StairMaster, which doesn't even mean anything. She has a nice face. I need something to take my mind off it."] },
   { stage: 0, day: 'Oct 28, 2003', time: '9:48pm', title: 'Still Tuesday', body: [
-    "I've been drinking. It's not even ten. So what.",
-    `The ${HOUSES.kirkland} facebook is open on my desktop and some of these people should have asked for a second picture. The guy on my couch wants to put them next to farm animals and have everybody vote.`,
-    "I'm not doing the farm animals. The voting might work."] },
+    "I've had a few beers, I'm not going to pretend I haven't. It's not even ten and it's a Tuesday. So what.",
+    `The ${HOUSES.kirkland} facebook is open on my desktop and some of these people should have asked for a second picture. The guy on my couch wants to put them next to farm animals and have people vote. It's not the worst idea.`,
+    'Not the farm animals. The voting.'] },
   { stage: 0, day: 'Oct 28, 2003', time: '11:40pm', title: "Yeah, it's on", body: [
-    'Two pictures. Left or right. No scores out of ten, people are useless with numbers. I still need something to do the ranking.',
-    `There's no facebook for the whole school, so I have to go house by house. ${HOUSES.kirkland} leaves everything open with indexes on. That's just wget. ${HOUSES.elliot} is open, no index, but an empty search gives you everybody on one page. Thank you, ${HOUSES.elliot}.`,
-    `${HOUSES.lowell} wants a password. ${HOUSES.adams} only shows you twenty at a time. ${HOUSES.adams} goes last.`,
-    "It's all in import.pl. Getting another beer and then running it."], link: { text: 'It goes here.', url: SITES.mash.url } },
+    "OK, no farm animals. Two people, side by side, you pick one. That's better than a number out of ten, because nobody knows what a 7 is but everybody knows left or right. I still need a way to turn that into a ranking. I know who to ask.",
+    `${COLLEGE.short} doesn't have one facebook for the whole school, which is stupid, so I'm getting the pictures one house at a time. ${HOUSES.kirkland} has everything open and indexes on in Apache. That's one wget. It took longer to type this. ${HOUSES.elliot} is open but no indexes, except if you search for nothing it gives you everybody on one page. So I searched for nothing. Thank you, ${HOUSES.elliot}.`,
+    `${HOUSES.lowell} wants a username and password. They think that helps. ${HOUSES.adams} has no security, it just only shows you twenty at a time, so that's the same script in a loop.`,
+    "It's all in import.pl. One more beer and I'm running it."], link: { text: 'It goes here.', url: SITES.mash.url } },
   { stage: 1, day: 'Nov 19, 2003', time: '4:30pm', title: 'Six months', body: [
     'Academic probation. They had this page printed out at the hearing, so this will be short.',
     'I already apologized in the paper. If you were insulted, that was the apology.',
-    "Their head of security was proud that it took him under four hours to find me. I'd been posting about it since 8:13."] },
+    "Their head of security was proud that it took him under four hours to find me. I'd been posting about it since 9:48."] },
   { stage: 1, day: 'Jan 11, 2004', time: '10:05pm', title: 'No', body: [
     `People keep asking if ${MASH} is coming back. No.`,
-    'It was never the pictures anyway. You can get pictures anywhere. You went because you knew who was in them.',
-    "I'm working on something else. You'd put up your own page this time. It isn't done."], link: { text: "It really isn't done.", url: SITES.thefb.url } },
+    'Everybody thinks it was the pictures. You can get pictures anywhere. People went because they knew who was in them.',
+    "So I'm working on something else, where you put up your own page. It isn't done."], link: { text: "It really isn't done.", url: SITES.thefb.url } },
   { stage: 2, day: 'Feb 4, 2004', time: '6:40pm', title: 'Boyfriend', body: [
     `${DUSTIN.first} just found me in the lab to ask if a girl in my art history class has a boyfriend. How would I know. People don't walk around with a sign on.`,
     'Ran home. Added it. Going up tonight.'] },

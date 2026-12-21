@@ -4,7 +4,7 @@ import { stageOf, type Flags, type Story } from './store'
 /** A plain string is the partner's; `me` marks one the owner types by himself. */
 export type Line = string | { me: string }
 export interface Reply { me: string; them: Line[] }
-export interface Beat { id: string; stage: number; date?: string; when: (f: Flags) => boolean; delay: number; lines: Line[]; replies: Reply[] }
+export interface Beat { id: string; stage: number; date?: string; when: (f: Flags & { revealed?: string | null }) => boolean; delay: number; lines: Line[]; replies: Reply[] }
 const at = (n: number) => (f: Flags) => f.loggedIn && stageOf(f) === n
 
 /** The partner's side of the story. He only writes before they meet, or after. The film's best-known exchanges are the exception: the algorithm, word for word, and what is said over the papers. Directions belong to the note. Each beat fires once, while its stage lasts. An unanswered beat gives way when the stage moves on. */
@@ -34,6 +34,13 @@ export const beats: Beat[] = [
     replies: [
       { me: "It's a footer. Nobody reads footers.", them: ['i did', "come have a drink. it'll still be up in an hour"] },
       { me: 'You paid for it. It would be inaccurate to leave you out.', them: ["i'll take it", "i can get us meetings. advertisers. you'd have to wear shoes"] },
+    ] },
+  // Waits until the owner has looked for her on the site and not found her.
+  { id: 'expand', stage: 3, when: f => at(3)(f) && ['expand:2', 'expand'].includes(f.revealed ?? ''), delay: 2000,
+    lines: ['everybody down here has it open. are you coming'],
+    replies: [
+      { me: 'We have to expand.', them: ['it came out tonight', 'are you mad about something?', { me: 'Yale and Columbia. Stanford.' }, { me: 'And BU.' }, 'oh'] },
+      { me: 'Not everybody is on it.', them: ['everybody here is', { me: 'Here.' }, { me: 'We have to expand. Yale, Columbia, Stanford. BU.' }, 'oh'] },
     ] },
   { id: 'letter', stage: 4, date: 'Feb 19, 2004', when: at(4), delay: 1500,
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
