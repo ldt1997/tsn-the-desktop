@@ -1,5 +1,6 @@
-import { Suspense, type PointerEvent } from 'react'
+import type { PointerEvent } from 'react'
 import { appOf } from '../apps/registry'
+import { Guard } from './Guard'
 import { clampPos, resizeRect, useWM, type Win } from './windows'
 
 export function Window({ win, active }: { win: Win; active: boolean }) {
@@ -20,7 +21,7 @@ export function Window({ win, active }: { win: Win; active: boolean }) {
       <button aria-label={`Maximize ${title}`} onClick={() => wm.maximize(win.id)}>□</button>
       <button aria-label={`Close ${title}`} onClick={() => wm.close(win.id)}>×</button>
     </div>
-    <div className="body"><Suspense fallback={<p className="status">Loading…</p>}><View /></Suspense></div>
+    <div className="body"><Guard><View /></Guard></div>
     {!win.max && ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => <i key={d} className={`rz ${d}`} onPointerDown={e => track(e, (dx, dy) => wm.place(win.id, resizeRect(win, d, dx, dy)))} />)}
   </section>
 }

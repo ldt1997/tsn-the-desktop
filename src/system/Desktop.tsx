@@ -1,9 +1,10 @@
 import { OS, PARTNER } from '../content/names'
-import { Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
 import { leadOf, nextStep } from '../story/steps'
 import { nightTime, stageOf, useStory } from '../story/store'
+import { Guard } from './Guard'
 import { Icon } from './icons'
 import { Note } from './Note'
 import { Wallpaper } from './Wallpaper'
@@ -74,7 +75,7 @@ export function Handheld() {
   useEffect(() => { if (active === 'chat' && s.unread) s.markRead() }, [active, s])
   return <div className="hand">
     <header><span>{active ? appOf(active).label : OS.pocket}</span><span>{clock.time}</span></header>
-    <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Suspense fallback={<p>Loading…</p>}><View /></Suspense></section> })}
+    <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Guard><View /></Guard></section> })}
       {!active && <div className="home"><Note /><nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav></div>}</main>
     {s.unread > 0 && active !== 'chat' && <button className="toast" onClick={() => wm.open('chat')}><b>{PARTNER.id} ({s.unread})</b> {s.chat[s.chat.length - 1]?.text}</button>}
     <DateCard />
