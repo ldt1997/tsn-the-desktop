@@ -193,6 +193,10 @@ test('an open question holds the next message until it is answered or its stage 
   s().readSource(); expect(s().awaiting).toBeNull(); s().launch(); s().expand(); expect(nextBeat(s())?.id).toBe('letter')
   s().playBeat('letter'); land(); s().playBeat('summer'); land(); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
 })
+test('starting over clears the story but not how the screen looks', () => {
+  to(4); s().toggle('large'); s().toggle('crt'); s().reset()
+  expect(stageOf(s())).toBe(0); expect(s().large).toBe(true); expect(s().crt).toBe(true); s().toggle('large'); s().toggle('crt')
+})
 test('starting over forgets the open pages and files', () => {
   const wm = () => useWM.getState(), was = { url: wm().url, file: wm().file }
   wm().openFile(C + '/footer.inc'); wm().openUrl('http://nowhere/'); wm().reset()

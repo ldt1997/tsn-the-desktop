@@ -6,7 +6,8 @@ import { Pace } from './system/Note'
 import { Login } from './system/Login'
 import { useWM } from './system/windows'
 
-const query = matchMedia('(max-width: 767px)')
+/** Phones, whichever way they are held: turning one must not swap the whole layout and lose what is open. An iPad mini, 744 wide, gets the desktop both ways. */
+const query = matchMedia('(max-width: 743px), (max-height: 500px) and (pointer: coarse)')
 export default function App() {
   const s = useStory()
   const [small, setSmall] = useState(query.matches)

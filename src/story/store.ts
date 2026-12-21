@@ -26,6 +26,7 @@ export const fresh = {
 }
 export const stageOf = (f: Flags) => f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
 
+export const SAVE = 'lantern-night'
 export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
   login: () => set(s => ({ loggedIn: true, stageAt: s.stageAt || Date.now() })),
@@ -71,9 +72,10 @@ export const useStory = create<Story>()(persist((set, get) => ({
   look: () => { if (get().asked.includes(ERICA.id)) set(s => ({ looks: s.looks + 1 })) },
   reveal: step => set({ revealed: step }),
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
-  reset: () => set({ ...fresh }),
+  /** Starts the story again. How the screen looks is not part of it. */
+  reset: () => set(s => ({ ...fresh, large: s.large, crt: s.crt })),
 // Version 4 moved the story from one night to fourteen months; older progress has no place in it. Display settings survive.
-}), { name: 'lantern-night', version: 4, migrate: old => {
+}), { name: SAVE, version: 4, migrate: old => {
   const o = (old ?? {}) as Partial<Story>
   return { ...fresh, large: !!o.large, crt: !!o.crt } as unknown as Story
 } }))

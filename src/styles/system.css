@@ -1,4 +1,4 @@
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}[hidden]{display:none!important}
 :root{--face:#ddd8cc;--lite:#fffdf5;--dark:#8d8678;--line:#2b2824}
 body{margin:0;background:#15141b;color:#1d1b18;font:11px "DejaVu Sans","Bitstream Vera Sans",Verdana,sans-serif}
 button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{color:#8a8477;cursor:default}
@@ -46,7 +46,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{co
 .hand main{flex:1;min-height:0;display:flex;background:#dfe0c9;border:2px solid #1c2322}.hand .body{min-width:0;background:var(--face)}.hand nav{flex:1;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:18px 6px;padding:20px 8px}.hand nav button{border:0;background:none}.hand nav svg{display:block;margin:0 auto 5px}
 .hand footer{height:62px;display:grid;place-items:center;flex:none}.hand footer button{width:84px;height:40px;border-radius:22px;border:1px solid #1c2322;background:#2b3735;box-shadow:inset 1px 2px #74857f}.toast{border:2px solid #1c2322;border-top:0;background:#8e4a2d;color:#fff;padding:10px;text-align:left}
 .hand input{font-size:16px}.hand .btn{padding:8px 10px}
-@media(max-width:767px){.sticky{left:auto;right:16px;top:auto;bottom:24px}}
+@media(max-width:743px){.sticky{left:auto;right:16px;top:auto;bottom:24px}}
 @media(prefers-reduced-motion:reduce){.panel .flash,.dial{animation:none!important}}
 /* A system notice, clear of the text it reports on. */
 .datecard{position:fixed;left:0;right:0;bottom:50px;z-index:99999;text-align:center;pointer-events:none}

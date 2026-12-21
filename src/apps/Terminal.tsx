@@ -24,11 +24,11 @@ export default function Terminal() {
   const [hist, setHist] = useState<string[]>([])
   const [at, setAt] = useState(0)
   const [busy, setBusy] = useState(false), heard = useRef(0)
-  const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), timers = useRef<number[]>([])
+  const box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), timers = useRef<number[]>([]), owed = useRef<(() => void) | null>(null)
   const step = nextStep(s), hint = !s.noteAway && step.cmd && taskShown(step, s.revealed) ? mail.open ? 'q' : cwd === step.dir ? step.cmd : `cd ${tilde(step.dir)}` : ''
   const add = (l: Line[]) => setLines(x => [...x, ...l].slice(-400))
 
-  useEffect(() => { field.current?.focus({ preventScroll: true }); const t = timers.current; return () => t.forEach(clearTimeout) }, [])
+  useEffect(() => { field.current?.focus({ preventScroll: true }); const t = timers.current; return () => { t.forEach(clearTimeout); owed.current?.() } }, [])
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight) }, [lines, busy, hint])
   useEffect(() => {
     if (!s.launched || busy) return
@@ -47,18 +47,24 @@ export default function Terminal() {
     const r = run(line, cwd, s, nightTime(stageOf(s), s.stageAt), h)
     if (r.clear) return setLines([])
     add([{ text: line, prompt: tilde(cwd) }])
-    const finish = () => {
-      if (r.effect === 'mail') { const m = openMail(s, mail); setMail(m.next); add(m.out.map(text => ({ text }))) }
-      if (r.effect === 'import') {
-        s.finishImport(); setCwd(`${HOME}/${PROJECT}`)
-        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004', tone: 'dim' }])
-      }
+    const advance = () => {
+      if (r.effect === 'import') s.finishImport()
       if (r.effect === 'launch') s.launch()
       if (r.effect === 'expand') s.expand()
       if (r.effect === 'source') s.readSource()
     }
+    const finish = () => {
+      owed.current = null
+      if (r.effect === 'mail') { const m = openMail(s, mail); setMail(m.next); add(m.out.map(text => ({ text }))) }
+      if (r.effect === 'import') {
+        setCwd(`${HOME}/${PROJECT}`)
+        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004', tone: 'dim' }])
+      }
+      advance()
+    }
     if (!r.out.some(o => o.wait)) { add(r.out); if (r.cwd) setCwd(r.cwd); return finish() }
     setBusy(true)
+    owed.current = () => { if (useStory.getState().stageAt === s.stageAt) advance() }   // closed halfway, it still finishes, unless the story was started over
     let t = 0
     for (const o of r.out) { t += o.wait ?? 0; timers.current.push(window.setTimeout(() => add([o]), t)) }
     timers.current.push(window.setTimeout(() => { setBusy(false); finish(); field.current?.focus({ preventScroll: true }) }, t + 100))
