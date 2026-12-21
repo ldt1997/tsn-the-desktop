@@ -76,7 +76,7 @@ export function Handheld() {
   return <div className="hand">
     <header><span>{active ? appOf(active).label : OS.pocket}</span><span>{clock.time}</span></header>
     <main>{wm.wins.map(w => { const { View, title } = appOf(w.id); return <section key={w.id} className="body" aria-label={title} hidden={w.id !== active}><Guard><View /></Guard></section> })}
-      {!active && <div className="home"><Note /><nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="about" />Start over</button></nav></div>}</main>
+      {!active && <div className="home"><Note /><nav aria-label="Apps">{apps.map(a => <button key={a.id} onClick={() => wm.open(a.id)}><Icon name={a.id} />{a.label}</button>)}<button onClick={startOver}><Icon name="restart" />Start over</button></nav></div>}</main>
     {s.unread > 0 && active !== 'chat' && <button className="toast" onClick={() => wm.open('chat')}><b>{PARTNER.id} ({s.unread})</b> {s.chat[s.chat.length - 1]?.text}</button>}
     <DateCard />
     <footer><button aria-label="Home" onClick={wm.home} /></footer>
