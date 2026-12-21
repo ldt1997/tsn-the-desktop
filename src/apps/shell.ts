@@ -1,5 +1,5 @@
 import { HOUSES, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
-import { FULL_CREDIT, FULL_NAME, PARTIAL_CREDIT, SHORT_NAME, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
+import { FULL_CREDIT, FULL_NAME, PARTIAL_CREDIT, RESTORED_CREDIT, SHORT_NAME, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
 import { loginTime, stageOf, type Flags } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
@@ -94,6 +94,7 @@ clear                              clear the screen`) }
       if (p !== HOME + `/${PROJECT}/footer.inc`) return { out: t(read(p, f) === null ? `cvs: nothing known about ${rest[1]}` : `${rest[1]}\nrevision 1.1   author: ${OWNER.id}\n  first version`) }
       if (read(p, f) === null) return { out: t(`cvs: nothing known about ${rest[1]}`) }
       const log = ['footer.inc']
+      if (f.later) log.push('revision 1.5   2009 Jan 12 16:05   author: legal', '  per agreement', `  + ${RESTORED_CREDIT}`)
       if (f.credit === 'help') log.push(`revision 1.4   2004 Dec 01 05:21   author: ${OWNER.id}`, '  correct title', `  + ${PARTIAL_CREDIT}`)
       if (f.tidied) log.push(`revision 1.3   2004 Nov 30 18:40   author: ${OWNER.id}`, '  tidy up', `  - ${FULL_CREDIT}`)
       if (f.launched) log.push(`revision 1.2   2004 Feb 04 22:04   author: ${PARTNER.id}`, '  fixed the spelling of my own name')

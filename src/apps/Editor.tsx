@@ -72,7 +72,7 @@ export default function Editor() {
     <div className="mode mono">--:{footer && !s.credit ? '**' : '%%'}  {name}   {tilde(path)}   ({/php|inc/.test(name) ? 'PHP' : /pl$/.test(name) ? 'Perl' : 'Text'})</div>
     <div className="mini mono">{footer && !s.credit
       ? typing !== null ? '\u00a0' : <>His name was on line 5. <button onClick={tryBack}>Put his back</button><button onClick={() => s.setCredit('left')}>Leave it</button></>
-      : footer ? (s.credit === 'help' ? 'Wrote footer.inc. Title corrected' : '(No changes need to be saved)')
+      : footer ? (s.credit === 'help' && !s.later ? 'Wrote footer.inc. Title corrected' : '(No changes need to be saved)')
       : source && !s.sourceRead ? 'Reading...' : source ? 'Wrote profile.php' : '\u00a0'}</div>
   </div>
 }

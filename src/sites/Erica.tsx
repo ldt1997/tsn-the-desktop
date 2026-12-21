@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { ERICA, SITES } from '../content/names'
-import { useStory } from '../story/store'
+import { LONG, STAY, useStory } from '../story/store'
+import { activeOf, useWM } from '../system/windows'
 import photo from '../assets/erica.png'
 import { A, Nav } from './link'
 
@@ -13,7 +14,7 @@ const feed: [string, [string, string][]][] = [
   ['November 29', [['Susie Smith', '9:59 pm'], ['Albert Smith', '9:08 pm']]],
 ]
 /** After this many looks she has one more friend. Nothing points it out. */
-export const friendsOf = (looks: number) => looks < 12 ? 570 : 571
+export const friendsOf = (looks: number) => looks < LONG / 2 ? 570 : 571
 export const ericaApps = ['Photos', 'Groups', 'Events']
 
 export function EricaSide() {
@@ -27,8 +28,15 @@ export function EricaSide() {
 
 export function EricaPage() {
   const asked = useStory(s => s.asked.includes(ERICA.id)), ask = useStory(s => s.ask), go = useContext(Nav)
-  const look = useStory(s => s.look), [friends] = useState(() => friendsOf(useStory.getState().looks)), [said, setSaid] = useState('')
+  const look = useStory(s => s.look), later = useStory(s => s.later), [friends] = useState(() => friendsOf(useStory.getState().looks)), [said, setSaid] = useState('')
   useEffect(() => { if (asked) look() }, [asked, look])
+  const waiting = useStory(s => asked && !!s.credit && !s.later), moveOn = useStory(s => s.moveOn)
+  useEffect(() => {
+    if (!waiting) return
+    let stayed = 0   // only while the page is in front of him
+    const t = setInterval(() => { if (!document.hidden && activeOf(useWM.getState().wins) === 'browser' && ++stayed >= STAY) moveOn() }, 1000)
+    return () => clearInterval(t)
+  }, [waiting, moveOn])
   const first = ERICA.first, closed = () => setSaid(`You have to be ${first}'s friend to do that.`)
   return <div className="erica">
     <div>
@@ -47,7 +55,7 @@ export function EricaPage() {
       <table><tbody>{facts.map(([k, v]) => <tr key={k}><th>{k}:</th><td>{v}</td></tr>)}</tbody></table>
       <h3>▾ Mini-Feed</h3>
       <div className="count">Displaying 4 of 10 stories <button className="lk" onClick={closed}>See All</button></div>
-      {feed.map(([day, rows]) => <section key={day}><h4>{day}</h4>{rows.map(([who, at]) => <p key={who}><i aria-hidden>+1</i><span>{first} and <span className="nm">{who}</span> are now friends. <small>{at}</small></span></p>)}</section>)}
+      {feed.map(([day, rows]) => <section key={day}><h4>{later ? `${day === 'Yesterday' ? 'November 30' : day}, 2004` : day}</h4>{rows.map(([who, at]) => <p key={who}><i aria-hidden>+1</i><span>{first} and <span className="nm">{who}</span> are now friends. <small>{at}</small></span></p>)}</section>)}
     </div>
   </div>
 }

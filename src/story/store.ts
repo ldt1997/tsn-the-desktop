@@ -16,16 +16,18 @@ export interface Story extends Flags {
   login(): void; logout(): void; readSource(): void; finishImport(): void; launch(): void; expand(): void; tidy(): void
   setCredit(c: 'help' | 'left'): void
   playBeat(id: string): void; reply(i: number): void; deliver(): void; markRead(): void
-  write(title: string, body: string): void; ask(id: string): void; look(): void; reveal(step: string): void
+  write(title: string, body: string): void; ask(id: string): void; look(): void; moveOn(): void; reveal(step: string): void
   toggle(k: 'large' | 'crt' | 'noteAway'): void; reset(): void
 }
 export const fresh = {
-  loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, tidied: false, credit: null,
+  loggedIn: false, sourceRead: false, imported: false, launched: false, expanded: false, tidied: false, later: false, credit: null,
   stageAt: 0, chat: [] as Msg[], pending: [] as Msg[], seen: [] as string[], awaiting: null, unread: 0, entries: [] as Entry[], asked: [] as string[], looks: 0, large: false, crt: false, noteAway: false, revealed: null as string | null,
 }
 
 /** How long a visitor's own post and its subject may be. */
 export const BODY_LIMIT = 600, TITLE_LIMIT = 60
+/** Looks at her page, or seconds spent on it in one go, before the years go by. Her friend count moves halfway through the looks. */
+export const LONG = 12, STAY = 300
 export const SAVE = 'lantern-night'
 export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
@@ -70,7 +72,13 @@ export const useStory = create<Story>()(persist((set, get) => ({
   },
   ask: id => { if (get().launched && !get().asked.includes(id)) set(s => ({ asked: [...s.asked, id] })) },
   /** Counts visits to her page once the request is out. */
-  look: () => { if (get().asked.includes(ERICA.id)) set(s => ({ looks: s.looks + 1 })) },
+  look: () => {
+    if (!get().asked.includes(ERICA.id)) return
+    set(s => ({ looks: s.looks + 1 }))
+    if (get().looks >= LONG) get().moveOn()
+  },
+  /** The years go by, once the story is over and she has been asked. */
+  moveOn: () => { const s = get(); if (s.credit && s.asked.includes(ERICA.id) && !s.later) set({ later: true, stageAt: Date.now() }) },
   reveal: step => set({ revealed: step }),
   toggle: k => set(s => ({ [k]: !s[k] } as Partial<Story>)),
   /** Starts the story again. How the screen looks is not part of it. */
@@ -84,15 +92,15 @@ export const useStory = create<Story>()(persist((set, get) => ({
 } }))
 
 /** Story time: every stage has its own date, and the clock ticks forward from there. */
-const bases: [number, number, number, number, number][] = [[2003, 9, 28, 23, 42], [2004, 0, 11, 22, 10], [2004, 1, 4, 18, 45], [2004, 1, 4, 22, 5], [2004, 10, 30, 18, 10], [2004, 11, 1, 4, 55]]
+const bases: [number, number, number, number, number][] = [[2003, 9, 28, 23, 42], [2004, 0, 11, 22, 10], [2004, 1, 4, 18, 45], [2004, 1, 4, 22, 5], [2004, 10, 30, 18, 10], [2004, 11, 1, 4, 55], [2009, 0, 13, 23, 42]]
 export function nightTime(stage: number, stageAt: number, now = Date.now()) {
   const [y, mo, d, h, m] = bases[stage]
-  const gone = stageAt ? Math.min([59, 59, 59, 59, 29, 26][stage], Math.max(0, Math.floor((now - stageAt) / 60000))) : 0
+  const gone = stageAt ? Math.min([59, 59, 59, 59, 29, 26, 17][stage], Math.max(0, Math.floor((now - stageAt) / 60000))) : 0
   return new Date(y, mo, d, h, m + gone)
 }
 /** When he last sat down at this machine, always earlier than the clock on the desktop. */
-export const loginTime = (stage: number) => nightTime(stage, 0).toString().slice(0, 10) + ' ' + ['20:13', '21:02', '16:20', '16:20', '09:20', '02:13'][stage]
+export const loginTime = (stage: number) => nightTime(stage, 0).toString().slice(0, 10) + ' ' + ['20:13', '21:02', '16:20', '16:20', '09:20', '02:13', '21:30'][stage]
 export const members = (stage: number, stageAt: number, now = Date.now()) => {
   const ticks = Math.floor(Math.max(0, now - stageAt) / 2500)
-  return stage > 4 ? 1000046 + Math.min(4000, ticks) * 3 : stage > 3 ? Math.min(999950, 998204 + ticks * 3) : stage > 2 ? Math.min(650, 12 + ticks * 4) : 2
+  return stage > 5 ? 150000000 + Math.min(4000, ticks) * 7 : stage > 4 ? 1000046 + Math.min(4000, ticks) * 3 : stage > 3 ? Math.min(999950, 998204 + ticks * 3) : stage > 2 ? Math.min(650, 12 + ticks * 4) : 2
 }

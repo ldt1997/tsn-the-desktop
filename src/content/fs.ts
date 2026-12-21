@@ -13,9 +13,11 @@ export const FULL_CREDIT = `${PARTNER.full}, Co-Founder and CFO`
 export const OWN_CREDIT = `${OWNER.full}, Founder and CEO`
 /** As much as he will put back: a correct title, without the one that matters. */
 export const PARTIAL_CREDIT = `${PARTNER.full}, Former CFO`
+/** What the agreement says, years later. */
+export const RESTORED_CREDIT = `${PARTNER.full}, Co-Founder`
 /** The masthead, as it stands at this point in the story. */
 export const creditLine = (f: Flags) => !f.tidied ? [OWN_CREDIT, FULL_CREDIT]
-  : f.credit === 'help' ? [OWN_CREDIT, PARTIAL_CREDIT] : [OWN_CREDIT]
+  : f.later ? [OWN_CREDIT, RESTORED_CREDIT] : f.credit === 'help' ? [OWN_CREDIT, PARTIAL_CREDIT] : [OWN_CREDIT]
 /** The name in the banner, before and after the "the" goes. */
 export const FULL_NAME = SITES.thefb.name, SHORT_NAME = FULL_NAME.replace(/^the/, '')
 export const siteName = (f: Flags) => f.tidied ? SHORT_NAME : FULL_NAME
@@ -237,6 +239,31 @@ Thank you for the opportunity to explain how your network
 I understand the Board feels that I
 I believe the word you were looking for is "thanks"
 With respect,
+`),
+  // Five years late, for a class he left. It is about a poem.
+  '.trash/lit12_pushkin.txt': from(6, `LIT 12
+Response: Alexander Pushkin, "I Loved You Once"
+500 words. Due Thursday, Nov 20, 2003
+
+It's eight lines. I don't know how you get 500 words out of it.
+
+I skimmed it the week it was assigned and figured it was about a girl.
+It probably is.
+
+I read it again. He's not asking for anything. He doesn't try to get the
+person back and he doesn't explain what happened. He just says he loved
+them, and he was shy, and he was jealous, and he never said so at the time.
+
+I don't know why he didn't. It's not that hard to say. I think he figured
+the person knew.
+
+Then at the end he hopes somebody else loves them that much. I didn't
+understand that part the first time. I think he just wants the person to be
+all right.
+
+This isn't 500 words.
+
+Sorry this is late.
 `),
   '.trash/masthead.txt': from(3, `${OWNER.full}, Founder
 
