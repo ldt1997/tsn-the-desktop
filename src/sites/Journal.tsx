@@ -21,7 +21,7 @@ function Frame({ title, children }: { title: ReactNode; children: ReactNode }) {
 export function timeline(st: number, done: boolean, entries: Entry[]): (Post | Entry)[] {
   const out: (Post | Entry)[] = []
   for (let i = 0; i <= st; i++) out.push(...posts.filter(p => p.stage === i && !p.ending), ...entries.filter(x => x.stage === i))
-  if (done) out.push(...posts.filter(p => p.ending), ...entries.filter(x => x.stage === 5))
+  if (done) out.push(...posts.filter(p => p.ending), ...entries.filter(x => x.stage === 6))
   return out
 }
 

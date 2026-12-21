@@ -1,15 +1,15 @@
 import { HOUSES, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
-import { FULL_CREDIT, PARTIAL_CREDIT, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
+import { FULL_CREDIT, FULL_NAME, PARTIAL_CREDIT, SHORT_NAME, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
 import { loginTime, stageOf, type Flags } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
-export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'source' | 'mail' }
+export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'tidy' | 'source' | 'mail' }
 const COMMANDS = ['cat', 'cd', 'clear', 'cvs', 'date', 'finger', 'help', 'history', 'ls', 'mail', 'perl', 'pwd', 'sh', 'who', 'whoami']
 const t = (s: string): Out[] => s.replace(/\n$/, '').split('\n').map(text => ({ text }))
 
 export function run(line: string, cwd: string, f: Flags, now: Date, history: string[]): Result {
   const args = line.trim().split(/\s+/)
-  const cmd = /^\.\/(launch|expand)\.sh$/.test(args[0] ?? '') ? 'sh' : args[0] === './import.pl' ? 'perl' : args[0]
+  const cmd = /^\.\/(launch|expand|tidy)\.sh$/.test(args[0] ?? '') ? 'sh' : args[0] === './import.pl' ? 'perl' : args[0]
   if (args[0]?.startsWith('./')) args.unshift(cmd)
   const rest = args.slice(1).filter(a => !a.startsWith('-')), flags = args.filter(a => a.startsWith('-')).join('')
   const path = resolve(cwd, rest[0] ?? (cmd === 'ls' ? '.' : undefined))
@@ -32,7 +32,7 @@ clear                              clear the screen`) }
     case 'mail': return rest[0] ? { out: t('usage: mail') } : { out: [], effect: 'mail' }
     case 'finger': {
       if (!rest[0]) return { out: t('usage: finger NAME') }
-      const who = [OWNER, ...(f.imported && !f.expanded ? [PARTNER] : [])].find(p => p.id === rest[0].toLowerCase())
+      const who = [OWNER, ...(f.imported && !f.tidied ? [PARTNER] : [])].find(p => p.id === rest[0].toLowerCase())
       if (!who) return { out: t(`finger: ${rest[0]}: no such user.`) }
       const plan = who === OWNER ? 'No Plan.' : `Plan:\n${f.launched ? 'new york, spring break. three advertisers so far.\nmark is coming too. he said he would' : f.sourceRead ? 'ask mark if he ate' : 'phoenix on thursday. wish me luck'}`
       return { out: t(`Login: ${who.id.padEnd(24)}Name: ${who.full}\nDirectory: ${`/home/${who.id}`.padEnd(20)}Shell: /bin/bash\n${plan}`) }
@@ -63,13 +63,20 @@ clear                              clear the screen`) }
     case 'sh': {
       if (!rest[0]) return { out: t('usage: sh FILE') }
       const script = path.slice(`${HOME}/${PROJECT}/`.length)
-      if (!path.startsWith(`${HOME}/${PROJECT}/`) || !/^(launch|expand)\.sh$/.test(script) || read(path, f) === null) return { out: t(`sh: ${rest[0]}: No such file or directory`) }
+      if (!path.startsWith(`${HOME}/${PROJECT}/`) || !/^(launch|expand|tidy)\.sh$/.test(script) || read(path, f) === null) return { out: t(`sh: ${rest[0]}: No such file or directory`) }
       if (script === 'expand.sh') {
         if (f.expanded) return { out: t('already everywhere.') }
         return { effect: 'expand', out: [
           { text: 'yale ............ open', wait: 600 }, { text: 'columbia ........ open', wait: 600 }, { text: 'stanford ........ open', wait: 600 }, { text: 'bu .............. open', wait: 900 },
           { text: 'apr     29 schools      75,000', tone: 'dim', wait: 1000 }, { text: 'jun                    150,000', tone: 'dim', wait: 900 }, { text: 'jul    160 schools     300,000', tone: 'dim', wait: 900 },
-          { text: 'dec                  1,000,000', wait: 1400 },
+        ] }
+      }
+      if (script === 'tidy.sh') {
+        if (f.tidied) return { out: t('nothing left to tidy.') }
+        return { effect: 'tidy', out: [
+          { text: 'header.inc', wait: 500 }, { text: `  - ${FULL_NAME}`, wait: 500 }, { text: `  + ${SHORT_NAME}`, wait: 500 },
+          { text: 'footer.inc', wait: 900 }, { text: `  - ${FULL_CREDIT}`, tone: 'hot', wait: 1200 },
+          { text: '2 files changed. tidy up', wait: 1800 },
         ] }
       }
       if (f.launched) return { out: t("it's already up. leave it alone.") }
@@ -83,11 +90,12 @@ clear                              clear the screen`) }
     case 'cvs': {
       if (rest[0] !== 'log' || !rest[1]) return { out: t('usage: cvs log FILE') }
       const p = resolve(cwd, rest[1])
+      if (f.tidied && p === HOME + `/${PROJECT}/header.inc`) return { out: t(`header.inc\nrevision 1.2   2004 Nov 30 18:40   author: ${OWNER.id}\n  tidy up\n  - ${FULL_NAME}\n  + ${SHORT_NAME}\nrevision 1.1   author: ${OWNER.id}\n  first version`) }
       if (p !== HOME + `/${PROJECT}/footer.inc`) return { out: t(read(p, f) === null ? `cvs: nothing known about ${rest[1]}` : `${rest[1]}\nrevision 1.1   author: ${OWNER.id}\n  first version`) }
       if (read(p, f) === null) return { out: t(`cvs: nothing known about ${rest[1]}`) }
       const log = ['footer.inc']
       if (f.credit === 'help') log.push(`revision 1.4   2004 Dec 01 05:21   author: ${OWNER.id}`, '  correct title', `  + ${PARTIAL_CREDIT}`)
-      if (f.expanded) log.push(`revision 1.3   2004 Nov 30 18:40   author: ${OWNER.id}`, '  tidy up', `  - ${FULL_CREDIT}`)
+      if (f.tidied) log.push(`revision 1.3   2004 Nov 30 18:40   author: ${OWNER.id}`, '  tidy up', `  - ${FULL_CREDIT}`)
       if (f.launched) log.push(`revision 1.2   2004 Feb 04 22:04   author: ${PARTNER.id}`, '  fixed the spelling of my own name')
       log.push(`revision 1.1   2004 Jan 11 21:30   author: ${OWNER.id}`, '  both names')
       return { out: log.map(text => ({ text, tone: text.startsWith('  -') ? 'hot' : undefined })) }

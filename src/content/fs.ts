@@ -1,4 +1,4 @@
-import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, SEAN } from './names'
+import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
 import { stageOf, type Flags } from '../story/store'
 
 export const HOME = HOME_DIR
@@ -14,8 +14,11 @@ export const OWN_CREDIT = `${OWNER.full}, Founder and CEO`
 /** As much as he will put back: a correct title, without the one that matters. */
 export const PARTIAL_CREDIT = `${PARTNER.full}, Former CFO`
 /** The masthead, as it stands at this point in the story. */
-export const creditLine = (f: Flags) => !f.expanded ? [OWN_CREDIT, FULL_CREDIT]
+export const creditLine = (f: Flags) => !f.tidied ? [OWN_CREDIT, FULL_CREDIT]
   : f.credit === 'help' ? [OWN_CREDIT, PARTIAL_CREDIT] : [OWN_CREDIT]
+/** The name in the banner, before and after the "the" goes. */
+export const FULL_NAME = SITES.thefb.name, SHORT_NAME = FULL_NAME.replace(/^the/, '')
+export const siteName = (f: Flags) => f.tidied ? SHORT_NAME : FULL_NAME
 const footer = (f: Flags) => `<?php /* footer.inc -- goes on every page */ ?>
 <div class="f">
   about &middot; contact &middot; terms &middot; privacy<br>
@@ -116,7 +119,17 @@ echo "up"
 ${f.expanded ? '# it is not a video game\n' : ''}for school in yale columbia stanford bu; do
     ./open_site $school
 done
-${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # nov 30 tidy up\n` : ''}`),
+`),
+  [`${PROJECT}/tidy.sh`]: from(4, `#!/bin/sh
+sed -i 's/the\\[/[/' header.inc
+sed -i '/${PARTNER.full}/d' footer.inc
+cvs commit -m "tidy up" header.inc footer.inc
+`),
+  [`${PROJECT}/header.inc`]: from(2, f => `<?php /* header.inc -- goes on every page */ ?>
+<div class="hd">
+  <h1>${siteName(f)}</h1>
+</div>
+`),
   [`${PROJECT}/footer.inc`]: from(1, footer),
   [`${PROJECT}/ledger.csv`]: from(1, f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
@@ -124,8 +137,7 @@ ${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # nov 30 tidy up\n` : '
 2004-06-14,"second deposit, for the summer",18000.00,later
 2004-07-29,"account frozen",,
 2004-07-30,"account reopened",,
-2004-11-30,"check for 19000.00, not cashed",,
-total,,19000.00,14.25
+${f.tidied ? '2004-11-30,"check for 19000.00, not cashed",,\n' : ''}total,,19000.00,14.25
 ` : `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}

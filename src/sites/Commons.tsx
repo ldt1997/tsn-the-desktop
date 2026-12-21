@@ -1,6 +1,6 @@
 import { COLLEGE, ERICA, OWNER, PARTNER, PROJECT, SITES, STUDENTS } from '../content/names'
 import { useEffect, useState } from 'react'
-import { creditLine } from '../content/fs'
+import { creditLine, siteName } from '../content/fs'
 import { answers, houses, people as everyone, status, type Person } from '../content/people'
 import { members, stageOf, useStory } from '../story/store'
 import { EricaPage, EricaSide, ericaApps } from './Erica'
@@ -46,9 +46,9 @@ function AddFriend({ p }: { p: Person }) {
 }
 
 function Profile({ p }: { p: Person }) {
-  const launched = useStory(s => s.launched), expanded = useStory(s => s.expanded), asked = useStory(s => s.asked)
+  const launched = useStory(s => s.launched), tidied = useStory(s => s.tidied), asked = useStory(s => s.asked)
   const pair: string[] = [OWNER.id, PARTNER.id]   // these two drop each other at the end
-  const own = !launched ? p.friends.filter(d => pair.includes(d)) : expanded && pair.includes(p.id) ? p.friends.filter(d => !pair.includes(d)) : p.friends
+  const own = !launched ? p.friends.filter(d => pair.includes(d)) : tidied && pair.includes(p.id) ? p.friends.filter(d => !pair.includes(d)) : p.friends
   const friends = p.id === OWNER.id ? [...own, ...asked.filter(x => answers[x]?.yes)] : answers[p.id]?.yes && asked.includes(p.id) ? [...own, OWNER.id] : own
   const [knocked, setKnocked] = useState(false)
   const first = p.name.split(' ')[0]
@@ -59,20 +59,20 @@ function Profile({ p }: { p: Person }) {
     {p.says && <div>“{p.says}”</div>}
     <div><button onClick={() => setKnocked(true)}>Knock</button> <span role="status">{knocked && `You have knocked on ${first}.`}</span></div>
     {launched && <AddFriend p={p} />}
-    {expanded && p.id === OWNER.id && !friends.length && <div><button disabled>Add {first} as a friend</button></div>}</div>
+    {tidied && p.id === OWNER.id && !friends.length && <div><button disabled>Add {first} as a friend</button></div>}</div>
     <div className="bx"><h3>Friends ({friends.length})</h3><div>{friends.length ? friends.map((d, i) => <span key={d}>{i > 0 && ', '}<Who p={everyone.find(x => x.id === d)!} /></span>) : 'No friends listed.'}</div></div></>
 }
 
 function Main({ path, st, n }: { path: string; st: number; n: number }) {
-  const people = everyone.filter(p => st > 3 ? true : st > 2 ? p.id !== ERICA.id : [OWNER.id, PARTNER.id].includes(p.id))
+  const people = everyone.filter(p => st > 4 ? true : st > 2 ? p.id !== ERICA.id : [OWNER.id, PARTNER.id].includes(p.id))
   const [a, b] = path.split('/')
   const empty = <div className="bx"><h3>TODO</h3><div>Nothing here yet.</div></div>
   if (a === 'about') return <div className="bx"><h3>About</h3><div>{`An online directory for people at ${st > 3 ? 'your school' : COLLEGE.short}. You write your own page.`}<br /><br />
     <A to={U + 'person/' + OWNER.id}>{OWNER.full}</A>: code, everything else<br /><A to={U + 'person/' + PARTNER.id}>{PARTNER.full}</A>: business stuff</div></div>
   if (['people', 'houses', 'online', 'person'].includes(a) && st < 2) return empty
-  if (st > 3 && ericaApps.some(x => x.toLowerCase() === a)) return <div className="bx"><h3>{ericaApps.find(x => x.toLowerCase() === a)}</h3><div>Nothing here yet.</div></div>
-  if (a === 'person' && b === ERICA.id && st > 3) return <EricaPage />
-  if (a === 'person') { const p = people.find(x => x.id === b); return p ? <Profile key={p.id} p={p} /> : <div className="bx"><h3>User not found</h3><div>{b === ERICA.id && `You need a ${COLLEGE.short} address to be listed here. `}Try the <A to={U + 'people'}>people</A> page.</div></div> }
+  if (st > 4 && ericaApps.some(x => x.toLowerCase() === a)) return <div className="bx"><h3>{ericaApps.find(x => x.toLowerCase() === a)}</h3><div>Nothing here yet.</div></div>
+  if (a === 'person' && b === ERICA.id && st > 4) return <EricaPage />
+  if (a === 'person') { const p = people.find(x => x.id === b); return p ? <Profile key={p.id} p={p} /> : <div className="bx"><h3>User not found</h3><div>{b === ERICA.id && st < 4 && `You need a ${COLLEGE.short} address to be listed here. `}Try the <A to={U + 'people'}>people</A> page.</div></div> }
   if (a === 'people') return <div className="bx"><h3>People</h3><div>{people.map(p => <div key={p.id}><Who p={p} /> — {p.house}, {p.year}</div>)}{st === 2 && <div>test test — nowhere, 1900<br />asdf — please delete</div>}{st > 2 && <p>Displaying {people.length} of {n.toLocaleString('en')}.</p>}</div></div>
   if (a === 'houses') return <>{houses.map(h => <div className="bx" key={h}><h3>{h}</h3><div>{people.filter(p => p.house === h).map((p, i) => <span key={p.id}>{i > 0 && ', '}<Who p={p} /></span>)}{!people.some(p => p.house === h) && 'Nobody yet.'}</div></div>)}</>
   if (a === 'online') return <div className="bx"><h3>Online now</h3><div>{people.filter(p => ![STUDENTS.anselm.id, ERICA.id].includes(p.id)).map(p => <div key={p.id}><Who p={p} /></div>)}</div></div>
@@ -82,15 +82,15 @@ function Main({ path, st, n }: { path: string; st: number; n: number }) {
 }
 
 export default function Commons({ path }: { path: string }) {
-  const s = useStory(), st = stageOf(s), n = useMembers(), hers = st > 3 && path === 'person/' + ERICA.id
+  const s = useStory(), st = stageOf(s), n = useMembers(), hers = st > 4 && path === 'person/' + ERICA.id
   if (st === 1) return <div className="pg raw"><h1>{PROJECT} (name later)</h1>
     <p><b>Warning</b>: lookup(): empty result in <b>/home/{OWNER.id}/{PROJECT}/profile.php</b> on line <b>6</b></p>
     <ComeIn raw /><p><A to={U + 'people'}>people</A> | <A to={U + 'houses'}>houses</A> | TODO write the rest</p>{path && <p>/{path}: TODO</p>}<hr />if you can read this you are in my room</div>
   return <div className="cm">
-    <div className="hd">{st > 2 ? <pre aria-hidden>{tower}</pre> : <span className="noimg">[logo.gif]</span>}<h1>{st > 3 ? SITES.thefb.name.replace(/^the/, '') : SITES.thefb.name}</h1><span>{st > 3 ? '160 schools' : st > 2 ? COLLEGE.name : 'TODO tagline'}</span></div>
+    <div className="hd">{st > 2 ? <pre aria-hidden>{tower}</pre> : <span className="noimg">[logo.gif]</span>}<h1>{siteName(s)}</h1><span>{st > 3 ? '160 schools' : st > 2 ? COLLEGE.name : 'TODO tagline'}</span></div>
     <div className="nav"><A to={U}>home</A><A to={U + 'people'}>people</A><A to={U + 'houses'}>houses</A><A to={U + 'online'}>online now</A><A to={U + 'about'}>about</A></div>
     <div className="cols">{hers ? <EricaSide /> : <div className="side"><div className="bx"><h3>Log in</h3><div><ComeIn /></div></div>
-      <div className="bx"><h3>Right now</h3><div><b>{n.toLocaleString('en')}</b> members<br /><b>{st > 2 ? Math.max(everyone.length - 2, Math.floor(n * .31)).toLocaleString('en') : 2}</b> online<br /><b>{st > 3 ? 1 : 2}</b> administrator{st > 3 ? '' : 's'}</div></div></div>}
+      <div className="bx"><h3>Right now</h3><div><b>{n.toLocaleString('en')}</b> members<br /><b>{st > 2 ? Math.max(everyone.length - 2, Math.floor(n * .31)).toLocaleString('en') : 2}</b> online<br /><b>{st > 4 ? 1 : 2}</b> administrator{st > 4 ? '' : 's'}</div></div></div>}
       <div className="main"><Main path={path} st={st} n={n} /></div></div>
     <div className="foot">about · contact · terms · privacy<br />{creditLine(s).map(l => <div key={l}>{l}</div>)}</div>
   </div>

@@ -1,4 +1,4 @@
-import { APPS, ERICA, HOME_DIR, MASH, PROJECT, SITES } from '../content/names'
+import { APPS, ERICA, HOME_DIR, MASH, PROJECT, SEAN, SITES } from '../content/names'
 import { stageOf, type Flags } from './stage'
 import type { Story } from './store'
 
@@ -19,8 +19,10 @@ const leads: Record<string, Lead[]> = {
   read: [{ id: 'letter', note: ['ad board letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
     site('site', ['look at the site.', 'most of it says TODO.'], `open ${PROJECT}`)],
   // She is not on it, and cannot be. That is the reason for the next command.
-  expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['is she on it.'], 'look her up', `person/${ERICA.id}`, 5), talk('tell', ['tell E.'], 'expand')],
-  credit: [talk('messages', ['messages. E.', 'later.'], 'out'), site('footer', ['E. checked the footer twice.', 'see what he sees.'], `open ${PROJECT}`)],
+  expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['test the lookup.', `try ${ERICA.id}.`], 'look her up', `person/${ERICA.id}`, 5), talk('tell', ['tell E.'], 'expand')],
+  tidy: [talk('messages', ['messages. E.', 'later.'], 'summer')],
+  // Whoever ran it sees what it did before he writes about it.
+  credit: [site('site', ['see how it looks.'], `open ${PROJECT}`), talk('messages', ['E. again.'], 'out')],
   ask: [journal(['5:21. posted.'])],
 }
 /** Is the visitor looking at the lead right now? */
@@ -48,6 +50,7 @@ function task(f: Flags & { asked: string[] }): Step {
     case 1: return { id: 'read', note: ["profile page isn't done.", 'see the TODO, bottom of index.php.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
     case 2: return { id: 'launch', note: ['it\'s ready.', 'run launch.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh launch.sh' }
     case 3: return { id: 'expand', note: ['we have to expand.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
+    case 4: return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
   }
   if (!f.credit) return { id: 'credit', note: ['put him back?', "it's one line."], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
   const url = `${SITES.thefb.url}person/${ERICA.id}`

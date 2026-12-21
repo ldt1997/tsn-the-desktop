@@ -21,7 +21,7 @@ export const daysOf = (w: Week) => [0, 1, 2, 3, 4].map(k => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 })
 /** The page the book falls open at. */
-export const thisWeek = (f: Flags) => [2, 4, 5, 5, 6][stageOf(f)]
+export const thisWeek = (f: Flags) => [2, 4, 5, 5, 6, 6][stageOf(f)]
 const notes: Record<string, Record<string, string>> = {
   oct13: { '1-0': 'front row (by accident)', '3-0': 'ok that fresco was good', '2-1': 'went', '3-3': 'did the reading' },
   oct20: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },

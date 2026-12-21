@@ -47,15 +47,16 @@ export const beats: Beat[] = [
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
   { id: 'summer', stage: 4, date: 'Jul 24, 2004', when: at(4), delay: 2500,
     lines: ["i'm at the airport", "it's been an hour", "you're not picking up"], replies: [] },
-  { id: 'out', stage: 4, date: 'Dec 1, 2004', when: at(4), delay: 3500,
+  // Waits until the owner has looked at the site without his name.
+  { id: 'out', stage: 5, date: 'Dec 1, 2004', when: f => at(5)(f) && ['credit:messages', 'credit'].includes(f.revealed ?? ''), delay: 2000,
     lines: [`${SEAN.id} told me to check again. so i checked again`, "my name's not on the site", `my father has seen that page, ${OWNER.id}`, 'is this because i froze the account?'],
     replies: [
       { me: 'You signed the papers.', them: ['i thought they were my lawyers', 'put my name back'] },
       { me: "You're going to blame me because you made a bad business deal with your own company?", them: ["it's going to be like i'm not part of it", 'put my name back'] },
     ] },
-  { id: 'help', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'help', delay: 3000,
+  { id: 'help', stage: 5, date: 'Dec 1, 2004', when: f => f.credit === 'help', delay: 3000,
     lines: ['"former cfo"', "you couldn't just write co-founder", 'i meant what i said tonight. lawyer up'], replies: [] },
-  { id: 'left', stage: 4, date: 'Dec 1, 2004', when: f => f.credit === 'left', delay: 3000,
+  { id: 'left', stage: 5, date: 'Dec 1, 2004', when: f => f.credit === 'left', delay: 3000,
     lines: ['i reloaded it for half an hour. in case it was a mistake', 'i was your only friend. you had one friend', "you're going to get a letter"], replies: [] },
 ]
 

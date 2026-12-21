@@ -38,9 +38,9 @@ export const posts: Post[] = [
     '300,000 people, 160 schools, five of them in Europe.',
     "We're in Palo Alto. The house has a pool. It used to have a chimney.",
     "Somebody asked if we were going down this week. No. We don't go down."] },
-  { stage: 4, day: 'Dec 1, 2004', time: '4:55am', title: '1,000,000', body: [
+  { stage: 5, day: 'Dec 1, 2004', time: '4:55am', title: '1,000,000', body: [
     '1,000,046 as of a minute ago.',
     "There's a party. I'm at the office."], link: { text: SITES.thefb.host, url: SITES.thefb.url } },
-  { stage: 4, ending: true, day: 'Dec 1, 2004', time: '5:21am', title: 'Profile pages', body: [
+  { stage: 5, ending: true, day: 'Dec 1, 2004', time: '5:21am', title: 'Profile pages', body: [
     'Some people said profile pages were loading slowly. Testing one.'], link: { text: ERICA.full, url: SITES.thefb.url + 'person/' + ERICA.id } },
 ]

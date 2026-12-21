@@ -6,7 +6,7 @@ import { useWM } from '../system/windows'
 
 const C = `${HOME}/${PROJECT}/`
 const mash = ['TODO', 'index.php', 'import.pl'].map(f => `${HOME}/${MASH}/${f}`)
-const main = ['TODO', 'index.php', 'profile.php', 'style.css', 'launch.sh', 'expand.sh', 'footer.inc'].map(f => C + f)
+const main = ['TODO', 'index.php', 'profile.php', 'style.css', 'launch.sh', 'expand.sh', 'tidy.sh', 'header.inc', 'footer.inc'].map(f => C + f)
 const token = /(\/\*.*?\*\/|\/\/.*$|^\s*#(?!\w{3,6}\b;).*$|\s# .*$|\s{3}#.*$)|("[^"]*"|'[^']*')|(\$\w+|@\w+)|\b(function|return|if|else|foreach|my|use|or|require|include|echo|null)\b/g
 
 function Code({ text, plain }: { text: string; plain: boolean }) {
@@ -65,7 +65,7 @@ export default function Editor() {
   const saved = read(path, s) ?? '(gone)'
   const text = typing !== null && path.endsWith('footer.inc') ? saved.replace(OWN_CREDIT, () => `${OWN_CREDIT}<br>\n  ${typing}\u2588`) : saved
   const name = path.split('/').pop()!
-  const footer = name === 'footer.inc' && s.expanded
+  const footer = name === 'footer.inc' && s.tidied
   return <div className="ed">
     <div className="bufs" role="tablist" aria-label="Buffers">{bufs.map(b => <button key={b} role="tab" aria-selected={b === path} onClick={() => setPath(b)}>{b.split('/').pop()}</button>)}</div>
     <div className="code mono" tabIndex={0}><Code text={text} plain={/TODO|\.txt|\.csv/.test(name)} /></div>
