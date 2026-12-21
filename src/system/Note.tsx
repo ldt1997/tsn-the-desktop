@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { PATIENCE, after, leadOf, nextStep, onLead } from '../story/steps'
+import { PATIENCE, after, leadOf, nextStep, onLead, pastLead } from '../story/steps'
 import { useStory } from '../story/store'
 import { activeOf, useWM } from './windows'
 
@@ -28,12 +28,13 @@ export function Pace() {
     let seen = 0, total = 0
     const t = setInterval(() => {
       const wm = useWM.getState()
+      if (pastLead(lead, activeOf(wm.wins), wm.at)) return reveal(step.id)
       const on = onLead(lead, activeOf(wm.wins), wm.at)
       if (lead.until ? lead.until(useStory.getState()) : on) seen++
       if (!lead.until || !on) total++   // nobody is hurried out of a conversation
       if (seen >= lead.dwell || total >= PATIENCE) reveal(next)
     }, 1000)
     return () => clearInterval(t)
-  }, [lead, next, reveal])
+  }, [lead, next, reveal, step.id])
   return null
 }

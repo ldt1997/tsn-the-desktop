@@ -3,8 +3,8 @@ import { stageOf, type Flags } from './stage'
 import type { Story } from './store'
 
 export type Go = { app: 'terminal' | 'chat' } | { file: string } | { url: string }
-/** Something worth seeing before the task. `site` is the address that counts as having seen it; `dwell` is how many seconds. With `until`, looking is not enough: the seconds only start once it is true. */
-export interface Lead { id: string; note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean }
+/** Something worth seeing before the task. `site` is the address that counts as having seen it; `dwell` is how many seconds. With `until`, looking is not enough: the seconds only start once it is true. Whoever is already at `past` has found the way without the note, and gets the task at once. */
+export interface Lead { id: string; note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean; past?: string }
 /** The next thing to do, as he would scribble it to himself. `go` says what a click on the note opens. */
 export interface Step { id: string; leads?: Lead[]; note: string[]; label: string; go: Go; dir: string; cmd?: string }
 /** With no interest in the lead, the task turns up by itself after this many seconds. */
@@ -13,6 +13,7 @@ const journal = (note: string[]): Lead => ({ id: 'journal', note, label: 'open m
 const site = (id: string, note: string[], label: string, path = '', dwell = 8): Lead => ({ id, note, label, go: { url: SITES.thefb.url + path }, site: SITES.thefb.url + path, dwell })
 /** A talk that has to be over, answers and all, before the note moves on. */
 const talk = (id: string, note: string[], beat: string): Lead => ({ id, note, label: `open ${APPS.chat}`, go: { app: 'chat' }, dwell: 6, until: s => s.seen.includes(beat) && s.awaiting !== beat && !s.pending.length })
+const hers = `${SITES.thefb.url}person/${ERICA.id}`
 const leads: Record<string, Lead[]> = {
   import: [journal(["journal's still open.", 'three posts. probably enough.'])],
   // The site before the code, so there is something to compare it with later.
@@ -23,10 +24,12 @@ const leads: Record<string, Lead[]> = {
   tidy: [talk('messages', ['messages. E.', 'later.'], 'summer')],
   // Whoever ran it sees what it did before he writes about it.
   credit: [site('site', ['see how it looks.'], `open ${PROJECT}`), talk('messages', ['E. again.'], 'out')],
-  ask: [journal(['5:21. posted.'])],
+  // The post links to her page, so he may well be there before the note is.
+  ask: [{ ...journal(['5:21. posted.']), past: hers }],
 }
 /** Is the visitor looking at the lead right now? */
 export const onLead = (l: Lead, active: string | undefined, at: string) => l.site ? active === 'browser' && at.startsWith(l.site) : active === 'chat'
+export const pastLead = (l: Lead, active: string | undefined, at: string) => !!l.past && active === 'browser' && at.startsWith(l.past)
 /** The task stays off the note and out of the shell until the lead has had its turn. It never blocks the command itself. */
 export const taskShown = (step: Step, revealed: string | null) => !leadOf(step, revealed)
 /** The lead on the note now. `revealed` holds the step's id once they are done, or `step:lead` on the way there. */
@@ -53,8 +56,7 @@ function task(f: Flags & { asked: string[] }): Step {
     case 4: return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
   }
   if (!f.credit) return { id: 'credit', note: ['put him back?', "it's one line."], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
-  const url = `${SITES.thefb.url}person/${ERICA.id}`
   return f.asked.includes(ERICA.id)
-    ? { id: 'wait', note: ['reload.'], label: 'open the page again', go: { url }, dir: main }
-    : { id: 'ask', note: [`${ERICA.first}'s on it.`, 'add her.'], label: 'open her page', go: { url }, dir: main }
+    ? { id: 'wait', note: ['reload.'], label: 'open the page again', go: { url: hers }, dir: main }
+    : { id: 'ask', note: [`${ERICA.first}'s on it.`, 'add her.'], label: 'open her page', go: { url: hers }, dir: main }
 }

@@ -6,7 +6,7 @@ const names = await import('../content/names')
 const { ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
 const { LONG, useStory, stageOf, loginTime, nightTime, members } = await import('./store')
 const { beats, nextBeat } = await import('./beats')
-const { after, leadOf, nextStep, onLead, taskShown } = await import('./steps')
+const { after, leadOf, nextStep, onLead, pastLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
 const { HOME, PARTIAL_CREDIT, TRASH, list, read, resolve, paths } = await import('../content/fs')
 const { daysOf, slots, weeksAt, thisWeek } = await import('../content/timetable')
@@ -174,6 +174,11 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.leads![0], 'chat', '')).toBe(true)
 })
 const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
+test('getting to her page before the note does is enough', () => {
+  to(5); s().setCredit('left'); const step = nextStep(s()), lead = leadOf(step, s().revealed)!, hers = names.SITES.thefb.url + 'person/' + ERICA.id
+  expect(step.id).toBe('ask'); expect(pastLead(lead, 'browser', hers)).toBe(true); expect(pastLead(lead, 'chat', hers)).toBe(false); expect(pastLead(lead, 'browser', names.SITES.journal.url)).toBe(false)
+  expect(pastLead(leadOf(nextStep({ ...s(), tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
+})
 test('several leads take their turns, then the task', () => {
   to(1); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
   turn(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
