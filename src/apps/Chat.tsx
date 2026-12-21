@@ -15,7 +15,7 @@ export default function Chat() {
       {s.chat.map((m, i) => m.from === 'date' ? <p key={i} className="date">{m.text}</p> : <p key={i}><b className={m.from}>{(m.from === 'owner' ? OWNER : PARTNER).id}:</b> {m.text}</p>)}
       <div ref={end} />
     </div>
-    <div className="replies">{b ? b.replies.map((r, i) => <button className="btn" key={i} onClick={() => s.reply(i)}>{r.me}</button>)
+    <div className="replies">{s.pending.length ? null : b ? b.replies.map((r, i) => <button className="btn" key={i} onClick={() => s.reply(i)}>{r.me}</button>)
       : <button className="btn" onClick={() => wm.openUrl(SITES.journal.url + 'journal')}>Open my journal</button>}</div>
   </div>
 }

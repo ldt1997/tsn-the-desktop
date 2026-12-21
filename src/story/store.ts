@@ -1,13 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { ERICA } from '../content/names'
-import { beats } from './beats'
+import { beats, type Line } from './beats'
 
 export interface Flags {
   loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean; expanded: boolean
   credit: null | 'help' | 'left'
 }
 export interface Msg { from: 'partner' | 'owner' | 'date'; text: string }
+const msg = (l: Line): Msg => typeof l === 'string' ? { from: 'partner', text: l } : { from: 'owner', text: l.me }
 export interface Entry { stage: number; day: string; time: string; title: string; body: string }
 export interface Story extends Flags {
   entries: Entry[]; asked: string[]; looks: number
@@ -37,18 +38,22 @@ export const useStory = create<Story>()(persist((set, get) => ({
   playBeat: id => {
     const b = beats.find(x => x.id === id)
     if (!b || get().seen.includes(id)) return
+    const [first, ...rest] = b.lines.map(msg)
     set(s => ({
-      seen: [...s.seen, id], awaiting: b.replies.length ? id : null, unread: s.unread + b.lines.length,
-      chat: [...s.chat, { from: 'date', text: b.date }, ...b.lines.map(text => ({ from: 'partner' as const, text }))],
+      seen: [...s.seen, id], awaiting: b.replies.length ? id : null, unread: s.unread + 1,
+      chat: [...s.chat, ...(b.date ? [{ from: 'date' as const, text: b.date }] : []), first], pending: [...s.pending, ...rest],
     }))
   },
   reply: i => {
     const r = beats.find(x => x.id === get().awaiting)?.replies[i]
-    if (!r) return
-    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'owner', text: r.me }], pending: r.them.map(text => ({ from: 'partner', text })) }))
+    if (!r || get().pending.length) return
+    set(s => ({ awaiting: null, chat: [...s.chat, { from: 'owner', text: r.me }], pending: r.them.map(msg) }))
   },
-  /** His answer is saved as pending until it lands, so a reload cannot lose it. App decides when. */
-  deliver: () => set(s => ({ pending: [], chat: [...s.chat, ...s.pending], unread: s.unread + s.pending.length })),
+  /** What is still to be said is saved as pending and lands one line at a time, so a reload cannot lose it. App decides when. */
+  deliver: () => set(s => {
+    const [m, ...pending] = s.pending
+    return m ? { pending, chat: [...s.chat, m], unread: s.unread + (m.from === 'partner' ? 1 : 0) } : {}
+  }),
   markRead: () => { if (get().unread) set({ unread: 0 }) },
   write: (title, body) => {
     const text = body.trim().slice(0, 600)

@@ -35,7 +35,7 @@ export function slots(week: string, f: Flags): Slot[] {
   const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${PARTNER.first}`, note, struck)
   if (week === 'nov29') {
     for (let d = 0; d < 5; d++) put(d, 6, 'cs', 'server', d === 2 ? 'server again' : undefined)
-    put(1, 4, '', `lawyers, ${SEAN.first}`, 'E lands 4:10'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
+    put(1, 4, '', `lawyers, ${SEAN.first}`, 'E lands at noon'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
     dinner(f.credit ? `removed by ${PARTNER.id}` : 'still on?', !!f.credit)
     return out
   }
@@ -45,7 +45,7 @@ export function slots(week: string, f: Flags): Slot[] {
     return out
   }
   put(1, 0, 'art', 'ART 107 Ruins & Empires'); put(3, 0, 'art', 'ART 107')
-  for (const d of [0, 2, 4]) { put(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems', week === 'nov17' && done && !d ? 'somebody passed me a note. left early. gave him the answer on the way out' : undefined); put(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
+  for (const d of [0, 2, 4]) { put(d, 1, 'cs', d ? 'CS 214' : 'CS 214 Op. Systems', week === 'nov17' && done && !d ? 'left early' : undefined); put(d, 2, 'math', d ? 'MATH 230' : 'MATH 230 Probability') }
   put(1, 3, 'lit', 'LIT 12 Seminar'); put(3, 3, 'lit', 'LIT 12')
   if (week === 'oct13') dinner('moved to next week')
   if (week === 'oct20') dinner('moved')

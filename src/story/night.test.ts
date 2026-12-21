@@ -56,9 +56,10 @@ test('the poem sits in the literature slot, above the dinner he gave up', () => 
   const thu = () => slots('nov17', s()).filter(x => x.day === 3)
   expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
 })
+const land = () => { while (s().pending.length) s().deliver() }
 test('a beat plays once, is dated, and takes one reply', () => {
-  s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(3); expect(s().chat[0].from).toBe('date'); expect(s().unread).toBe(2)
-  s().reply(0); s().reply(0); expect(s().chat).toHaveLength(4); expect(s().awaiting).toBeNull()
+  s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(2); expect(s().chat[0].from).toBe('date'); expect(s().unread).toBe(1)
+  s().reply(0); s().reply(0); expect(s().chat).toHaveLength(3); expect(s().awaiting).toBeNull()
 })
 test('every beat but the endings belongs to exactly one stage', () => {
   for (let n = 0; n < 5; n++) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left'].includes(b.id)) expect(b.when(s())).toBe(b.stage === n) }
@@ -68,7 +69,7 @@ test('the film keeps its order: formula, name, request', () => {
   const spelled = 'spelling of my own name'; expect(text('cvs log footer.inc')).not.toContain(spelled)
   s().readSource(); s().launch(); expect(text('cvs log footer.inc')).toContain(spelled); expect(text('who')).toContain(PARTNER.id)
   s().expand(); expect(text('who')).not.toContain(PARTNER.id)
-  for (const b of beats) for (const l of [...b.lines, ...b.replies.flatMap(r => r.them)]) expect(l).not.toMatch(/\.(php|inc|txt|sh|pl)\b/)   // directions belong to the note
+  for (const b of beats) for (const l of [...b.lines, ...b.replies.flatMap(r => r.them)]) expect(typeof l === 'string' ? l : l.me).not.toMatch(/\.(php|inc|txt|sh|pl)\b/)   // directions belong to the note
 })
 test('small finds turn up when they should and not before', () => {
   expect(text('finger eduardo')).toMatch(/no such user/); expect(text('finger mark')).toContain('No Plan')
@@ -156,16 +157,25 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.lead!, 'chat', '')).toBe(true)
 })
 test('his answer survives a reload and never leaks into a new game', () => {
-  s().playBeat('open'); s().reply(0)
-  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(3); expect(nextBeat(s())).toBeUndefined()
-  s().deliver(); expect(s().chat).toHaveLength(7); expect(s().pending).toEqual([])
+  s().playBeat('algorithm'); s().reply(0)
+  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(9); expect(nextBeat(s())).toBeUndefined()
+  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(8); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(5);   // his own lines are never unread
+  expect(s().chat.at(-1)).toEqual({ from: 'owner', text: 'I need the algorithm.' }); expect(s().pending).toEqual([])
   s().playBeat('january'); s().reset(); s().deliver(); expect(s().chat).toEqual([])
 })
+test('the first question leads straight into the second, under one date', () => {
+  s().playBeat('open'); s().reply(0); expect(nextBeat(s())).toBeUndefined(); land()
+  expect(nextBeat(s())?.id).toBe('algorithm'); s().playBeat('algorithm')
+  expect(s().chat.filter(m => m.from === 'date')).toHaveLength(1); expect(s().chat.at(-1)!.text).toBe('are you all right?')
+})
+test('no answering before he has finished', () => {
+  to(4); s().playBeat('out'); s().reply(0); expect(s().chat).toHaveLength(2); land(); s().reply(0); expect(s().chat.at(-1)!.from).toBe('owner')
+})
 test('an open question holds the next message until it is answered or its stage passes', () => {
-  expect(nextBeat(s())?.id).toBe('open'); s().playBeat('open'); expect(nextBeat(s())).toBeUndefined()
-  to(1); expect(s().awaiting).toBeNull(); expect(nextBeat(s())?.id).toBe('january'); s().playBeat('january')
+  expect(nextBeat(s())?.id).toBe('open'); s().playBeat('open'); land(); expect(nextBeat(s())).toBeUndefined()
+  to(1); expect(s().awaiting).toBeNull(); expect(nextBeat(s())?.id).toBe('january'); s().playBeat('january'); land()
   s().readSource(); expect(s().awaiting).toBeNull(); s().launch(); s().expand(); expect(nextBeat(s())?.id).toBe('letter')
-  s().playBeat('letter'); s().playBeat('summer'); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
+  s().playBeat('letter'); land(); s().playBeat('summer'); land(); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
 })
 test('starting over forgets the open pages and files', () => {
   const wm = () => useWM.getState(), was = { url: wm().url, file: wm().file }

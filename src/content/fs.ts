@@ -122,10 +122,10 @@ ${f.expanded ? `sed -i '/${PARTNER.full}/d' footer.inc   # nov 30 tidy up\n` : '
 2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
 2004-06-14,"second deposit, for the summer",18000.00,later
+2004-07-29,"account frozen",,
+2004-07-30,"account reopened",,
+2004-11-30,"check for 19000.00, not cashed",,
 total,,19000.00,14.25
-"2004-07-29: frozen. -- ${PARTNER.initial}"
-"2004-07-30: unfrozen. he called. he had other news -- ${PARTNER.initial}"
-"2004-11-30: check, ${SEAN.id} to ${PARTNER.id}, 19000.00. drawn on the account he froze. not cashed"
 ` : `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
@@ -177,20 +177,22 @@ may 14   final. fine
 ${f.imported ? ` - linux box was 200 more. already bought it. tell him
  - phoenix mailing list. need the whole thing
  - ads  (no)
-` : ''}${f.expanded ? ' - jul 24 he lands at SFO, late. pick him up\n' : ''}`,
+` : ''}${f.expanded ? ` - jul 24 he lands at SFO, late. pick him up
+ - jul 30 get him on a plane. signature
+` : ''}`,
   'notes/twins.txt': from(1, f => `two rowers and a friend want a dating site. you need a ${COLLEGE.id} address to get in
 met them in the bike room of their club. that's as far as I'm allowed
 said I was in
+${f.expanded ? `
+feb 9     letter from their lawyer. very heavy paper
+feb 12    guy at student legal says write back. wrote back
 
-sent:
+student legal wants everything I sent:
  nov 30   read your stuff. doesn't look hard. basics up tomorrow night
  dec 1    sorry, missed your calls. problem set
  dec 10   bad week. have to postpone
  dec 15   problem set, about 15 hours. not free till wednesday
-${f.sourceRead ? ` jan 14   not sure there's enough here to get people to show up
-` : ''}${f.expanded ? `
-feb 9     letter from their lawyer. very heavy paper
-feb 12    guy at student legal says write back. wrote back
+ jan 14   not sure there's enough here to get people to show up
 ` : ''}`),
   '.trash/to_erica.txt': `${ERICA.first},
 
@@ -199,6 +201,14 @@ I'm sorry you
 I'm sorry if what I said about BU was
 It's a perfectly good school. Statistically
 `,
+  '.trash/move_out_here.txt': from(4, `you have to move out here. this is where it's all happening
+the connections, the energy
+you're going to get left behind
+
+I want
+I want
+I need you out here
+`),
   '.trash/reasons_a_club_should_want_me.txt': f => `1. 1600
 2. wrote a music player. turned down money for it. gave it away
 3. can't row. (is this a reason?)
@@ -221,7 +231,7 @@ With respect,
 ${PARTNER.full}, Co-Founder
 ${PARTNER.full}, CFO
 ${PARTNER.full}, Business
-${FULL_CREDIT}     <- this. his father's going to look
+${FULL_CREDIT}     <- this
 `),
 }
 
