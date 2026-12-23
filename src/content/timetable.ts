@@ -11,7 +11,7 @@ const all = [
   { id: 'nov17', label: 'Nov 17 – Nov 21, 2003', first: 'Nov 17', stage: 'start', attended: 'we will see' },
   { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 'imported', attended: 'reading period' },
   { id: 'feb2', label: 'Feb 2 – Feb 6, 2004', first: 'Feb 2', stage: 'sourceRead', attended: 'one, briefly' },
-  { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 'expanded', attended: '0' },
+  { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 'counting', attended: '0' },
 ] as const satisfies Week[]
 export type WeekId = typeof all[number]['id']
 export const weeksAt = (f: Flags) => all.filter(w => reached(f, w.stage))

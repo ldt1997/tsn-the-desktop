@@ -12,6 +12,7 @@ export function Note({ front, onUse, onClose }: { front?: boolean; onUse?: () =>
     if ('file' in g) wm.openFile(g.file); else if ('url' in g) wm.openUrl(g.url); else wm.open(g.app)
     onUse?.()
   }
+  if (!card.note.length) return null
   return <aside className={`sticky note ${front ? 'front' : ''}`} aria-label="Note to self">
     {onClose && <button className="x" aria-label="Put the note away" onClick={onClose}>×</button>}
     <button className="do" onClick={go}>{card.note.map(l => <span key={l}>{l}</span>)}<u>{card.label}</u></button>

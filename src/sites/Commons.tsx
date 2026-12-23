@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { creditLine, siteName } from '../content/fs'
 import { answers, houses, people as everyone, status, type Person } from '../content/people'
 import { members } from '../story/clock'
-import { reached, stageOf, type Flags, type Stage } from '../story/stage'
+import { reached, stageOf, stages, type Flags, type Stage } from '../story/stage'
 import { useStory } from '../story/store'
 import { EricaPage, EricaSide, ericaApps } from './Erica'
 import { A } from './link'
@@ -90,7 +90,7 @@ export default function Commons({ path }: { path: string }) {
     <p><b>Warning</b>: lookup(): empty result in <b>/home/{OWNER.id}/{PROJECT}/profile.php</b> on line <b>6</b></p>
     <ComeIn raw /><p><A to={U + 'people'}>people</A> | <A to={U + 'houses'}>houses</A> | TODO write the rest</p>{path && <p>/{path}: TODO</p>}<hr />if you can read this you are in my room</div>
   return <div className="cm">
-    <div className="hd">{at('launched') ? <pre aria-hidden>{tower}</pre> : <span className="noimg">[logo.gif]</span>}<h1>{siteName(s)}</h1><span>{at('later') ? 'every continent' : at('expanded') ? '160 schools' : at('launched') ? COLLEGE.name : 'TODO tagline'}</span></div>
+    <div className="hd">{at('launched') ? <pre aria-hidden>{tower}</pre> : <span className="noimg">[logo.gif]</span>}<h1>{siteName(s)}</h1><span>{stages[stageOf(s)].tagline}</span></div>
     <div className="nav"><A to={U}>home</A><A to={U + 'people'}>people</A><A to={U + 'houses'}>houses</A><A to={U + 'online'}>online now</A><A to={U + 'about'}>about</A></div>
     <div className="cols">{hers ? <EricaSide /> : <div className="side"><div className="bx"><h3>Log in</h3><div><ComeIn /></div></div>
       <div className="bx"><h3>Right now</h3><div><b>{n.toLocaleString('en')}</b> members<br /><b>{at('launched') ? Math.max(everyone.length - 2, Math.floor(n * .31)).toLocaleString('en') : 2}</b> online<br /><b>{at('tidied') ? 1 : 2}</b> administrator{at('tidied') ? '' : 's'}</div></div></div>}

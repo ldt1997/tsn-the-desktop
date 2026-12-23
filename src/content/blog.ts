@@ -31,11 +31,11 @@ export const posts: Post[] = [
     `It's up. You need a ${COLLEGE.short} address. If you have one, make a page.`,
     `If you got the link off the Phoenix list, that was ${PARTNER.first}.`,
     "If something's broken, tell me. If you don't like the blue, don't."], link: { text: SITES.thefb.host, url: SITES.thefb.url } },
-  { stage: 'expanded', day: 'Apr 9, 2004', time: '1:15am', title: 'New York', body: [
+  { stage: 'landed', day: 'Apr 9, 2004', time: '1:15am', title: 'New York', body: [
     '29 schools. A little over 75,000 people.',
     `Back from New York. Had some meetings about ads. Then dinner with ${SEAN.full}. Yes, that one.`,
     `He thinks we should drop the "the". He's right.`] },
-  { stage: 'expanded', day: 'Jul 30, 2004', time: '3:33am', title: 'Palo Alto', body: [
+  { stage: 'counting', day: 'Jul 30, 2004', time: '3:33am', title: 'Palo Alto', body: [
     '300,000 people, 160 schools, five of them in Europe.',
     "We're in Palo Alto. The house has a pool. It used to have a chimney.",
     "Somebody asked if we were going down this week. No. We don't go down."] },
