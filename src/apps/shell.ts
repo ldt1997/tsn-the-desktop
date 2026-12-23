@@ -1,13 +1,14 @@
 import { HOUSES, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
 import { FULL_CREDIT, FULL_NAME, PARTIAL_CREDIT, RESTORED_CREDIT, SHORT_NAME, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
-import { loginTime, stageOf, type Flags } from '../story/store'
+import { allIn } from '../story/beats'
+import { loginTime, stageOf, type Flags, type Story } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
 export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'tidy' | 'source' | 'mail' }
 const COMMANDS = ['cat', 'cd', 'clear', 'cvs', 'date', 'finger', 'help', 'history', 'ls', 'mail', 'perl', 'pwd', 'sh', 'who', 'whoami']
 const t = (s: string): Out[] => s.replace(/\n$/, '').split('\n').map(text => ({ text }))
 
-export function run(line: string, cwd: string, f: Flags, now: Date, history: string[]): Result {
+export function run(line: string, cwd: string, f: Flags & Pick<Story, 'seen' | 'pending'>, now: Date, history: string[]): Result {
   const args = line.trim().split(/\s+/)
   const cmd = /^\.\/(launch|expand|tidy)\.sh$/.test(args[0] ?? '') ? 'sh' : args[0] === './import.pl' ? 'perl' : args[0]
   if (args[0]?.startsWith('./')) args.unshift(cmd)
@@ -73,6 +74,7 @@ clear                              clear the screen`) }
       }
       if (script === 'tidy.sh') {
         if (f.tidied) return { out: t('nothing left to tidy.') }
+        if (!allIn(f)) return { out: [{ text: 'tidy.sh: stopped. new messages coming in. try again in a moment', tone: 'hot' }] }
         return { effect: 'tidy', out: [
           { text: 'header.inc', wait: 500 }, { text: `  - ${FULL_NAME}`, wait: 500 }, { text: `  + ${SHORT_NAME}`, wait: 500 },
           { text: 'footer.inc', wait: 900 }, { text: `  - ${FULL_CREDIT}`, tone: 'hot', wait: 1200 },

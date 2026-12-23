@@ -22,6 +22,8 @@ const s = () => useStory.getState()
 const sh = (l: string, cwd = C) => run(l, cwd, s(), at, [])
 const text = (l: string, cwd = C) => sh(l, cwd).out.map(o => o.text).join('\n')
 const steps = [() => s().finishImport(), () => s().readSource(), () => s().launch(), () => s().expand(), () => s().tidy(), () => { s().setCredit('left'); s().ask(ERICA.id); for (let i = 0; i < LONG; i++) s().look() }]
+/** The letter and the airport have come in. */
+const heard = () => useStory.setState({ seen: [...s().seen, 'letter', 'summer'], pending: [] })
 const to = (stage: number) => steps.slice(0, stage).forEach(f => f())
 beforeEach(() => { s().reset(); s().login() })
 
@@ -32,7 +34,7 @@ test('the story advances only in order', () => {
   expect(sh('sh expand.sh').effect).toBeUndefined(); expect(sh('./launch.sh').effect).toBe('launch'); s().launch(); expect(stageOf(s())).toBe(3)
   s().setCredit('left'); expect(s().credit).toBeNull()
   expect(sh('./expand.sh').effect).toBe('expand'); s().expand(); expect(stageOf(s())).toBe(4)
-  s().setCredit('left'); expect(s().credit).toBeNull(); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe(5); expect(sh('sh tidy.sh').effect).toBeUndefined()
+  s().setCredit('left'); expect(s().credit).toBeNull(); heard(); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe(5); expect(sh('sh tidy.sh').effect).toBeUndefined()
 })
 test('dates follow the film: one night, a winter, a launch, a million', () => {
   expect([0, 1, 2, 3, 4, 5, 6].map(n => nightTime(n, 0).toDateString())).toEqual(['Tue Oct 28 2003', 'Sun Jan 11 2004', 'Wed Feb 04 2004', 'Wed Feb 04 2004', 'Tue Nov 30 2004', 'Wed Dec 01 2004', 'Tue Jan 13 2009'])
@@ -155,6 +157,7 @@ test('clock, members and window bounds stay in range', () => {
 test('following only the hints finishes the story', () => {
   const done: string[] = []
   for (let i = 0; i < 5; i++) {
+    if (i === 4) heard()
     const step = nextStep(s()), r = run(step.cmd!, step.dir, s(), at, [])
     done.push(step.id); expect(r.effect).toBe(['import', 'source', 'launch', 'expand', 'tidy'][i])
     if ('file' in step.go) expect(read(step.go.file, s())).toBeTruthy()
@@ -200,8 +203,13 @@ test('the footer waits for him to finish', () => {
   s().playBeat('out'); land(); expect(talk.until!(s())).toBe(false); s().reply(1); land(); expect(talk.until!(s())).toBe(true)
   turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
+test('nothing is tidied before the letter and the airport have come in', () => {
+  const held = () => { const r = sh('sh tidy.sh'); expect(r.effect).toBeUndefined(); expect(r.out[0].text).toContain('new messages') }
+  to(4); held(); expect(nextBeat(s())?.id).toBe('letter'); s().playBeat('letter'); held(); land(); held()
+  expect(nextBeat(s())?.id).toBe('summer'); s().playBeat('summer'); held(); land(); expect(sh('sh tidy.sh').effect).toBe('tidy')
+})
 test('tidying up drops the "the" and, two lines later, a name', () => {
-  to(4); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
+  to(4); heard(); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
   expect(out.filter(o => o.tone === 'hot').map(o => o.text.trim())).toEqual([`- ${PARTNER.full}, Co-Founder and CFO`])
   s().tidy(); expect(read(C + '/header.inc', s())).not.toContain(names.SITES.thefb.name); expect(text('cvs log header.inc')).toContain('18:40')
 })

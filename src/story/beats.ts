@@ -66,3 +66,6 @@ export function nextBeat(s: Story): Beat | undefined {
   if (s.pending.length || (open && open.stage === stageOf(s) && !s.credit)) return
   return beats.find(b => !s.seen.includes(b.id) && b.when(s) && !(s.credit && b.id === 'out'))
 }
+/** Whether everything he has to say at this stage without waiting for an answer has come in. Moving on before that would lose it. */
+export const allIn = (s: Flags & Pick<Story, 'seen' | 'pending'>) =>
+  !s.pending.length && beats.every(b => b.stage !== stageOf(s) || b.replies.length > 0 || s.seen.includes(b.id))
