@@ -22,6 +22,8 @@ const s = () => useStory.getState()
 const sh = (l: string, cwd = C) => run(l, cwd, s(), at, [])
 const text = (l: string, cwd = C) => sh(l, cwd).out.map(o => o.text).join('\n')
 const steps = [() => s().finishImport(), () => s().readSource(), () => s().launch(), () => s().expand(), () => s().tidy(), () => { s().setCredit('left'); s().ask(ERICA.id); for (let i = 0; i < LONG; i++) s().look() }]
+/** The letter and the airport have come in. */
+const heard = () => useStory.setState({ seen: [...s().seen, 'letter', 'summer'], pending: [] })
 const to = (stage: number) => steps.slice(0, stage).forEach(f => f())
 beforeEach(() => { s().reset(); s().login() })
 
@@ -32,7 +34,7 @@ test('the story advances only in order', () => {
   expect(sh('sh expand.sh').effect).toBeUndefined(); expect(sh('./launch.sh').effect).toBe('launch'); s().launch(); expect(stageOf(s())).toBe(3)
   s().setCredit('left'); expect(s().credit).toBeNull()
   expect(sh('./expand.sh').effect).toBe('expand'); s().expand(); expect(stageOf(s())).toBe(4)
-  s().setCredit('left'); expect(s().credit).toBeNull(); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe(5); expect(sh('sh tidy.sh').effect).toBeUndefined()
+  s().setCredit('left'); expect(s().credit).toBeNull(); heard(); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe(5); expect(sh('sh tidy.sh').effect).toBeUndefined()
 })
 test('dates follow the film: one night, a winter, a launch, a million', () => {
   expect([0, 1, 2, 3, 4, 5, 6].map(n => nightTime(n, 0).toDateString())).toEqual(['Tue Oct 28 2003', 'Sun Jan 11 2004', 'Wed Feb 04 2004', 'Wed Feb 04 2004', 'Tue Nov 30 2004', 'Wed Dec 01 2004', 'Tue Jan 13 2009'])
@@ -56,7 +58,7 @@ test('both names launch; his is removed later and only half returns', () => {
 })
 test('the poem sits in the literature slot, above the dinner he gave up', () => {
   const thu = () => slots('nov17', s()).filter(x => x.day === 3)
-  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
+  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toBe('moved')
 })
 const land = () => { while (s().pending.length) s().deliver() }
 test('a beat plays once, is dated, and takes one reply', () => {
@@ -155,6 +157,7 @@ test('clock, members and window bounds stay in range', () => {
 test('following only the hints finishes the story', () => {
   const done: string[] = []
   for (let i = 0; i < 5; i++) {
+    if (i === 4) heard()
     const step = nextStep(s()), r = run(step.cmd!, step.dir, s(), at, [])
     done.push(step.id); expect(r.effect).toBe(['import', 'source', 'launch', 'expand', 'tidy'][i])
     if ('file' in step.go) expect(read(step.go.file, s())).toBeTruthy()
@@ -171,13 +174,13 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
   to(1); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
-  s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.leads![0], 'chat', '')).toBe(true)
+  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
 const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
 test('getting to her page before the note does is enough', () => {
   to(5); s().setCredit('left'); const step = nextStep(s()), lead = leadOf(step, s().revealed)!, hers = names.SITES.thefb.url + 'person/' + ERICA.id
   expect(step.id).toBe('ask'); expect(pastLead(lead, 'browser', hers)).toBe(true); expect(pastLead(lead, 'chat', hers)).toBe(false); expect(pastLead(lead, 'browser', names.SITES.journal.url)).toBe(false)
-  expect(pastLead(leadOf(nextStep({ ...s(), tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
+  expect(pastLead(leadOf(nextStep({ ...s(), expanded: false, tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
 })
 test('several leads take their turns, then the task', () => {
   to(1); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
@@ -194,15 +197,19 @@ test('expanding comes from not finding her', () => {
   s().playBeat('expand'); expect(talk.until!(s())).toBe(false); land(); s().reply(0); expect(talk.until!(s())).toBe(false); land(); expect(talk.until!(s())).toBe(true)
 })
 test('the footer waits for him to finish', () => {
-  to(4); const first = leadOf(nextStep(s()), s().revealed)!; s().playBeat('letter'); land(); expect(first.until!(s())).toBe(false)
-  s().playBeat('summer'); land(); expect(first.until!(s())).toBe(true); turn(); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
+  to(4); s().playBeat('letter'); land(); s().playBeat('summer'); land(); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
   s().tidy(); expect(nextBeat(s())).toBeUndefined(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(nextBeat(s())?.id).toBe('out')   // he looks before he hears about it
   const talk = leadOf(nextStep(s()), s().revealed)!
   s().playBeat('out'); land(); expect(talk.until!(s())).toBe(false); s().reply(1); land(); expect(talk.until!(s())).toBe(true)
   turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
+test('nothing is tidied before the letter and the airport have come in', () => {
+  const held = () => { const r = sh('sh tidy.sh'); expect(r.effect).toBeUndefined(); expect(r.out[0].text).toContain('new messages') }
+  to(4); held(); expect(nextBeat(s())?.id).toBe('letter'); s().playBeat('letter'); held(); land(); held()
+  expect(nextBeat(s())?.id).toBe('summer'); s().playBeat('summer'); held(); land(); expect(sh('sh tidy.sh').effect).toBe('tidy')
+})
 test('tidying up drops the "the" and, two lines later, a name', () => {
-  to(4); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
+  to(4); heard(); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
   expect(out.filter(o => o.tone === 'hot').map(o => o.text.trim())).toEqual([`- ${PARTNER.full}, Co-Founder and CFO`])
   s().tidy(); expect(read(C + '/header.inc', s())).not.toContain(names.SITES.thefb.name); expect(text('cvs log header.inc')).toContain('18:40')
 })
@@ -212,10 +219,21 @@ test('a save from before the tidying keeps its place', async () => {
   expect(stageOf(s())).toBe(5); expect(s().credit).toBe('left'); expect(timeline(5, true, s().entries).at(-1)!.title).toBe('late')
   mem.set('lantern-night', JSON.stringify({ version: 4, state: { ...old, expanded: false, credit: null, entries: [] } })); await useStory.persist.rehydrate(); expect(stageOf(s())).toBe(3)
 })
+test('a save from a newer version keeps its place', async () => {
+  s().playBeat('open'); to(5); s().write('late', 'one'); const old = JSON.parse(mem.get('lantern-night')!).state
+  const load = async (state: object) => { mem.set('lantern-night', JSON.stringify({ version: 99, state: { ...old, unheardOf: true, ...state } })); await useStory.persist.rehydrate() }
+  await load({ entries: [{ ...old.entries[0], stage: 7 }] })
+  expect(stageOf(s())).toBe(5); expect(s().chat).toEqual(old.chat); expect(s()).not.toHaveProperty('unheardOf'); expect(timeline(5, false, s().entries).at(-1)!.title).toBe('late')
+  await load({ credit: 'left', entries: [{ ...old.entries[0], stage: 8 }] }); expect(s().credit).toBe('left'); expect(timeline(5, true, s().entries).at(-1)!.title).toBe('late')
+  mem.set('lantern-night', JSON.stringify({ version: 3, state: { ...old, large: true } })); await useStory.persist.rehydrate(); expect(stageOf(s())).toBe(0); expect(s().large).toBe(true); s().toggle('large')
+})
+test('a file nobody wrote is not there, whatever it is called', () => {
+  for (const name of ['constructor', 'toString', 'valueOf', '__proto__']) { expect(read(`${HOME}/${name}`, s())).toBeNull(); expect(text(`cat ${name}`, HOME)).toContain('No such file') }
+})
 test('his answer survives a reload and never leaks into a new game', () => {
   s().playBeat('algorithm'); s().reply(0)
-  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(9); expect(nextBeat(s())).toBeUndefined()
-  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(8); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(5);   // his own lines are never unread
+  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(6); expect(nextBeat(s())).toBeUndefined()
+  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(5); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(4);   // his own lines are never unread
   expect(s().chat.at(-1)).toEqual({ from: 'owner', text: 'I need the algorithm.' }); expect(s().pending).toEqual([])
   s().playBeat('january'); s().reset(); s().deliver(); expect(s().chat).toEqual([])
 })

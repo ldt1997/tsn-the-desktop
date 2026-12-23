@@ -9,6 +9,8 @@ export const OWNER = person('Mark', 'Zuck')
 export const HOME_DIR = `/home/${OWNER.id}`
 /** The friend who put up the money. */
 export const PARTNER = person('Eduardo', 'Saver')
+/** What the owner calls him. Pages other people read use the full name. */
+export const NICK = 'Wardo'
 export const DEAN = person('Edith', 'Hollis')
 /** The breakup that starts it. She never answers. */
 export const ERICA = person('Erica', 'Albright')
@@ -40,10 +42,12 @@ const site = (name: string, host: string) => ({ name, host, url: `http://${host}
 export const SITES = {
   start: site(APPS.browser, `start.${OS.id}`),
   journal: site('Zuckonit', `${OWNER.id}.${COLLEGE.id}`),
-  thefb: site('the[faceb00k]', `thefb.${COLLEGE.id}`),
+  thefb: site('the[faceb00k]', 'fb.com'),
   mash: site('facemash', `facemash.${COLLEGE.id}`),
   board: site('Ad Board', `adboard.${COLLEGE.id}`),
 }
+/** What the rowers call theirs. */
+export const TWINS_SITE = `${COLLEGE.short} Connection`
 /** The campus site's working name: its folder, bookmark and first draft. */
 export const PROJECT = 'thefb'
 /** What he built first, the night she left. */

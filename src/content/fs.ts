@@ -1,4 +1,4 @@
-import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
+import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, NICK, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
 import { stageOf, type Flags } from '../story/store'
 
 export const HOME = HOME_DIR
@@ -30,7 +30,7 @@ const footer = (f: Flags) => `<?php /* footer.inc -- goes on every page */ ?>
 const files: Record<string, Text> = {
   [`${MASH}/TODO`]: f => f.imported ? `taken down 10/29. keeping the code
 ` : `1. two pictures, pick one      (index.php, done)
-2. ranking                     (need ${PARTNER.id})
+2. ranking                     (need ${NICK.toLowerCase()})
 3. the pictures: perl import.pl
 4. decide if this is a good idea
    (do 3 first)
@@ -67,7 +67,7 @@ foreach my $house (@houses) {
   [`${PROJECT}/TODO`]: from(1, f => `1. login                (done)
 2. profile page         ${f.sourceRead ? '(done)' : '(see index.php)'}
 3. sh launch.sh         ${f.launched ? '(done)' : '(after 2)'}
-4. ads                  (${PARTNER.id} keeps adding this)
+4. ads                  (${NICK.toLowerCase()} keeps adding this)
 5. other schools        ${f.expanded ? '(done)' : f.launched ? 'sh expand.sh' : '(later)'}
 `),
   [`${PROJECT}/index.php`]: from(1, `<?php
@@ -136,8 +136,9 @@ cvs commit -m "tidy up" header.inc footer.inc
   [`${PROJECT}/ledger.csv`]: from(1, f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
-2004-06-14,"second deposit, for the summer",18000.00,later
-2004-07-29,"account frozen",,
+2004-04-02,"New York",,
+2004-06-01,"second deposit, for the summer",18000.00,later
+2004-07-28,"account frozen",,
 2004-07-30,"account reopened",,
 ${f.tidied ? '2004-11-30,"check for 19000.00, not cashed",,\n' : ''}total,,19000.00,14.25
 ` : `date,item,${PARTNER.id},${OWNER.id}
@@ -155,7 +156,7 @@ ${PARTNER.id},30%
 `),
   [`${PROJECT}/old/mission.txt`]: from(1, `First draft:  A complete directory of ${COLLEGE.name}.
 Second draft: The whole social life of a college, except you can search it.
-${PARTNER.first}'s:      Where your friends are. (Also: advertisers?)
+${NICK}'s:       Where your friends are. (Also: advertisers?)
 
 Going with the second. Struck the parentheses.
 `),
@@ -167,7 +168,7 @@ poll mail.${COLLEGE.id} proto pop3
 
   STUDENT ACCUSED OF FEEDING CHICKEN TO CHICKEN
 
-  ${PARTNER.full}, a founder of the website ${PROJECT}, was seen in the
+  ${PARTNER.full}, co-founder of the website ${PROJECT}, was seen in the
   ${HOUSES.kirkland} dining hall last week giving pieces of his dinner to a live
   chicken. The dinner was chicken. He said he had been told to look after
   the bird for a week, and declined to say by whom.
@@ -185,8 +186,8 @@ may 10   put all four on a page. not under my name
 may 11   disagreed with myself on two of them. now they're all answering
 may 14   final. fine
 ` : ''}`,
-  [`notes/${PARTNER.id}.txt`]: f => `${PARTNER.id}
- - chess formula. does it work for things that aren't chess
+  [`notes/${PARTNER.id}.txt`]: f => `${NICK.toLowerCase()}
+ - oil formula. does it work for things that aren't oil
  - thursday.  move
 ${f.imported ? ` - linux box was 200 more. already bought it. tell him
  - phoenix mailing list. need the whole thing
@@ -226,9 +227,9 @@ I need you out here
   '.trash/reasons_a_club_should_want_me.txt': f => `1. 1600
 2. wrote a music player. turned down money for it. gave it away
 3. can't row. (is this a reason?)
-4.${f.imported ? ` ${PARTNER.id} got punched. probably a diversity thing` : ''}
+4.${f.imported ? `\n\n${NICK.toLowerCase()} got punched. probably a diversity thing` : ''}
 `,
-  '.trash/thursday.txt': `things to say at dinner with ${PARTNER.initial}
+  '.trash/thursday.txt': `things to say at dinner with ${NICK.toLowerCase()}
  - sorry about last thursday
  - sorry about the thursday before
  - ask how he is. then WAIT
@@ -278,8 +279,10 @@ const abs = (p: string) => p === '' ? HOME : HOME + '/' + p
 export const paths = Object.keys(files).map(abs)
 const present = (f: Flags) => paths.filter(p => read(p, f) !== null)
 export function read(path: string, f: Flags): string | null {
-  const t = files[path.slice(HOME.length + 1)]
-  return t === undefined || !path.startsWith(HOME + '/') ? null : typeof t === 'function' ? t(f) : t
+  const key = path.slice(HOME.length + 1)
+  if (!path.startsWith(HOME + '/') || !Object.hasOwn(files, key)) return null
+  const t = files[key]
+  return typeof t === 'function' ? t(f) : t
 }
 export const isDir = (p: string, f: Flags) => p === '/' || present(f).some(x => x.startsWith(p + '/'))
 export function list(dir: string, f: Flags, hidden = false): string[] {

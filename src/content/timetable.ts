@@ -1,4 +1,4 @@
-import { DEAN, ERICA, MASH, PARTNER, SEAN } from './names'
+import { DEAN, ERICA, MASH, NICK, PARTNER } from './names'
 import { stageOf, type Flags } from '../story/store'
 export interface Slot { day: number; row: number; kind: string; text: string; note?: string; struck?: boolean }
 export const rows = ['9', '10', '11', '1', '3', '7', '11p']
@@ -32,16 +32,16 @@ const notes: Record<string, Record<string, string>> = {
 export function slots(week: string, f: Flags): Slot[] {
   const out: Slot[] = [], done = stageOf(f)
   const put = (day: number, row: number, kind: string, text: string, note?: string, struck?: boolean) => out.push({ day, row, kind, text, note: note ?? notes[week]?.[`${day}-${row}`], struck })
-  const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${PARTNER.first}`, note, struck)
+  const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${NICK}`, note, struck)
   if (week === 'nov29') {
     for (let d = 0; d < 5; d++) put(d, 6, 'cs', 'server', d === 2 ? 'server again' : undefined)
-    put(1, 4, '', `lawyers, ${SEAN.first}`, 'E lands at noon'); put(1, 5, '', 'party, 1,000,000', 'go for a minute')
+    put(1, 5, '', 'party, 1,000,000')
     dinner(f.credit ? `removed by ${PARTNER.id}` : 'still on?', !!f.credit)
     return out
   }
   if (week === 'jan12') {
     put(0, 6, 'cs', 'the site'); put(1, 6, 'cs', 'the site'); put(2, 6, 'cs', 'the site')
-    put(4, 3, '', 'the twins', 'say: problem set'); dinner('moved to after launch')
+    dinner('moved to after launch')
     return out
   }
   put(1, 0, 'art', 'ART 107 Ruins & Empires'); put(3, 0, 'art', 'ART 107')
@@ -54,11 +54,11 @@ export function slots(week: string, f: Flags): Slot[] {
     dinner(done ? 'he came over tuesday. counts' : 'moved. again.')
   }
   if (week === 'nov17') {
-    if (done) { put(2, 4, '', 'Ad. Board', `Dean ${DEAN.last}. wear shoes`); dinner('moved. he waited outside the hearing instead') } else dinner('definitely', false)
+    if (done) { put(2, 4, '', 'Ad. Board', `Dean ${DEAN.last}`); dinner('moved') } else dinner('definitely', false)
   }
   if (week === 'feb2') {
     put(2, 6, 'cs', f.launched ? 'up' : 'launch'); if (f.launched) { put(3, 6, 'cs', 'watch it'); put(4, 6, 'cs', 'watch it') }
-    if (done > 3) put(3, 4, '', 'Lecture: Bill Gates', 'he said the next one could be in the room')
+    if (done > 3) put(3, 4, '', 'Lecture: Bill Gates')
     dinner(f.launched ? 'moved' : 'celebrate??', f.launched)
   }
   return out

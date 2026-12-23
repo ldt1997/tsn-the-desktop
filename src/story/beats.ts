@@ -1,4 +1,4 @@
-import { ERICA, OWNER, PARTNER, SEAN } from '../content/names'
+import { ERICA, OWNER, PARTNER } from '../content/names'
 import { stageOf, type Flags } from './stage'
 import type { Story } from './store'
 
@@ -20,8 +20,8 @@ export const beats: Beat[] = [
   { id: 'algorithm', stage: 0, when: at(0), delay: 1400,
     lines: ['are you all right?'],
     replies: [
-      { me: 'I need you.', them: ["i'm here for you", { me: 'No, I need the algorithm you use to rank chess players.' }, 'are you okay?', { me: "We're ranking girls." },
-        'you mean other students', { me: 'Yeah.' }, 'you think this is such a good idea?', { me: 'I need the algorithm.' }, { me: 'I need the algorithm.' }] },
+      { me: 'I need you.', them: ["i'm here for you", { me: 'No, I need the algorithm you used for the oil futures.' }, 'are you okay?', { me: "We're ranking girls." },
+        'you think this is such a good idea?', { me: 'I need the algorithm.' }] },
       { me: "I'm fine. I'm building something.", them: ["that's not what i asked", 'is this the two pictures thing', "don't do anything until i get there. i'm serious"] },
     ] },
   { id: 'january', stage: 1, date: 'Jan 11, 2004', when: at(1), delay: 5000,
@@ -31,10 +31,10 @@ export const beats: Beat[] = [
       { me: 'Is it in the account or should it be in the account?', them: ["it's in. i checked", 'did you see the other thing i wrote', "never mind. did you figure out what's missing"] },
     ] },
   { id: 'launched', stage: 3, date: 'Feb 4, 2004', when: at(3), delay: 5000,
-    lines: ['i called my father. i read him the bottom of the page', `${PARTNER.full.toLowerCase()}, co-founder and cfo. out loud`, "he didn't say anything for a second. then he asked how it makes money"],
+    lines: ['i called my father. i read him the bottom of the page', `${PARTNER.full.toLowerCase()}, co-founder and cfo`, "also i think it's time to monetize the thing"],
     replies: [
       { me: "It's a footer. Nobody reads footers.", them: ['i did', "come have a drink. it'll still be up in an hour"] },
-      { me: 'You paid for it. It would be inaccurate to leave you out.', them: ["i'll take it", "i can get us meetings. advertisers. you'd have to wear shoes"] },
+      { me: 'You paid for it.', them: ["i'll take it", "also i'm setting up meetings with advertisers. you have to wear shoes"] },
     ] },
   // Waits until the owner has looked for her on the site and not found her.
   { id: 'expand', stage: 3, when: f => at(3)(f) && ['expand:tell', 'expand'].includes(f.revealed ?? ''), delay: 2000,
@@ -46,10 +46,10 @@ export const beats: Beat[] = [
   { id: 'letter', stage: 4, date: 'Feb 19, 2004', when: at(4), delay: 1500,
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
   { id: 'summer', stage: 4, date: 'Jul 24, 2004', when: at(4), delay: 2500,
-    lines: ["i'm at the airport", "it's been an hour", "you're not picking up"], replies: [] },
+    lines: ["i'm at the airport", "it's been an hour", 'did you forget?'], replies: [] },
   // Waits until the owner has looked at the site without his name.
   { id: 'out', stage: 5, date: 'Dec 1, 2004', when: f => at(5)(f) && ['credit:messages', 'credit'].includes(f.revealed ?? ''), delay: 2000,
-    lines: [`${SEAN.id} said i might want to check again`, "so i checked. my name's not on the site", `my father has seen that page, ${OWNER.id}`, 'is this because i froze the account?'],
+    lines: ["my name's not on the site", `my father has seen that page, ${OWNER.id}`, 'is this because i froze the account?'],
     replies: [
       { me: 'You signed the papers.', them: ['i thought they were my lawyers', 'put my name back'] },
       { me: "You're going to blame me because you made a bad business deal with your own company?", them: ["it's going to be like i'm not part of it", 'put my name back'] },
@@ -66,3 +66,6 @@ export function nextBeat(s: Story): Beat | undefined {
   if (s.pending.length || (open && open.stage === stageOf(s) && !s.credit)) return
   return beats.find(b => !s.seen.includes(b.id) && b.when(s) && !(s.credit && b.id === 'out'))
 }
+/** Whether everything he has to say at this stage without waiting for an answer has come in. Moving on before that would lose it. */
+export const allIn = (s: Flags & Pick<Story, 'seen' | 'pending'>) =>
+  !s.pending.length && beats.every(b => b.stage !== stageOf(s) || b.replies.length > 0 || s.seen.includes(b.id))
