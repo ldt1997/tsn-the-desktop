@@ -45,10 +45,10 @@ export const beats: Beat[] = [
     ] },
   { id: 'letter', stage: 'served', moves: true, when: at('expanded'), delay: 30000,
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
-  { id: 'summer', stage: 'landed', moves: true, when: at('served'), delay: 30000,
+  { id: 'summer', stage: 'landed', moves: true, when: at('served'), delay: 45000,
     lines: ["i'm at the airport", "it's been an hour", 'did you forget?'], replies: [] },
   // Long enough to read the last line before the summer is over.
-  { id: 'november', stage: 'counting', moves: true, when: at('landed'), delay: 5000, lines: [], replies: [] },
+  { id: 'november', stage: 'counting', moves: true, when: at('landed'), delay: 8000, lines: [], replies: [] },
   // Waits until the owner has looked at the site without his name.
   { id: 'out', stage: 'tidied', when: f => at('tidied')(f) && ['credit:messages', 'credit'].includes(f.revealed ?? ''), delay: 2000,
     lines: ["my name's not on the site", `my father has seen that page, ${OWNER.id}`, 'is this because i froze the account?'],
