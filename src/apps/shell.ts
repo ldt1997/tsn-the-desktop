@@ -1,7 +1,9 @@
 import { HOUSES, MASH, OWNER, PARTNER, PROJECT, SITES } from '../content/names'
 import { FULL_CREDIT, FULL_NAME, PARTIAL_CREDIT, RESTORED_CREDIT, SHORT_NAME, isDir, list, read, resolve, tilde, HOME, paths } from '../content/fs'
 import { allIn } from '../story/beats'
-import { loginTime, stageOf, type Flags, type Story } from '../story/store'
+import { loginTime } from '../story/clock'
+import { stageOf, type Flags } from '../story/stage'
+import type { Story } from '../story/store'
 
 export interface Out { text: string; tone?: 'hot' | 'dim'; wait?: number }
 export interface Result { out: Out[]; cwd?: string; clear?: boolean; effect?: 'import' | 'launch' | 'expand' | 'tidy' | 'source' | 'mail' }

@@ -1,5 +1,5 @@
 import { HOME_DIR, COLLEGE, DEAN, DUSTIN, ERICA, HOUSES, MASH, NICK, OWNER, PARTNER, PROJECT, SEAN, SITES } from './names'
-import { stageOf, type Flags } from '../story/store'
+import { reached, type Flags, type Stage } from '../story/stage'
 
 export const HOME = HOME_DIR
 export const TRASH = HOME + '/.trash'
@@ -7,7 +7,7 @@ export const TRASH = HOME + '/.trash'
 export const workdir = (f: Flags) => `${HOME}/${f.imported ? PROJECT : MASH}`
 /** A file either always exists, or returns null until the story has reached it. */
 type Text = string | ((f: Flags) => string | null)
-const from = (stage: number, text: string | ((f: Flags) => string)) => (f: Flags) => stageOf(f) < stage ? null : typeof text === 'function' ? text(f) : text
+const from = (stage: Stage, text: string | ((f: Flags) => string)) => (f: Flags) => !reached(f, stage) ? null : typeof text === 'function' ? text(f) : text
 
 export const FULL_CREDIT = `${PARTNER.full}, Co-Founder and CFO`
 export const OWN_CREDIT = `${OWNER.full}, Founder and CEO`
@@ -45,7 +45,7 @@ show('pick_one', $left, $right);
 // no names. just the pictures
 ?>
 `,
-  [`${MASH}/rank.txt`]: from(1, `off the window, before somebody cleans it
+  [`${MASH}/rank.txt`]: from('imported', `off the window, before somebody cleans it
 
   Ea = 1 / (1 + 10^((Rb - Ra) / 400))
   Eb = 1 / (1 + 10^((Ra - Rb) / 400))
@@ -64,13 +64,13 @@ foreach my $house (@houses) {
     save($house, $list);
 }
 `,
-  [`${PROJECT}/TODO`]: from(1, f => `1. login                (done)
+  [`${PROJECT}/TODO`]: from('imported', f => `1. login                (done)
 2. profile page         ${f.sourceRead ? '(done)' : '(see index.php)'}
 3. sh launch.sh         ${f.launched ? '(done)' : '(after 2)'}
 4. ads                  (${NICK.toLowerCase()} keeps adding this)
 5. other schools        ${f.expanded ? '(done)' : f.launched ? 'sh expand.sh' : '(later)'}
 `),
-  [`${PROJECT}/index.php`]: from(1, `<?php
+  [`${PROJECT}/index.php`]: from('imported', `<?php
 // front page
 require 'profile.php';
 
@@ -87,7 +87,7 @@ if (!$me) {
 include 'footer.inc';
 ?>
 `),
-  [`${PROJECT}/profile.php`]: from(1, f => `<?php
+  [`${PROJECT}/profile.php`]: from('imported', f => `<?php
 // one function per fact about a person
 // they type it in themselves this time
 function who_is_this($cookie) {
@@ -106,34 +106,34 @@ function knock($from, $to) {
 }
 ?>
 `),
-  [`${PROJECT}/style.css`]: from(1, `body   { font: 11px Verdana; background: #f4f8f9; }
+  [`${PROJECT}/style.css`]: from('imported', `body   { font: 11px Verdana; background: #f4f8f9; }
 .hd    { background: #475a9b; color: #d3e6ee; }
 .nav   { background: #1f4f94; }
 a      { color: #1f4f94; }   /* blue. I can see blue */
 `),
-  [`${PROJECT}/launch.sh`]: from(1, `#!/bin/sh
+  [`${PROJECT}/launch.sh`]: from('imported', `#!/bin/sh
 # run once
 cp -r . /var/www/${PROJECT}
 /etc/init.d/httpd restart
 echo "up"
 `),
-  [`${PROJECT}/expand.sh`]: from(3, f => `#!/bin/sh
+  [`${PROJECT}/expand.sh`]: from('launched', f => `#!/bin/sh
 ${f.expanded ? '# it is not a video game\n' : ''}for school in yale columbia stanford bu; do
     ./open_site $school
 done
 `),
-  [`${PROJECT}/tidy.sh`]: from(4, `#!/bin/sh
+  [`${PROJECT}/tidy.sh`]: from('expanded', `#!/bin/sh
 sed -i 's/the\\[/[/' header.inc
 sed -i '/${PARTNER.full}/d' footer.inc
 cvs commit -m "tidy up" header.inc footer.inc
 `),
-  [`${PROJECT}/header.inc`]: from(2, f => `<?php /* header.inc -- goes on every page */ ?>
+  [`${PROJECT}/header.inc`]: from('sourceRead', f => `<?php /* header.inc -- goes on every page */ ?>
 <div class="hd">
   <h1>${siteName(f)}</h1>
 </div>
 `),
-  [`${PROJECT}/footer.inc`]: from(1, footer),
-  [`${PROJECT}/ledger.csv`]: from(1, f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
+  [`${PROJECT}/footer.inc`]: from('imported', footer),
+  [`${PROJECT}/ledger.csv`]: from('imported', f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
 2004-04-02,"New York",,
@@ -145,7 +145,7 @@ ${f.tidied ? '2004-11-30,"check for 19000.00, not cashed",,\n' : ''}total,,19000
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
 `),
-  [`${PROJECT}/shares.csv`]: from(1, f => f.expanded ? `who,january,april,august,december
+  [`${PROJECT}/shares.csv`]: from('imported', f => f.expanded ? `who,january,april,august,december
 ${OWNER.id},70%,65%,51%,51%
 ${PARTNER.id},30%,30%,34.4%,0.03%
 ${DUSTIN.id},,5%,6.81%,6.81%
@@ -154,7 +154,7 @@ ${SEAN.id},,,6.47%,6.47%
 ${OWNER.id},70%
 ${PARTNER.id},30%
 `),
-  [`${PROJECT}/old/mission.txt`]: from(1, `First draft:  A complete directory of ${COLLEGE.name}.
+  [`${PROJECT}/old/mission.txt`]: from('imported', `First draft:  A complete directory of ${COLLEGE.name}.
 Second draft: The whole social life of a college, except you can search it.
 ${NICK}'s:       Where your friends are. (Also: advertisers?)
 
@@ -164,7 +164,7 @@ Going with the second. Struck the parentheses.
 poll mail.${COLLEGE.id} proto pop3
   user "${OWNER.id}" is ${OWNER.id} here
 `,
-  'notes/crimson.txt': from(4, `saved from the crimson
+  'notes/crimson.txt': from('expanded', `saved from the crimson
 
   STUDENT ACCUSED OF FEEDING CHICKEN TO CHICKEN
 
@@ -195,7 +195,7 @@ ${f.imported ? ` - linux box was 200 more. already bought it. tell him
 ` : ''}${f.expanded ? ` - jul 24 he lands at SFO, late. pick him up
  - jul 30 get him on a plane. signature
 ` : ''}`,
-  'notes/twins.txt': from(1, f => `two rowers and a friend want a dating site. you need a ${COLLEGE.id} address to get in
+  'notes/twins.txt': from('imported', f => `two rowers and a friend want a dating site. you need a ${COLLEGE.id} address to get in
 met them in the bike room of their club. that's as far as I'm allowed
 said I was in
 ${f.expanded ? `
@@ -216,7 +216,7 @@ I'm sorry you
 I'm sorry if what I said about BU was
 It's a perfectly good school. Statistically
 `,
-  '.trash/move_out_here.txt': from(4, `you have to move out here. this is where it's all happening
+  '.trash/move_out_here.txt': from('expanded', `you have to move out here. this is where it's all happening
 the connections, the energy
 you're going to get left behind
 
@@ -234,7 +234,7 @@ I need you out here
  - sorry about the thursday before
  - ask how he is. then WAIT
 `,
-  '.trash/reply_to_dean_draft.txt': from(1, `Dear Dean ${DEAN.last},
+  '.trash/reply_to_dean_draft.txt': from('imported', `Dear Dean ${DEAN.last},
 
 Thank you for the opportunity to explain how your network
 I understand the Board feels that I
@@ -242,7 +242,7 @@ I believe the word you were looking for is "thanks"
 With respect,
 `),
   // Five years late, for a class he left. It is about a poem.
-  '.trash/lit12_pushkin.txt': from(6, `LIT 12
+  '.trash/lit12_pushkin.txt': from('later', `LIT 12
 Response: Alexander Pushkin, "I Loved You Once"
 500 words. Due Thursday, Nov 20, 2003
 
@@ -266,7 +266,7 @@ This isn't 500 words.
 
 Sorry this is late.
 `),
-  '.trash/masthead.txt': from(3, `${OWNER.full}, Founder
+  '.trash/masthead.txt': from('launched', `${OWNER.full}, Founder
 
 ${PARTNER.full}, Co-Founder
 ${PARTNER.full}, CFO

@@ -1,6 +1,6 @@
 import { OWNER } from '../content/names'
 import { inbox, type Letter } from '../content/mail'
-import type { Flags } from '../story/store'
+import type { Flags } from '../story/stage'
 
 /** The mail reader of the day: it lists what is in the spool, then takes a number at an ampersand. */
 export interface Reading { open: boolean; at: number; seen: number[] }

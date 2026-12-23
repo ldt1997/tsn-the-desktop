@@ -1,7 +1,8 @@
 import { useContext, useRef, useState, type ReactNode } from 'react'
 import { posts, type Post } from '../content/blog'
 import { OWNER, SITES } from '../content/names'
-import { BODY_LIMIT, TITLE_LIMIT, stageOf, useStory, type Entry } from '../story/store'
+import { STAGES, isAfter, stageOf, type Stage } from '../story/stage'
+import { BODY_LIMIT, TITLE_LIMIT, useStory, type Entry } from '../story/store'
 import { A, Nav } from './link'
 
 const J = SITES.journal.url
@@ -18,10 +19,10 @@ function Frame({ title, children }: { title: ReactNode; children: ReactNode }) {
 }
 
 /** The owner's posts and the visitor's own entries, oldest first. */
-export function timeline(st: number, done: boolean, entries: Entry[]): (Post | Entry)[] {
+export function timeline(now: Stage, done: boolean, entries: Entry[]): (Post | Entry)[] {
   const out: (Post | Entry)[] = []
-  for (let i = 0; i <= Math.min(st, 5); i++) out.push(...posts.filter(p => p.stage === i && !p.ending), ...entries.filter(x => x.stage === i))
-  if (done) out.push(...posts.filter(p => p.ending), ...entries.filter(x => x.stage === 6))
+  for (const st of STAGES) if (!isAfter(st, now)) out.push(...posts.filter(p => p.stage === st && !p.ending), ...entries.filter(x => x.stage === st))
+  if (done) out.push(...posts.filter(p => p.ending), ...entries.filter(x => x.stage === 'ending'))
   return out
 }
 

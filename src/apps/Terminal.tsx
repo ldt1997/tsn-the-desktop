@@ -1,8 +1,10 @@
-import { HOUSES, MASH, OS, OWNER, PARTNER, PROJECT, STUDENTS } from '../content/names'
+import { HOUSES, MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME, list, workdir } from '../content/fs'
+import { loginTime, nightTime } from '../story/clock'
+import { stageOf, stages } from '../story/stage'
 import { nextStep, taskShown } from '../story/steps'
-import { loginTime, nightTime, stageOf, useStory } from '../story/store'
+import { useStory } from '../story/store'
 import { mailCommand, openMail, unopened } from './mail'
 import { complete, run, tilde, type Out } from './shell'
 
@@ -18,7 +20,7 @@ export default function Terminal() {
     { text: `Last login: ${loginTime(stageOf(s))}:02 on tty1`, tone: 'dim' }, { text: 'You have new mail.', tone: 'dim' },
     { text: 'ls', prompt: tilde(workdir(s)) }, { text: list(workdir(s), s).join('   ') },
     { text: 'tail server.log', prompt: tilde(workdir(s)) },
-    { text: ['[23:41:07] httpd: started', `[22:09:40] httpd: ${PROJECT}: 1 session (${OWNER.id})`, `[18:44:12] httpd: ${PROJECT}: 2 sessions (${OWNER.id}, ${PARTNER.id})`, '[22:01:31] httpd: accepting connections', '[18:09:12] httpd: 998,204 members. all normal', '[04:54:58] httpd: 1,000,046 members. all normal', '[23:41:07] httpd: 150,000,000 members. all normal'][stageOf(s)] },
+    { text: stages[stageOf(s)].log },
   ])
   const [input, setInput] = useState(''), [mail, setMail] = useState(unopened)
   const [hist, setHist] = useState<string[]>([])

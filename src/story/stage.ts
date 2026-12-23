@@ -1,8 +1,50 @@
+import { OWNER, PARTNER, PROJECT } from '../content/names'
+import type { WeekId } from '../content/timetable'
+
+/** The stages of the story, in order. Each one after the first is named after the flag that starts it. A new stage goes in here at its place, and into `stages` below; the compiler asks for the rest. */
+export const STAGES = ['start', 'imported', 'sourceRead', 'launched', 'expanded', 'tidied', 'later'] as const
+export type Stage = typeof STAGES[number]
+/** Where an entry in the journal belongs: a stage, or after the final choice, which has no stage of its own. */
+export type Place = Stage | 'ending'
+
 /** What has happened so far. Everything the story shows follows from these. */
-export interface Flags {
-  loggedIn: boolean; sourceRead: boolean; imported: boolean; launched: boolean; expanded: boolean; tidied: boolean
+export interface Flags extends Record<Exclude<Stage, 'start'>, boolean> {
+  loggedIn: boolean
   /** Years on. Nothing leads here but staying with her page, or reloading it, long after there is any reason to. */
   later: boolean
   credit: null | 'help' | 'left'
 }
-export const stageOf = (f: Flags) => f.later ? 6 : f.tidied ? 5 : f.expanded ? 4 : f.launched ? 3 : f.sourceRead ? 2 : f.imported ? 1 : 0
+/** The furthest stage whose flag is up. */
+export const stageOf = (f: Flags): Stage => STAGES.filter(s => s === 'start' || f[s]).at(-1)!
+export const isAfter = (a: Stage, b: Stage) => STAGES.indexOf(a) > STAGES.indexOf(b)
+/** Whether the story has come to this stage, or gone past it. */
+export const reached = (f: Flags, s: Stage) => !isAfter(s, stageOf(f))
+
+interface Row {
+  /** The clock when the stage begins, and how many minutes it runs before it stops. */
+  clock: [year: number, month: number, day: number, hour: number, minute: number]; cap: number
+  /** When he last sat down at this machine, always earlier than the clock. */
+  login: string
+  /** How many are on the site, by the number of ticks since the stage began. */
+  members: (ticks: number) => number
+  /** The end of the server log. */
+  log: string
+  /** The page the timetable falls open at. */
+  week: WeekId
+}
+export const stages: Record<Stage, Row> = {
+  start: { clock: [2003, 9, 28, 23, 42], cap: 59, login: '20:13', members: () => 2, week: 'oct27',
+    log: '[23:41:07] httpd: started' },
+  imported: { clock: [2004, 0, 11, 22, 10], cap: 59, login: '21:02', members: () => 2, week: 'jan12',
+    log: `[22:09:40] httpd: ${PROJECT}: 1 session (${OWNER.id})` },
+  sourceRead: { clock: [2004, 1, 4, 18, 45], cap: 59, login: '16:20', members: () => 2, week: 'feb2',
+    log: `[18:44:12] httpd: ${PROJECT}: 2 sessions (${OWNER.id}, ${PARTNER.id})` },
+  launched: { clock: [2004, 1, 4, 22, 5], cap: 59, login: '16:20', members: n => Math.min(650, 12 + n * 4), week: 'feb2',
+    log: '[22:01:31] httpd: accepting connections' },
+  expanded: { clock: [2004, 10, 30, 18, 10], cap: 29, login: '09:20', members: n => Math.min(999950, 998204 + n * 3), week: 'nov29',
+    log: '[18:09:12] httpd: 998,204 members. all normal' },
+  tidied: { clock: [2004, 11, 1, 4, 55], cap: 26, login: '02:13', members: n => 1000046 + Math.min(4000, n) * 3, week: 'nov29',
+    log: '[04:54:58] httpd: 1,000,046 members. all normal' },
+  later: { clock: [2009, 0, 13, 23, 42], cap: 17, login: '21:30', members: n => 150000000 + Math.min(4000, n) * 7, week: 'nov29',
+    log: '[23:41:07] httpd: 150,000,000 members. all normal' },
+}
