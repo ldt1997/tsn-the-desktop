@@ -43,9 +43,9 @@ export const beats: Beat[] = [
       { me: 'We have to expand.', them: ['it came out tonight', 'are you mad about something?', { me: 'Yale and Columbia. Stanford.' }, { me: 'And BU.' }, 'oh'] },
       { me: 'Not everybody is on it.', them: ['everybody here is', { me: 'Here.' }, { me: 'We have to expand. Yale, Columbia, Stanford. BU.' }, 'oh'] },
     ] },
-  { id: 'letter', stage: 'expanded', date: 'Feb 19, 2004', when: at('expanded'), delay: 1500,
+  { id: 'letter', stage: 'expanded', date: 'Feb 19, 2004', when: at('expanded'), delay: 30000,
     lines: ['it was on your desk for ten days', "i don't care who it was addressed to. if a lawyer writes to you, you show me", "just tell me if we're in trouble"], replies: [] },
-  { id: 'summer', stage: 'expanded', date: 'Jul 24, 2004', when: at('expanded'), delay: 2500,
+  { id: 'summer', stage: 'expanded', date: 'Jul 24, 2004', when: at('expanded'), delay: 30000,
     lines: ["i'm at the airport", "it's been an hour", 'did you forget?'], replies: [] },
   // Waits until the owner has looked at the site without his name.
   { id: 'out', stage: 'tidied', date: 'Dec 1, 2004', when: f => at('tidied')(f) && ['credit:messages', 'credit'].includes(f.revealed ?? ''), delay: 2000,

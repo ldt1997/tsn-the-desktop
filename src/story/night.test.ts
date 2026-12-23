@@ -179,7 +179,7 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
   to('imported'); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
-  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
+  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(taskShown(nextStep(s()), s().revealed)).toBe(false)
 })
 const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
 test('getting to her page before the note does is enough', () => {
@@ -212,6 +212,12 @@ test('nothing is tidied before the letter and the airport have come in', () => {
   const held = () => { const r = sh('sh tidy.sh'); expect(r.effect).toBeUndefined(); expect(r.out[0].text).toContain('new messages') }
   to('expanded'); held(); expect(nextBeat(s())?.id).toBe('letter'); s().playBeat('letter'); held(); land(); held()
   expect(nextBeat(s())?.id).toBe('summer'); s().playBeat('summer'); held(); land(); expect(sh('sh tidy.sh').effect).toBe('tidy')
+})
+test('the note does not ask for the tidying before he has said it all', () => {
+  to('expanded'); const lead = leadOf(nextStep(s()), s().revealed)!, waiting = () => expect(lead.until!(s())).toBe(false)
+  expect(lead.hold).toBe(true); waiting(); s().playBeat('letter'); waiting(); land(); waiting()
+  s().playBeat('summer'); waiting(); s().deliver(); waiting(); s().deliver(); expect(s().chat.at(-1)!.text).toBe('did you forget?'); expect(lead.until!(s())).toBe(true)
+  turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true); expect(nextStep(s()).cmd).toBe('sh tidy.sh')
 })
 test('tidying up drops the "the" and, two lines later, a name', () => {
   to('expanded'); heard(); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out

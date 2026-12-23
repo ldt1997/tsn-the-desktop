@@ -6,7 +6,7 @@ import { activeOf, useWM } from './windows'
 /** A sticky note: first something worth looking at, then the next step. Clicking it opens the right thing. */
 export function Note({ front, onUse, onClose }: { front?: boolean; onUse?: () => void; onClose?: () => void }) {
   const s = useStory(), step = nextStep(s), wm = useWM()
-  const card = leadOf(step, s.revealed) ?? step
+  const lead = leadOf(step, s.revealed), card = lead ?? step
   const go = () => {
     const g = card.go
     if ('file' in g) wm.openFile(g.file); else if ('url' in g) wm.openUrl(g.url); else wm.open(g.app)
@@ -15,7 +15,7 @@ export function Note({ front, onUse, onClose }: { front?: boolean; onUse?: () =>
   return <aside className={`sticky note ${front ? 'front' : ''}`} aria-label="Note to self">
     {onClose && <button className="x" aria-label="Put the note away" onClick={onClose}>×</button>}
     <button className="do" onClick={go}>{card.note.map(l => <span key={l}>{l}</span>)}<u>{card.label}</u></button>
-    {card !== step && <button className="tell" onClick={() => s.reveal(step.id)}>just tell me</button>}
+    {lead && !lead.hold && <button className="tell" onClick={() => s.reveal(step.id)}>just tell me</button>}
   </aside>
 }
 
@@ -31,7 +31,7 @@ export function Pace() {
       if (pastLead(lead, activeOf(wm.wins), wm.at)) return reveal(step.id)
       const on = onLead(lead, activeOf(wm.wins), wm.at)
       if (lead.until ? lead.until(useStory.getState()) : on) seen++
-      if (!lead.until || !on) total++   // nobody is hurried out of a conversation
+      if (!lead.hold && (!lead.until || !on)) total++   // nobody is hurried out of a conversation
       if (seen >= lead.dwell || total >= PATIENCE) reveal(next)
     }, 1000)
     return () => clearInterval(t)
