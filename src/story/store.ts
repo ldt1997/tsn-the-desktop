@@ -29,6 +29,13 @@ export const BODY_LIMIT = 600, TITLE_LIMIT = 60
 /** Looks at her page, or seconds spent on it in one go, before the years go by. Her friend count moves halfway through the looks. */
 export const LONG = 12, STAY = 300
 export const SAVE = 'lantern-night'
+const VERSION = 5
+/** A save from a later version, after the site went back to this one. What both know is kept. Stages may be numbered differently there, so no entry is put later than the story has come. */
+function fromNewer(o: Partial<Story>) {
+  const known = { ...fresh, ...Object.fromEntries(Object.entries(o).filter(([k]) => Object.hasOwn(fresh, k))) } as typeof fresh & Flags
+  const last = known.credit ? 6 : stageOf(known)
+  return { ...known, entries: known.entries.map(e => ({ ...e, stage: Math.min(e.stage, last) })) }
+}
 export const useStory = create<Story>()(persist((set, get) => ({
   ...fresh,
   login: () => set(s => ({ loggedIn: true, stageAt: s.stageAt || Date.now() })),
@@ -85,9 +92,10 @@ export const useStory = create<Story>()(persist((set, get) => ({
   reset: () => set(s => ({ ...fresh, large: s.large, crt: s.crt })),
 // Version 4 moved the story from one night to fourteen months; older progress has no place in it. Display settings survive.
 // Version 5 gave the tidying up a stage of its own; whoever had expanded is already past it.
-}), { name: SAVE, version: 5, migrate: (old, version) => {
+}), { name: SAVE, version: VERSION, migrate: (old, version) => {
   const o = (old ?? {}) as Partial<Story>
   if (version === 4) return { ...fresh, ...o, tidied: !!o.expanded, entries: (o.entries ?? []).map(e => e.stage > 3 ? { ...e, stage: e.stage + 1 } : e) } as unknown as Story
+  if (version > VERSION) return fromNewer(o) as unknown as Story
   return { ...fresh, large: !!o.large, crt: !!o.crt } as unknown as Story
 } }))
 

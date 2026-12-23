@@ -279,8 +279,10 @@ const abs = (p: string) => p === '' ? HOME : HOME + '/' + p
 export const paths = Object.keys(files).map(abs)
 const present = (f: Flags) => paths.filter(p => read(p, f) !== null)
 export function read(path: string, f: Flags): string | null {
-  const t = files[path.slice(HOME.length + 1)]
-  return t === undefined || !path.startsWith(HOME + '/') ? null : typeof t === 'function' ? t(f) : t
+  const key = path.slice(HOME.length + 1)
+  if (!path.startsWith(HOME + '/') || !Object.hasOwn(files, key)) return null
+  const t = files[key]
+  return typeof t === 'function' ? t(f) : t
 }
 export const isDir = (p: string, f: Flags) => p === '/' || present(f).some(x => x.startsWith(p + '/'))
 export function list(dir: string, f: Flags, hidden = false): string[] {

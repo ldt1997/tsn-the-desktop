@@ -211,6 +211,17 @@ test('a save from before the tidying keeps its place', async () => {
   expect(stageOf(s())).toBe(5); expect(s().credit).toBe('left'); expect(timeline(5, true, s().entries).at(-1)!.title).toBe('late')
   mem.set('lantern-night', JSON.stringify({ version: 4, state: { ...old, expanded: false, credit: null, entries: [] } })); await useStory.persist.rehydrate(); expect(stageOf(s())).toBe(3)
 })
+test('a save from a newer version keeps its place', async () => {
+  s().playBeat('open'); to(5); s().write('late', 'one'); const old = JSON.parse(mem.get('lantern-night')!).state
+  const load = async (state: object) => { mem.set('lantern-night', JSON.stringify({ version: 99, state: { ...old, unheardOf: true, ...state } })); await useStory.persist.rehydrate() }
+  await load({ entries: [{ ...old.entries[0], stage: 7 }] })
+  expect(stageOf(s())).toBe(5); expect(s().chat).toEqual(old.chat); expect(s()).not.toHaveProperty('unheardOf'); expect(timeline(5, false, s().entries).at(-1)!.title).toBe('late')
+  await load({ credit: 'left', entries: [{ ...old.entries[0], stage: 8 }] }); expect(s().credit).toBe('left'); expect(timeline(5, true, s().entries).at(-1)!.title).toBe('late')
+  mem.set('lantern-night', JSON.stringify({ version: 3, state: { ...old, large: true } })); await useStory.persist.rehydrate(); expect(stageOf(s())).toBe(0); expect(s().large).toBe(true); s().toggle('large')
+})
+test('a file nobody wrote is not there, whatever it is called', () => {
+  for (const name of ['constructor', 'toString', 'valueOf', '__proto__']) { expect(read(`${HOME}/${name}`, s())).toBeNull(); expect(text(`cat ${name}`, HOME)).toContain('No such file') }
+})
 test('his answer survives a reload and never leaks into a new game', () => {
   s().playBeat('algorithm'); s().reply(0)
   expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(6); expect(nextBeat(s())).toBeUndefined()
