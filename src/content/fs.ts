@@ -122,7 +122,7 @@ ${f.expanded ? '# it is not a video game\n' : ''}for school in yale columbia sta
     ./open_site $school
 done
 `),
-  [`${PROJECT}/tidy.sh`]: from('expanded', `#!/bin/sh
+  [`${PROJECT}/tidy.sh`]: from('counting', `#!/bin/sh
 sed -i 's/the\\[/[/' header.inc
 sed -i '/${PARTNER.full}/d' footer.inc
 cvs commit -m "tidy up" header.inc footer.inc
@@ -133,23 +133,25 @@ cvs commit -m "tidy up" header.inc footer.inc
 </div>
 `),
   [`${PROJECT}/footer.inc`]: from('imported', footer),
-  [`${PROJECT}/ledger.csv`]: from('imported', f => f.expanded ? `date,item,${PARTNER.id},${OWNER.id}
+  [`${PROJECT}/ledger.csv`]: from('imported', f => f.landed ? `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 2004-02-04,"pizza, launch",0.00,14.25
 2004-04-02,"New York",,
 2004-06-01,"second deposit, for the summer",18000.00,later
-2004-07-28,"account frozen",,
-2004-07-30,"account reopened",,
-${f.tidied ? '2004-11-30,"check for 19000.00, not cashed",,\n' : ''}total,,19000.00,14.25
+${f.counting ? '2004-07-28,"account frozen",,\n2004-07-30,"account reopened",,\n' : ''}${f.tidied ? '2004-11-30,"check for 19000.00, not cashed",,\n' : ''}total,,19000.00,14.25
 ` : `date,item,${PARTNER.id},${OWNER.id}
 2004-01-09,"opening the account",1000.00,later
 ${f.launched ? `2004-02-04,"pizza, launch",0.00,14.25\ntotal,,1000.00,14.25` : 'total,,1000.00,0.00'}
 `),
-  [`${PROJECT}/shares.csv`]: from('imported', f => f.expanded ? `who,january,april,august,december
+  [`${PROJECT}/shares.csv`]: from('imported', f => f.counting ? `who,january,april,august,december
 ${OWNER.id},70%,65%,51%,51%
 ${PARTNER.id},30%,30%,34.4%,0.03%
 ${DUSTIN.id},,5%,6.81%,6.81%
 ${SEAN.id},,,6.47%,6.47%
+` : f.landed ? `who,january,april
+${OWNER.id},70%,65%
+${PARTNER.id},30%,30%
+${DUSTIN.id},,5%
 ` : `who,january
 ${OWNER.id},70%
 ${PARTNER.id},30%
@@ -164,7 +166,7 @@ Going with the second. Struck the parentheses.
 poll mail.${COLLEGE.id} proto pop3
   user "${OWNER.id}" is ${OWNER.id} here
 `,
-  'notes/crimson.txt': from('expanded', `saved from the crimson
+  'notes/crimson.txt': from('served', `saved from the crimson
 
   STUDENT ACCUSED OF FEEDING CHICKEN TO CHICKEN
 
@@ -180,7 +182,7 @@ he fed it chicken
 things I know about ruins:
  1. they used to be buildings
  2.
-${f.expanded ? `
+${f.landed ? `
 final is on four paintings
 may 10   put all four on a page. not under my name
 may 11   disagreed with myself on two of them. now they're all answering
@@ -192,13 +194,13 @@ may 14   final. fine
 ${f.imported ? ` - linux box was 200 more. already bought it. tell him
  - phoenix mailing list. need the whole thing
  - ads  (no)
-` : ''}${f.expanded ? ` - jul 24 he lands at SFO, late. pick him up
- - jul 30 get him on a plane. signature
+` : ''}${f.landed ? ` - jul 24 he lands at SFO, late. pick him up
+` : ''}${f.counting ? ` - jul 30 get him on a plane. signature
 ` : ''}`,
   'notes/twins.txt': from('imported', f => `two rowers and a friend want a dating site. you need a ${COLLEGE.id} address to get in
 met them in the bike room of their club. that's as far as I'm allowed
 said I was in
-${f.expanded ? `
+${f.served ? `
 feb 9     letter from their lawyer. very heavy paper
 feb 12    guy at student legal says write back. wrote back
 
@@ -216,7 +218,7 @@ I'm sorry you
 I'm sorry if what I said about BU was
 It's a perfectly good school. Statistically
 `,
-  '.trash/move_out_here.txt': from('expanded', `you have to move out here. this is where it's all happening
+  '.trash/move_out_here.txt': from('landed', `you have to move out here. this is where it's all happening
 the connections, the energy
 you're going to get left behind
 

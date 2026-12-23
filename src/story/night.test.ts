@@ -7,7 +7,7 @@ const names = await import('../content/names')
 const { ERICA, HOUSES, MASH, OWNER, PARTNER, PROJECT, STUDENTS } = names
 const { LONG, useStory } = await import('./store')
 const { STAGES, stageOf, stages } = await import('./stage')
-const { loginTime, nightTime, members } = await import('./clock')
+const { loginTime, longDay, nightTime, members } = await import('./clock')
 const { beats, nextBeat } = await import('./beats')
 const { after, leadOf, nextStep, onLead, pastLead, taskShown } = await import('./steps')
 const { run, complete } = await import('../apps/shell')
@@ -24,9 +24,9 @@ const M = `${HOME}/${MASH}`, C = `${HOME}/${PROJECT}`, at = new Date(2003, 9, 28
 const s = () => useStory.getState()
 const sh = (l: string, cwd = C) => run(l, cwd, s(), at, [])
 const text = (l: string, cwd = C) => sh(l, cwd).out.map(o => o.text).join('\n')
-const steps: Record<Stage, () => void> = { start: () => {}, imported: () => s().finishImport(), sourceRead: () => s().readSource(), launched: () => s().launch(), expanded: () => s().expand(), tidied: () => s().tidy(), later: () => { s().setCredit('left'); s().ask(ERICA.id); for (let i = 0; i < LONG; i++) s().look() } }
-/** The letter and the airport have come in. */
-const heard = () => useStory.setState({ seen: [...s().seen, 'letter', 'summer'], pending: [] })
+const steps: Record<Stage, () => void> = { start: () => {}, imported: () => s().finishImport(), sourceRead: () => s().readSource(), launched: () => s().launch(), expanded: () => s().expand(), served: () => hear('letter'), landed: () => hear('summer'), counting: () => s().playBeat('november'), tidied: () => s().tidy(), later: () => { s().setCredit('left'); s().ask(ERICA.id); for (let i = 0; i < LONG; i++) s().look() } }
+const hear = (id: string) => { s().playBeat(id); land() }
+const land = () => { while (s().pending.length) s().deliver() }
 const upTo = (stage: Stage) => STAGES.slice(0, STAGES.indexOf(stage) + 1)
 const to = (stage: Stage) => upTo(stage).forEach(n => steps[n]())
 beforeEach(() => { s().reset(); s().login() })
@@ -38,10 +38,10 @@ test('the story advances only in order', () => {
   expect(sh('sh expand.sh').effect).toBeUndefined(); expect(sh('./launch.sh').effect).toBe('launch'); s().launch(); expect(stageOf(s())).toBe('launched')
   s().setCredit('left'); expect(s().credit).toBeNull()
   expect(sh('./expand.sh').effect).toBe('expand'); s().expand(); expect(stageOf(s())).toBe('expanded')
-  s().setCredit('left'); expect(s().credit).toBeNull(); heard(); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe('tidied'); expect(sh('sh tidy.sh').effect).toBeUndefined()
+  s().playBeat('november'); s().tidy(); expect(stageOf(s())).toBe('expanded'); s().setCredit('left'); expect(s().credit).toBeNull(); hear('letter'); hear('summer'); s().playBeat('november'); expect(sh('./tidy.sh').effect).toBe('tidy'); s().tidy(); expect(stageOf(s())).toBe('tidied'); expect(sh('sh tidy.sh').effect).toBeUndefined()
 })
 test('dates follow the film: one night, a winter, a launch, a million', () => {
-  expect(STAGES.map(n => nightTime(n, 0).toDateString())).toEqual(['Tue Oct 28 2003', 'Sun Jan 11 2004', 'Wed Feb 04 2004', 'Wed Feb 04 2004', 'Tue Nov 30 2004', 'Wed Dec 01 2004', 'Tue Jan 13 2009'])
+  expect(STAGES.map(n => nightTime(n, 0).toDateString())).toEqual(['Tue Oct 28 2003', 'Sun Jan 11 2004', 'Wed Feb 04 2004', 'Wed Feb 04 2004', 'Wed Feb 04 2004', 'Thu Feb 19 2004', 'Sat Jul 24 2004', 'Tue Nov 30 2004', 'Wed Dec 01 2004', 'Tue Jan 13 2009'])
   const when = posts.map(p => +new Date(`${p.day} ${p.time.replace(/(am|pm)/, ' $1')}`))
   expect(when).toEqual([...when].sort((a, b) => a - b))
   posts.forEach((p, i) => { if (!p.ending) expect(when[i]).toBeLessThanOrEqual(+nightTime(p.stage, 0)) })
@@ -54,7 +54,7 @@ test('both names launch; his is removed later and only half returns', () => {
   const f = () => read(C + '/footer.inc', s())!
   to('launched'); expect(f()).toContain(PARTNER.full); expect(text('cvs log footer.inc')).not.toContain('18:40')
   s().expand(); expect(f()).toContain(PARTNER.full); expect(text('cvs log footer.inc')).not.toContain('18:40')
-  s().tidy(); expect(f()).not.toContain(PARTNER.first); expect(text('cvs log footer.inc')).toContain('18:40')
+  to('tidied'); expect(f()).not.toContain(PARTNER.first); expect(text('cvs log footer.inc')).toContain('18:40')
   expect(slots('nov29', s()).find(x => x.kind === 'p')?.note).toBe('still on?')
   s().setCredit('help'); s().setCredit('left'); expect(s().credit).toBe('help')
   expect(nightTime('tidied', s().stageAt).getMinutes()).toBe(21); expect(f()).toContain(PARTIAL_CREDIT); expect(f()).not.toContain('Co-Founder'); expect(text('cvs log footer.inc')).toContain('correct title')
@@ -64,13 +64,12 @@ test('the poem sits in the literature slot, above the dinner he gave up', () => 
   const thu = () => slots('nov17', s()).filter(x => x.day === 3)
   expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to('imported'); expect(thu().find(x => x.kind === 'p')?.note).toBe('moved')
 })
-const land = () => { while (s().pending.length) s().deliver() }
 test('a beat plays once, is dated, and takes one reply', () => {
   s().playBeat('open'); s().playBeat('open'); expect(s().chat).toHaveLength(2); expect(s().chat[0].from).toBe('date'); expect(s().unread).toBe(1)
   s().reply(0); s().reply(0); expect(s().chat).toHaveLength(3); expect(s().awaiting).toBeNull()
 })
 test('every beat but the endings belongs to exactly one stage', () => {
-  for (const n of STAGES) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left', 'expand', 'out'].includes(b.id)) expect(b.when(s())).toBe(b.stage === n) }
+  for (const n of STAGES) { s().reset(); s().login(); to(n); for (const b of beats) if (!['help', 'left', 'expand', 'out'].includes(b.id)) expect(b.when(s())).toBe((b.moves ? STAGES[STAGES.indexOf(b.stage) - 1] : b.stage) === n) }
 })
 test('the film keeps its order: formula, name, request', () => {
   expect(read(M + '/rank.txt', s())).toBeNull(); to('imported'); expect(read(M + '/rank.txt', s())).toContain('window')
@@ -84,7 +83,7 @@ test('small finds turn up when they should and not before', () => {
   to('imported'); const early = text('finger eduardo'); expect(early).toContain('Plan:'); to('launched'); expect(text('finger eduardo')).not.toBe(early)
   const gates = () => slots('feb2', s()).some(x => x.text.includes('Gates'))
   expect(read(HOME + '/notes/crimson.txt', s())).toBeNull(); expect(read(C + '/ledger.csv', s())).not.toContain('not cashed'); expect(gates()).toBe(false)
-  s().expand(); s().tidy(); expect(text('finger eduardo')).toMatch(/no such user/); expect(read(HOME + '/notes/crimson.txt', s())).toContain('he fed it chicken')
+  to('tidied'); expect(text('finger eduardo')).toMatch(/no such user/); expect(read(HOME + '/notes/crimson.txt', s())).toContain('he fed it chicken')
   expect(read(C + '/ledger.csv', s())).toContain('not cashed'); expect(gates()).toBe(true)
 })
 test('the mailbox fills with the story and he has read none of it', () => {
@@ -155,18 +154,18 @@ test('content has no dead ends at any stage', () => {
 })
 test('clock, members and window bounds stay in range', () => {
   expect(nightTime('start', 1, 1e12).getHours()).toBe(0); expect(nightTime('start', 0).getMinutes()).toBe(42)
-  expect(members('launched', 1, 1)).toBe(people.length - 1); expect(members('launched', 1, 1e12)).toBe(650); expect(members('imported', 1)).toBe(2); expect(members('expanded', 1, 1e12)).toBeLessThan(1e6); expect(members('tidied', 1, 1)).toBeGreaterThan(1e6)
+  expect(members('launched', 1, 1)).toBe(people.length - 1); expect(members('launched', 1, 1e12)).toBe(650); expect(members('imported', 1)).toBe(2); expect(members('counting', 1, 1e12)).toBeLessThan(1e6); expect(members('tidied', 1, 1)).toBeGreaterThan(1e6)
   expect(clampPos(-9999, -50, 400, 1280, 800)).toEqual({ x: -310, y: 0 })
   expect(resizeRect({ x: 100, y: 100, w: 400, h: 300 }, 'nw', 999, 999)).toEqual({ x: 240, y: 230, w: 260, h: 170 })
 })
 test('following only the hints finishes the story', () => {
   const done: string[] = []
   for (let i = 0; i < 5; i++) {
-    if (i === 4) heard()
+    if (i === 4) { for (const id of ['letter', 'summer', 'november']) { expect(nextStep(s()).cmd).toBeUndefined(); expect(nextStep(s()).note).toEqual([]); hear(id) } }
     const step = nextStep(s()), r = run(step.cmd!, step.dir, s(), at, [])
     done.push(step.id); expect(r.effect).toBe(['import', 'source', 'launch', 'expand', 'tidy'][i])
     if ('file' in step.go) expect(read(step.go.file, s())).toBeTruthy()
-    steps[STAGES[i + 1]]()
+    steps[(['imported', 'sourceRead', 'launched', 'expanded', 'tidied'] as const)[i]]()
   }
   const credit = nextStep(s()); expect(credit.id).toBe('credit'); expect(text(credit.cmd!, credit.dir)).toContain('18:40')
   s().setCredit('left'); expect(nextStep(s()).id).toBe('ask'); s().ask(ERICA.id); expect(nextStep(s()).id).toBe('wait')
@@ -179,13 +178,13 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
   to('imported'); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
-  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(taskShown(nextStep(s()), s().revealed)).toBe(false)
+  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(nextStep(s()).cmd).toBeUndefined(); to('counting'); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
 const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
 test('getting to her page before the note does is enough', () => {
   to('tidied'); s().setCredit('left'); const step = nextStep(s()), lead = leadOf(step, s().revealed)!, hers = names.SITES.thefb.url + 'person/' + ERICA.id
   expect(step.id).toBe('ask'); expect(pastLead(lead, 'browser', hers)).toBe(true); expect(pastLead(lead, 'chat', hers)).toBe(false); expect(pastLead(lead, 'browser', names.SITES.journal.url)).toBe(false)
-  expect(pastLead(leadOf(nextStep({ ...s(), expanded: false, tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
+  expect(pastLead(leadOf(nextStep({ ...s(), expanded: false, served: false, landed: false, counting: false, tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
 })
 test('several leads take their turns, then the task', () => {
   to('imported'); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
@@ -202,25 +201,58 @@ test('expanding comes from not finding her', () => {
   s().playBeat('expand'); expect(talk.until!(s())).toBe(false); land(); s().reply(0); expect(talk.until!(s())).toBe(false); land(); expect(talk.until!(s())).toBe(true)
 })
 test('the footer waits for him to finish', () => {
-  to('expanded'); s().playBeat('letter'); land(); s().playBeat('summer'); land(); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
+  to('counting'); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
   s().tidy(); expect(nextBeat(s())).toBeUndefined(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(nextBeat(s())?.id).toBe('out')   // he looks before he hears about it
   const talk = leadOf(nextStep(s()), s().revealed)!
   s().playBeat('out'); land(); expect(talk.until!(s())).toBe(false); s().reply(1); land(); expect(talk.until!(s())).toBe(true)
   turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
 test('nothing is tidied before the letter and the airport have come in', () => {
-  const held = () => { const r = sh('sh tidy.sh'); expect(r.effect).toBeUndefined(); expect(r.out[0].text).toContain('new messages') }
-  to('expanded'); held(); expect(nextBeat(s())?.id).toBe('letter'); s().playBeat('letter'); held(); land(); held()
-  expect(nextBeat(s())?.id).toBe('summer'); s().playBeat('summer'); held(); land(); expect(sh('sh tidy.sh').effect).toBe('tidy')
+  const held = () => { s().tidy(); expect(stageOf(s())).not.toBe('tidied'); expect(text('sh tidy.sh')).toMatch(/No such/); expect(nextStep(s()).cmd).toBeUndefined() }
+  to('expanded'); held(); s().playBeat('summer'); expect(stageOf(s())).toBe('expanded')   // not out of turn
+  s().playBeat('letter'); held(); expect(nextBeat(s())).toBeUndefined(); land(); held(); s().playBeat('summer'); held(); land(); expect(s().chat.at(-1)!.text).toBe('did you forget?'); held()
+  s().playBeat('november'); expect(nextStep(s()).cmd).toBe('sh tidy.sh'); expect(sh('sh tidy.sh').effect).toBe('tidy')
 })
-test('the note does not ask for the tidying before he has said it all', () => {
-  to('expanded'); const lead = leadOf(nextStep(s()), s().revealed)!, waiting = () => expect(lead.until!(s())).toBe(false)
-  expect(lead.hold).toBe(true); waiting(); s().playBeat('letter'); waiting(); land(); waiting()
-  s().playBeat('summer'); waiting(); s().deliver(); waiting(); s().deliver(); expect(s().chat.at(-1)!.text).toBe('did you forget?'); expect(lead.until!(s())).toBe(true)
-  turn(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true); expect(nextStep(s()).cmd).toBe('sh tidy.sh')
+test('the clock, the card and the date over his messages change together', () => {
+  // Every state the screen is ever drawn from, in a whole run of the story.
+  const said: Partial<Record<Stage, string>> = {}; let lines = s().chat.length
+  const off = useStory.subscribe(n => {
+    const stage = stageOf(n), clock = nightTime(stage, n.stageAt), card = new Date(longDay(stage))
+    expect(card.toDateString()).toBe(clock.toDateString())
+    const fresh = n.chat.length > lines; lines = n.chat.length; if (!fresh) return
+    const over = n.chat.filter(m => m.from === 'date').at(-1)!.text
+    expect(new Date(over).toDateString()).toBe(clock.toDateString()); said[stage] = over
+  })
+  const act: Partial<Record<Stage, () => void>> = { start: () => s().finishImport(), imported: () => s().readSource(), sourceRead: () => s().launch(), launched: () => s().expand(), counting: () => s().tidy() }
+  for (let i = 0; i < 40 && !s().credit; i++) {
+    const b = nextBeat(s())
+    if (b) { hear(b.id); if (b.replies.length) { s().reply(0); land() } }
+    else if (stageOf(s()) === 'launched' && !s().seen.includes('expand')) s().reveal('expand')
+    else if (stageOf(s()) === 'tidied') { if (s().seen.includes('out')) s().setCredit('left'); else s().reveal('credit') }
+    else act[stageOf(s())]!()
+  }
+  hear(nextBeat(s())!.id); off()
+  expect(said).toEqual({ start: 'Oct 28, 2003', imported: 'Jan 11, 2004', launched: 'Feb 4, 2004', served: 'Feb 19, 2004', landed: 'Jul 24, 2004', tidied: 'Dec 1, 2004' })
+  expect(s().chat.filter(m => m.from === 'date').map(m => m.text)).toEqual(Object.values(said)); expect(s().seen).toHaveLength(beats.length - 1)
+})
+test('the site only grows', () => {
+  STAGES.forEach((n, i) => { const next = STAGES[i + 1]; if (next) expect(members(n, 1, 1e12)).toBeLessThanOrEqual(members(next, 1, 1)) })
+})
+test('a save from when the letter came in November goes to where it had got', async () => {
+  to('tidied'); s().write('x', 'one'); const old = JSON.parse(mem.get('lantern-night')!).state
+  for (const k of ['served', 'landed', 'counting']) delete old[k]
+  const load = async (seen: string[], state = {}) => {
+    mem.set('lantern-night', JSON.stringify({ version: 9, state: { ...old, tidied: false, seen, ...state } })); await useStory.persist.rehydrate(); return stageOf(s())
+  }
+  expect(await load([])).toBe('expanded'); expect(nextBeat(s())?.id).toBe('letter')
+  expect(await load(['letter'])).toBe('served'); expect(nextBeat(s())?.id).toBe('summer')
+  expect(await load(['letter', 'summer'], { pending: [{ from: 'partner', text: 'did you forget?' }] })).toBe('landed'); land(); expect(nextBeat(s())?.id).toBe('november')
+  expect(await load(['letter', 'summer'], { entries: [{ ...old.entries[0], stage: 'expanded' }] })).toBe('counting'); expect(s().entries[0].stage).toBe('counting'); expect(nextStep(s()).id).toBe('tidy')
+  expect(await load([], { tidied: true })).toBe('tidied'); expect(s().counting).toBe(true)
+  expect(await load([], { expanded: false })).toBe('launched'); expect(s().served || s().landed || s().counting).toBe(false)
 })
 test('tidying up drops the "the" and, two lines later, a name', () => {
-  to('expanded'); heard(); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
+  to('counting'); expect(read(C + '/header.inc', s())).toContain(names.SITES.thefb.name); const out = sh('sh tidy.sh').out
   expect(out.filter(o => o.tone === 'hot').map(o => o.text.trim())).toEqual([`- ${PARTNER.full}, Co-Founder and CFO`])
   s().tidy(); expect(read(C + '/header.inc', s())).not.toContain(names.SITES.thefb.name); expect(text('cvs log header.inc')).toContain('18:40')
 })
@@ -240,13 +272,13 @@ test('there is a row for every stage, and the clock never runs into the next one
   })
 })
 test('entries saved by number find the same place by name', async () => {
-  to('tidied'); s().setCredit('left'); s().write('x', 'one'); const now = JSON.parse(mem.get('lantern-night')!); expect(now.version).toBe(9); expect(now.state.entries[0].stage).toBe('ending')
+  to('tidied'); s().setCredit('left'); s().write('x', 'one'); const now = JSON.parse(mem.get('lantern-night')!); expect(now.version).toBe(10); expect(now.state.entries[0].stage).toBe('ending')
   const load = async (version: number, stage: unknown[], state = {}) => {
     mem.set('lantern-night', JSON.stringify({ version, state: { ...now.state, ...state, entries: stage.map(n => ({ ...now.state.entries[0], stage: n, title: `n${n}` })) } })); await useStory.persist.rehydrate()
     return s().entries.map(e => e.stage)
   }
-  const five = ['start', 'imported', 'sourceRead', 'launched', 'expanded', 'tidied', 'ending']
-  expect(await load(5, [0, 1, 2, 3, 4, 5, 6])).toEqual(five); expect(JSON.parse(mem.get('lantern-night')!).version).toBe(9)
+  const five = ['start', 'imported', 'sourceRead', 'launched', 'counting', 'tidied', 'ending']
+  expect(await load(5, [0, 1, 2, 3, 4, 5, 6])).toEqual(five); expect(JSON.parse(mem.get('lantern-night')!).version).toBe(10)
   expect(timeline(stageOf(s()), true, s().entries).filter(e => /^n\d$/.test(e.title)).map(e => e.title)).toEqual(['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'])
   expect(await load(5, [0, 6], { later: true })).toEqual(['start', 'ending']); expect(stageOf(s())).toBe('later')
   expect(await load(5, [0, 1], { launched: false, expanded: false, tidied: false, credit: null })).toEqual(['start', 'imported']); expect(stageOf(s())).toBe('sourceRead')
@@ -255,8 +287,8 @@ test('entries saved by number find the same place by name', async () => {
   // The branch that was given up had more stages and numbered them too; nothing of it may stay a number.
   for (const v of [6, 7, 8]) expect(await load(v, [0, 7, 8], { credit: null })).toEqual(['start', 'tidied', 'tidied'])
   // Names from a later version, known or not, and a place an older version could not read.
-  expect(await load(99, ['launched', 'summer', 'ending', null], { credit: null })).toEqual(['launched', 'tidied', 'tidied', 'tidied'])
-  expect(await load(9, five)).toEqual(five)
+  expect(await load(99, ['launched', 'unheardOf', 'ending', null], { credit: null })).toEqual(['launched', 'tidied', 'tidied', 'tidied'])
+  expect(await load(9, five.map(n => n === 'counting' ? 'expanded' : n))).toEqual(five); expect(await load(10, [...STAGES])).toEqual([...STAGES])
 })
 test('a save from a newer version keeps its place', async () => {
   s().playBeat('open'); to('tidied'); s().write('late', 'one'); const old = JSON.parse(mem.get('lantern-night')!).state
@@ -272,7 +304,7 @@ test('a file nobody wrote is not there, whatever it is called', () => {
 test('his answer survives a reload and never leaks into a new game', () => {
   s().playBeat('algorithm'); s().reply(0)
   expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(6); expect(nextBeat(s())).toBeUndefined()
-  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(5); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(4);   // his own lines are never unread
+  s().deliver(); expect(s().chat).toHaveLength(4); expect(s().pending).toHaveLength(5); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(4);   // his own lines are never unread
   expect(s().chat.at(-1)).toEqual({ from: 'owner', text: 'I need the algorithm.' }); expect(s().pending).toEqual([])
   s().playBeat('january'); s().reset(); s().deliver(); expect(s().chat).toEqual([])
 })
@@ -282,13 +314,13 @@ test('the first question leads straight into the second, under one date', () => 
   expect(s().chat.filter(m => m.from === 'date')).toHaveLength(1); expect(s().chat.at(-1)!.text).toBe('are you all right?')
 })
 test('no answering before he has finished', () => {
-  to('tidied'); s().playBeat('out'); s().reply(0); expect(s().chat).toHaveLength(2); land(); s().reply(0); expect(s().chat.at(-1)!.from).toBe('owner')
+  to('tidied'); const before = s().chat.length; s().playBeat('out'); s().reply(0); expect(s().chat).toHaveLength(before + 2); land(); s().reply(0); expect(s().chat.at(-1)!.from).toBe('owner')
 })
 test('an open question holds the next message until it is answered or its stage passes', () => {
   expect(nextBeat(s())?.id).toBe('open'); s().playBeat('open'); land(); expect(nextBeat(s())).toBeUndefined()
   to('imported'); expect(s().awaiting).toBeNull(); expect(nextBeat(s())?.id).toBe('january'); s().playBeat('january'); land()
   s().readSource(); expect(s().awaiting).toBeNull(); s().launch(); s().expand(); expect(nextBeat(s())?.id).toBe('letter')
-  s().playBeat('letter'); land(); s().playBeat('summer'); land(); s().tidy(); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
+  hear('letter'); expect(nextBeat(s())?.id).toBe('summer'); hear('summer'); expect(nextBeat(s())?.id).toBe('november'); hear('november'); expect(nextBeat(s())).toBeUndefined(); s().tidy(); s().setCredit('left'); expect(nextBeat(s())?.id).toBe('left')
 })
 test('starting over clears the story but not how the screen looks', () => {
   to('expanded'); s().toggle('large'); s().toggle('crt'); s().reset()
@@ -305,12 +337,12 @@ test('nothing on the machine is dated after the clock', () => {
     s().reset(); s().login(); to(n); const now = +nightTime(n, 0)
     expect(+new Date(loginTime(n).slice(4) + ' ' + nightTime(n, 0).getFullYear())).toBeLessThan(now)
     for (const p of paths) for (const line of (read(p, s()) ?? '').split('\n')) {
-      const iso = line.match(/^"?(2004)-(\d\d)-(\d\d)/), short = line.match(/^(?:# )?([a-z]{3}) (\d+): /)
+      const iso = line.match(/^"?(2004)-(\d\d)-(\d\d)/), short = line.match(/^\s*(?:[-#] )?([a-z]{3}) (\d+)\b/)
       if (iso) expect(+new Date(+iso[1], +iso[2] - 1, +iso[3])).toBeLessThan(now)
-      if (short && months.includes(short[1])) expect(+new Date(2004, months.indexOf(short[1]), +short[2])).toBeLessThan(now)
+      if (short && months.includes(short[1])) expect(+new Date(/oct|nov|dec/.test(short[1]) ? 2003 : 2004, months.indexOf(short[1]), +short[2])).toBeLessThan(now)
     }
   }
-  expect(nightTime('expanded', 1, 1e12).getMinutes()).toBe(39); expect(nightTime('tidied', 1, 1e12).getMinutes()).toBe(21)
+  expect(nightTime('counting', 1, 1e12).getMinutes()).toBe(39); expect(nightTime('tidied', 1, 1e12).getMinutes()).toBe(21)
 })
 test('every link in the journal bar has a page', () => {
   for (const p of ['', 'journal', 'write', 'sent', 'search', 'help', 'about']) expect(journalPage(p)).not.toBeNull()

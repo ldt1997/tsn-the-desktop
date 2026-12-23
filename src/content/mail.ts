@@ -55,7 +55,7 @@ ${DIVYA.first}` },
   ----- Original message follows -----
   From: ${PARTNER.id}
   Subject: my friend made something, please look at it` },
-  { stage: 'expanded', at: '2004-06-11T10:05', from: campus('kirkland-office'), subject: `${ROOM}, checkout`, body: `Mark,
+  { stage: 'landed', at: '2004-06-11T10:05', from: campus('kirkland-office'), subject: `${ROOM}, checkout`, body: `Mark,
 
 Your room was inspected after you left. There is writing on the inside of
 the window, some kind of equation. It does not come off with what we have.
@@ -64,12 +64,12 @@ $25 has been added to your term bill.
 We never did get the photograph.
 
 ${HOUSES.kirkland} House Office` },
-  { stage: 'expanded', at: '2004-09-20T08:30', from: campus('registrar'), subject: 'fall registration', body: `You have not registered for the fall term. If you are taking a leave of
+  { stage: 'counting', at: '2004-09-20T08:30', from: campus('registrar'), subject: 'fall registration', body: `You have not registered for the fall term. If you are taking a leave of
 absence, please complete the attached form. If you have already left,
 there is a different form.
 
 Office of the Registrar` },
-  { stage: 'expanded', at: '2004-11-24T23:52', from: PARTNER.id, subject: 'Re: millionth member party', body: `booked. see you then
+  { stage: 'counting', at: '2004-11-24T23:52', from: PARTNER.id, subject: 'Re: millionth member party', body: `booked. see you then
 
 you said there's a business meeting too. fine. i'll come straight from the
 airport, so tell them i'm the one with the suitcase

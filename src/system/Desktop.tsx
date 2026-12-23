@@ -2,7 +2,7 @@ import { OS, PARTNER } from '../content/names'
 import { useEffect, useState } from 'react'
 import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
-import { nightTime } from '../story/clock'
+import { longDay, nightTime } from '../story/clock'
 import { isAfter, stageOf } from '../story/stage'
 import { leadOf, nextStep } from '../story/steps'
 import { useStory } from '../story/store'
@@ -27,7 +27,7 @@ function DateCard() {
     setShown(stage); setOn(isAfter(stage, shown))
   }, [stage, shown])
   useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 4500); return () => clearTimeout(t) }, [on, shown])
-  return <div className="datecard" role="status">{on && <span>{nightTime(stage, 0).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>}</div>
+  return <div className="datecard" role="status">{on && <span>{longDay(stage)}</span>}</div>
 }
 function startOver() {
   if (!confirm('Start over from October? Your progress will be cleared.')) return
@@ -38,7 +38,7 @@ export function Desktop() {
   const s = useStory(), wm = useWM(), clock = useClock()
   const [menu, setMenu] = useState(false), [front, setFront] = useState(false)
   const step = nextStep(s), side = `${step.id} ${leadOf(step, s.revealed)?.label}`, [read, setRead] = useState(side)
-  const turned = side !== read && !s.noteAway && !front && wm.wins.some(w => !w.min)   // it changed, and a window may be covering it
+  const blank = !step.note.length, turned = !blank && side !== read && !s.noteAway && !front && wm.wins.some(w => !w.min)   // it changed, and a window may be covering it
   const noteButton = () => { setRead(side); if (s.noteAway) { s.toggle('noteAway'); setFront(true) } else if (front || !wm.wins.some(w => !w.min)) { s.toggle('noteAway'); setFront(false) } else setFront(true) }
   const active = activeOf(wm.wins)
   useEffect(() => { if (active === 'chat' && s.unread) s.markRead() }, [active, s])
@@ -64,7 +64,7 @@ export function Desktop() {
       <button onClick={() => { wm.closeAll(); s.logout() }}>Log out</button></div></div>}
     <footer className="panel">
       <button className="btn startbtn" aria-expanded={menu} onClick={() => setMenu(!menu)}>✦ {OS.name}</button>
-      <button className={`btn ${s.noteAway ? '' : 'on'} ${turned ? 'flash' : ''}`} aria-pressed={!s.noteAway} onClick={noteButton}>Note</button>
+      <button className={`btn ${s.noteAway || blank ? '' : 'on'} ${turned ? 'flash' : ''}`} aria-pressed={!s.noteAway && !blank} disabled={blank} onClick={noteButton}>Note</button>
       {wm.wins.map(w => <button key={w.id} className={`btn task ${w.id === active ? 'on' : ''} ${w.id === 'chat' && s.unread ? 'flash' : ''}`} onClick={() => w.id === active ? wm.minimize(w.id) : wm.focus(w.id)}>{appOf(w.id).title}{w.id === 'chat' && s.unread ? ` (${s.unread})` : ''}</button>)}
       {!chatOpen && s.unread > 0 && <button className="btn task flash" onClick={() => open('chat')}>{PARTNER.id} ({s.unread})</button>}
       <time className="sunk">{clock.time}<br />{clock.day}</time>

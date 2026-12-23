@@ -61,7 +61,7 @@ export default function Terminal() {
       if (r.effect === 'mail') { const m = openMail(s, mail); setMail(m.next); add(m.out.map(text => ({ text }))) }
       if (r.effect === 'import') {
         setCwd(`${HOME}/${PROJECT}`)
-        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: 'Sun Jan 11, 2004', tone: 'dim' }])
+        add([{ text: '' }, { text: `rm -rf /var/www/${MASH}`, prompt: `~/${MASH}` }, { text: `cd ~/${PROJECT}`, prompt: `~/${MASH}` }, { text: nightTime('imported', 0).toDateString().replace(/ (\d+)$/, ', $1'), tone: 'dim' }])
       }
       advance()
     }

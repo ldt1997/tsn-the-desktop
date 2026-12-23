@@ -1,12 +1,11 @@
 import { APPS, ERICA, HOME_DIR, MASH, NICK, PROJECT, SEAN, SITES } from '../content/names'
-import { allIn } from './beats'
 import { stageOf, type Flags } from './stage'
 import type { Story } from './store'
 
 export type Go = { app: 'terminal' | 'chat' } | { file: string } | { url: string }
-/** Something worth seeing before the task. `site` is the address that counts as having seen it; `dwell` is how many seconds. With `until`, looking is not enough: the seconds only start once it is true. Whoever is already at `past` has found the way without the note, and gets the task at once. With `hold`, neither patience nor asking brings the task sooner: it could not be done yet. */
-export interface Lead { id: string; note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean; past?: string; hold?: boolean }
-/** The next thing to do, as he would scribble it to himself. `go` says what a click on the note opens. */
+/** Something worth seeing before the task. `site` is the address that counts as having seen it; `dwell` is how many seconds. With `until`, looking is not enough: the seconds only start once it is true. Whoever is already at `past` has found the way without the note, and gets the task at once. */
+export interface Lead { id: string; note: string[]; label: string; go: Go; site?: string; dwell: number; until?: (s: Story) => boolean; past?: string }
+/** The next thing to do, as he would scribble it to himself. `go` says what a click on the note opens. Without a line in `note` there is no note to show. */
 export interface Step { id: string; leads?: Lead[]; note: string[]; label: string; go: Go; dir: string; cmd?: string }
 /** With no interest in the lead, the task turns up by itself after this many seconds. */
 export const PATIENCE = 90
@@ -22,8 +21,6 @@ const leads: Record<string, Lead[]> = {
     site('site', ['look at the site.', 'most of it says TODO.'], 'open fb')],
   // She is not on it, and cannot be. That is the reason for the next command.
   expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['test the lookup.', `try ${ERICA.id}.`], 'look her up', `person/${ERICA.id}`, 5), talk('tell', [`tell ${NICK}.`], 'expand')],
-  // The tidying is refused until he has said it all, so the note does not ask for it before.
-  tidy: [{ ...site('members', ['160 schools.', 'watch the member count.'], 'open fb', '', 1), until: allIn, hold: true }],
   // Whoever ran it sees what it did before he writes about it.
   credit: [site('site', ['see how it looks.'], 'open fb'), talk('messages', [`${NICK} messaged again.`, 'answer him.'], 'out')],
   // The post links to her page, so he may well be there before the note is.
@@ -55,7 +52,9 @@ function task(f: Flags & { asked: string[] }): Step {
     case 'imported': return { id: 'read', note: ["profile page isn't done.", 'see the TODO, bottom of index.php.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
     case 'sourceRead': return { id: 'launch', note: ['it\'s ready.', 'run launch.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh launch.sh' }
     case 'launched': return { id: 'expand', note: ['we have to expand.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
-    case 'expanded': return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
+    // Nothing to do until he has written: these three pass by themselves, and there is no note.
+    case 'expanded': case 'served': case 'landed': return { id: 'quiet', note: [], label: '', go: shell, dir: main }
+    case 'counting': return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
     case 'tidied': case 'later':
       if (!f.credit) return { id: 'credit', note: ['put him back?', "it's one line."], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
       return f.asked.includes(ERICA.id)
