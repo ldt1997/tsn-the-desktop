@@ -48,14 +48,15 @@ export function nextStep(f: Flags & { asked: string[] }): Step {
 }
 function task(f: Flags & { asked: string[] }): Step {
   switch (stageOf(f)) {
-    case 0: return { id: 'import', note: ['pictures.', 'run import.pl.'], label: `open ${APPS.terminal}`, go: shell, dir: `${HOME_DIR}/${MASH}`, cmd: 'perl import.pl' }
-    case 1: return { id: 'read', note: ["profile page isn't done.", 'see the TODO, bottom of index.php.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
-    case 2: return { id: 'launch', note: ['it\'s ready.', 'run launch.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh launch.sh' }
-    case 3: return { id: 'expand', note: ['we have to expand.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
-    case 4: return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
+    case 'start': return { id: 'import', note: ['pictures.', 'run import.pl.'], label: `open ${APPS.terminal}`, go: shell, dir: `${HOME_DIR}/${MASH}`, cmd: 'perl import.pl' }
+    case 'imported': return { id: 'read', note: ["profile page isn't done.", 'see the TODO, bottom of index.php.'], label: 'open index.php', go: { file: `${main}/index.php` }, dir: main, cmd: 'cat index.php' }
+    case 'sourceRead': return { id: 'launch', note: ['it\'s ready.', 'run launch.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh launch.sh' }
+    case 'launched': return { id: 'expand', note: ['we have to expand.', 'run expand.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh expand.sh' }
+    case 'expanded': return { id: 'tidy', note: [`${SEAN.initial}. says drop the "the".`, 'run tidy.sh.'], label: `open ${APPS.terminal}`, go: shell, dir: main, cmd: 'sh tidy.sh' }
+    case 'tidied': case 'later':
+      if (!f.credit) return { id: 'credit', note: ['put him back?', "it's one line."], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
+      return f.asked.includes(ERICA.id)
+        ? { id: 'wait', note: ['reload.'], label: 'open the page again', go: { url: hers }, dir: main }
+        : { id: 'ask', note: [`${ERICA.first}'s on it.`, 'add her.'], label: 'open her page', go: { url: hers }, dir: main }
   }
-  if (!f.credit) return { id: 'credit', note: ['put him back?', "it's one line."], label: 'open footer.inc', go: { file: `${main}/footer.inc` }, dir: main, cmd: 'cvs log footer.inc' }
-  return f.asked.includes(ERICA.id)
-    ? { id: 'wait', note: ['reload.'], label: 'open the page again', go: { url: hers }, dir: main }
-    : { id: 'ask', note: [`${ERICA.first}'s on it.`, 'add her.'], label: 'open her page', go: { url: hers }, dir: main }
 }

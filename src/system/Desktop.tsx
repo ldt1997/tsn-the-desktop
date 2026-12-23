@@ -2,8 +2,10 @@ import { OS, PARTNER } from '../content/names'
 import { useEffect, useState } from 'react'
 import { TRASH, list } from '../content/fs'
 import { apps, appOf } from '../apps/registry'
+import { nightTime } from '../story/clock'
+import { isAfter, stageOf } from '../story/stage'
 import { leadOf, nextStep } from '../story/steps'
-import { nightTime, stageOf, useStory } from '../story/store'
+import { useStory } from '../story/store'
 import { Guard } from './Guard'
 import { Icon } from './icons'
 import { Note } from './Note'
@@ -22,7 +24,7 @@ function DateCard() {
   const stage = useStory(stageOf), [shown, setShown] = useState(stage), [on, setOn] = useState(false)
   useEffect(() => {
     if (stage === shown) return
-    setShown(stage); setOn(stage > shown)
+    setShown(stage); setOn(isAfter(stage, shown))
   }, [stage, shown])
   useEffect(() => { if (!on) return; const t = setTimeout(() => setOn(false), 4500); return () => clearTimeout(t) }, [on, shown])
   return <div className="datecard" role="status">{on && <span>{nightTime(stage, 0).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>}</div>

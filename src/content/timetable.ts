@@ -1,19 +1,20 @@
 import { DEAN, ERICA, MASH, NICK, PARTNER } from './names'
-import { stageOf, type Flags } from '../story/store'
+import { reached, stageOf, stages, type Flags, type Stage } from '../story/stage'
 export interface Slot { day: number; row: number; kind: string; text: string; note?: string; struck?: boolean }
 export const rows = ['9', '10', '11', '1', '3', '7', '11p']
-interface Week { id: string; label: string; first: string; stage: number; attended: string }
+interface Week { id: string; label: string; first: string; stage: Stage; attended: string }
 /** `stage` is when the page turns up in the book. */
-const all: Week[] = [
-  { id: 'oct13', label: 'Oct 13 – Oct 17, 2003', first: 'Oct 13', stage: 0, attended: 'most' },
-  { id: 'oct20', label: 'Oct 20 – Oct 24, 2003', first: 'Oct 20', stage: 0, attended: 'some' },
-  { id: 'oct27', label: 'Oct 27 – Oct 31, 2003', first: 'Oct 27', stage: 0, attended: 'two' },
-  { id: 'nov17', label: 'Nov 17 – Nov 21, 2003', first: 'Nov 17', stage: 0, attended: 'we will see' },
-  { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 1, attended: 'reading period' },
-  { id: 'feb2', label: 'Feb 2 – Feb 6, 2004', first: 'Feb 2', stage: 2, attended: 'one, briefly' },
-  { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 4, attended: '0' },
-]
-export const weeksAt = (f: Flags) => all.filter(w => w.stage <= stageOf(f))
+const all = [
+  { id: 'oct13', label: 'Oct 13 – Oct 17, 2003', first: 'Oct 13', stage: 'start', attended: 'most' },
+  { id: 'oct20', label: 'Oct 20 – Oct 24, 2003', first: 'Oct 20', stage: 'start', attended: 'some' },
+  { id: 'oct27', label: 'Oct 27 – Oct 31, 2003', first: 'Oct 27', stage: 'start', attended: 'two' },
+  { id: 'nov17', label: 'Nov 17 – Nov 21, 2003', first: 'Nov 17', stage: 'start', attended: 'we will see' },
+  { id: 'jan12', label: 'Jan 12 – Jan 16, 2004', first: 'Jan 12', stage: 'imported', attended: 'reading period' },
+  { id: 'feb2', label: 'Feb 2 – Feb 6, 2004', first: 'Feb 2', stage: 'sourceRead', attended: 'one, briefly' },
+  { id: 'nov29', label: 'Nov 29 – Dec 3, 2004', first: 'Nov 29', stage: 'expanded', attended: '0' },
+] as const satisfies Week[]
+export type WeekId = typeof all[number]['id']
+export const weeksAt = (f: Flags) => all.filter(w => reached(f, w.stage))
 /** Monday to Friday as dates, across the end of a month if need be. */
 export const daysOf = (w: Week) => [0, 1, 2, 3, 4].map(k => {
   const d = new Date(`${w.first}, ${w.label.slice(-4)}`)
@@ -21,7 +22,7 @@ export const daysOf = (w: Week) => [0, 1, 2, 3, 4].map(k => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 })
 /** The page the book falls open at. */
-export const thisWeek = (f: Flags) => [2, 4, 5, 5, 6, 6, 6][stageOf(f)]
+export const thisWeek = (f: Flags) => stages[stageOf(f)].week
 const notes: Record<string, Record<string, string>> = {
   oct13: { '1-0': 'front row (by accident)', '3-0': 'ok that fresco was good', '2-1': 'went', '3-3': 'did the reading' },
   oct20: { '1-0': 'sat at the back', '3-0': 'wrote a parser instead', '2-1': 'went, left', '3-3': 'skimmed' },
@@ -30,7 +31,7 @@ const notes: Record<string, Record<string, string>> = {
   feb2: { '2-1': 'skip', '1-0': 'skip', '3-0': 'skip' },
 }
 export function slots(week: string, f: Flags): Slot[] {
-  const out: Slot[] = [], done = stageOf(f)
+  const out: Slot[] = [], done = reached(f, 'imported')
   const put = (day: number, row: number, kind: string, text: string, note?: string, struck?: boolean) => out.push({ day, row, kind, text, note: note ?? notes[week]?.[`${day}-${row}`], struck })
   const dinner = (note: string, struck = true) => put(3, 5, 'p', `Dinner w/ ${NICK}`, note, struck)
   if (week === 'nov29') {
@@ -58,7 +59,7 @@ export function slots(week: string, f: Flags): Slot[] {
   }
   if (week === 'feb2') {
     put(2, 6, 'cs', f.launched ? 'up' : 'launch'); if (f.launched) { put(3, 6, 'cs', 'watch it'); put(4, 6, 'cs', 'watch it') }
-    if (done > 3) put(3, 4, '', 'Lecture: Bill Gates')
+    if (reached(f, 'expanded')) put(3, 4, '', 'Lecture: Bill Gates')
     dinner(f.launched ? 'moved' : 'celebrate??', f.launched)
   }
   return out
