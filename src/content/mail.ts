@@ -1,4 +1,4 @@
-import { COLLEGE, DEAN, DIVYA, HOUSES, OS, OWNER, PARTNER, PROJECT, ROOM, TWIN } from './names'
+import { COLLEGE, DEAN, DIVYA, HOUSES, OS, OWNER, PARTNER, PROJECT, ROOM, TWIN, TWINS_SITE } from './names'
 import { stageOf, type Flags } from '../story/store'
 
 export interface Letter { stage: number; at: string; from: string; subject: string; body: string }
@@ -26,13 +26,13 @@ November 19, at 3:00 p.m. You may bring a written statement. Please dress
 as you would for an interview.
 
 Office of Dean ${DEAN.last}` },
-  { stage: 1, at: '2003-11-30T22:47', from: campus(TWIN.id), subject: 'Re: the site', body: `Mark,
+  { stage: 1, at: '2003-11-30T22:47', from: campus(TWIN.id), subject: `Re: ${TWINS_SITE}`, body: `Mark,
 
 That's great news. We didn't expect anything that fast. We're on the
 water until 8 tomorrow, so call any time after that.
 
 ${TWIN.first}` },
-  { stage: 1, at: '2004-01-08T16:31', from: campus(DIVYA.id), subject: 'Re: Re: Re: Re: the site', body: `Hi Mark,
+  { stage: 1, at: '2004-01-08T16:31', from: campus(DIVYA.id), subject: `Re: Re: Re: Re: ${TWINS_SITE}`, body: `Hi Mark,
 
 Hope you had a good break. Last we heard you were free after that
 Wednesday. Is there anything we can look at? It's fine if it's broken.
@@ -69,7 +69,7 @@ absence, please complete the attached form. If you have already left,
 there is a different form.
 
 Office of the Registrar` },
-  { stage: 4, at: '2004-11-24T23:52', from: PARTNER.id, subject: 'Re: millionth member party', body: `booked. i land tuesday at noon
+  { stage: 4, at: '2004-11-24T23:52', from: PARTNER.id, subject: 'Re: millionth member party', body: `booked. see you then
 
 you said there's a business meeting too. fine. i'll come straight from the
 airport, so tell them i'm the one with the suitcase

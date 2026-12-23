@@ -34,7 +34,7 @@ clear                              clear the screen`) }
       if (!rest[0]) return { out: t('usage: finger NAME') }
       const who = [OWNER, ...(f.imported && !f.tidied ? [PARTNER] : [])].find(p => p.id === rest[0].toLowerCase())
       if (!who) return { out: t(`finger: ${rest[0]}: no such user.`) }
-      const plan = who === OWNER ? 'No Plan.' : `Plan:\n${f.launched ? 'new york, spring break. three advertisers so far.\nmark is coming too. he said he would' : f.sourceRead ? 'ask mark if he ate' : 'phoenix on thursday. wish me luck'}`
+      const plan = who === OWNER ? 'No Plan.' : `Plan:\n${f.launched ? 'NY, spring break. meeting advertisers.\nmark is coming too. he said he would' : f.sourceRead ? 'ask mark if he ate' : 'phoenix on thursday. wish me luck'}`
       return { out: t(`Login: ${who.id.padEnd(24)}Name: ${who.full}\nDirectory: ${`/home/${who.id}`.padEnd(20)}Shell: /bin/bash\n${plan}`) }
     }
     case 'cd': return isDir(path, f) ? { out: [], cwd: path } : { out: t(`bash: cd: ${rest[0]}: No such file or directory`) }

@@ -56,7 +56,7 @@ test('both names launch; his is removed later and only half returns', () => {
 })
 test('the poem sits in the literature slot, above the dinner he gave up', () => {
   const thu = () => slots('nov17', s()).filter(x => x.day === 3)
-  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toContain('waited outside')
+  expect(thu().find(x => x.text === 'LIT 12')?.note).toContain('Alexander Pushkin'); to(1); expect(thu().find(x => x.kind === 'p')?.note).toBe('moved')
 })
 const land = () => { while (s().pending.length) s().deliver() }
 test('a beat plays once, is dated, and takes one reply', () => {
@@ -171,13 +171,13 @@ test('the note leads somewhere before it gives the task, and never blocks it', (
   s().reveal(step.id); expect(taskShown(step, s().revealed)).toBe(true)
   to(1); step = nextStep(s()); expect(taskShown(step, s().revealed)).toBe(false)
   s().readSource(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
-  s().launch(); s().expand(); step = nextStep(s()); expect(onLead(step.leads![0], 'chat', '')).toBe(true)
+  s().launch(); expect(onLead(nextStep(s()).leads!.at(-1)!, 'chat', '')).toBe(true); s().expand(); expect(taskShown(nextStep(s()), s().revealed)).toBe(true)
 })
 const turn = () => { const step = nextStep(s()); s().reveal(after(step, leadOf(step, s().revealed)!)) }
 test('getting to her page before the note does is enough', () => {
   to(5); s().setCredit('left'); const step = nextStep(s()), lead = leadOf(step, s().revealed)!, hers = names.SITES.thefb.url + 'person/' + ERICA.id
   expect(step.id).toBe('ask'); expect(pastLead(lead, 'browser', hers)).toBe(true); expect(pastLead(lead, 'chat', hers)).toBe(false); expect(pastLead(lead, 'browser', names.SITES.journal.url)).toBe(false)
-  expect(pastLead(leadOf(nextStep({ ...s(), tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
+  expect(pastLead(leadOf(nextStep({ ...s(), expanded: false, tidied: false, credit: null }), null)!, 'browser', hers)).toBe(false)
 })
 test('several leads take their turns, then the task', () => {
   to(1); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.board.url)
@@ -194,8 +194,7 @@ test('expanding comes from not finding her', () => {
   s().playBeat('expand'); expect(talk.until!(s())).toBe(false); land(); s().reply(0); expect(talk.until!(s())).toBe(false); land(); expect(talk.until!(s())).toBe(true)
 })
 test('the footer waits for him to finish', () => {
-  to(4); const first = leadOf(nextStep(s()), s().revealed)!; s().playBeat('letter'); land(); expect(first.until!(s())).toBe(false)
-  s().playBeat('summer'); land(); expect(first.until!(s())).toBe(true); turn(); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
+  to(4); s().playBeat('letter'); land(); s().playBeat('summer'); land(); expect(nextStep(s()).note.join()).toContain('"the"'); expect(nextBeat(s())).toBeUndefined()
   s().tidy(); expect(nextBeat(s())).toBeUndefined(); expect(leadOf(nextStep(s()), s().revealed)?.site).toBe(names.SITES.thefb.url); turn(); expect(nextBeat(s())?.id).toBe('out')   // he looks before he hears about it
   const talk = leadOf(nextStep(s()), s().revealed)!
   s().playBeat('out'); land(); expect(talk.until!(s())).toBe(false); s().reply(1); land(); expect(talk.until!(s())).toBe(true)
@@ -214,8 +213,8 @@ test('a save from before the tidying keeps its place', async () => {
 })
 test('his answer survives a reload and never leaks into a new game', () => {
   s().playBeat('algorithm'); s().reply(0)
-  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(9); expect(nextBeat(s())).toBeUndefined()
-  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(8); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(5);   // his own lines are never unread
+  expect(JSON.parse(mem.get('lantern-night')!).state.pending).toHaveLength(6); expect(nextBeat(s())).toBeUndefined()
+  s().deliver(); expect(s().chat).toHaveLength(3); expect(s().pending).toHaveLength(5); expect(s().unread).toBe(2); land(); expect(s().unread).toBe(4);   // his own lines are never unread
   expect(s().chat.at(-1)).toEqual({ from: 'owner', text: 'I need the algorithm.' }); expect(s().pending).toEqual([])
   s().playBeat('january'); s().reset(); s().deliver(); expect(s().chat).toEqual([])
 })

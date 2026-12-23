@@ -1,4 +1,4 @@
-import { APPS, ERICA, HOME_DIR, MASH, PROJECT, SEAN, SITES } from '../content/names'
+import { APPS, ERICA, HOME_DIR, MASH, NICK, PROJECT, SEAN, SITES } from '../content/names'
 import { stageOf, type Flags } from './stage'
 import type { Story } from './store'
 
@@ -18,12 +18,11 @@ const leads: Record<string, Lead[]> = {
   import: [journal(["journal's still open.", 'three posts. probably enough.'])],
   // The site before the code, so there is something to compare it with later.
   read: [{ id: 'letter', note: ['ad board letter.', 'it has full sentences.'], label: 'open the letter', go: { url: SITES.board.url }, site: SITES.board.url, dwell: 12 },
-    site('site', ['look at the site.', 'most of it says TODO.'], `open ${PROJECT}`)],
+    site('site', ['look at the site.', 'most of it says TODO.'], 'open fb')],
   // She is not on it, and cannot be. That is the reason for the next command.
-  expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['test the lookup.', `try ${ERICA.id}.`], 'look her up', `person/${ERICA.id}`, 5), talk('tell', ['tell E.'], 'expand')],
-  tidy: [talk('messages', ['messages. E.', 'later.'], 'summer')],
+  expand: [{ ...site('people', ['see who signed up.', 'check the footer shows on every page.'], 'see who signed up', 'people', 10), site: SITES.thefb.url }, site('erica', ['test the lookup.', `try ${ERICA.id}.`], 'look her up', `person/${ERICA.id}`, 5), talk('tell', [`tell ${NICK}.`], 'expand')],
   // Whoever ran it sees what it did before he writes about it.
-  credit: [site('site', ['see how it looks.'], `open ${PROJECT}`), talk('messages', ['E. again.'], 'out')],
+  credit: [site('site', ['see how it looks.'], 'open fb'), talk('messages', [`${NICK} messaged again.`, 'answer him.'], 'out')],
   // The post links to her page, so he may well be there before the note is.
   ask: [{ ...journal(['5:21. posted.']), past: hers }],
 }
