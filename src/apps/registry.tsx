@@ -1,4 +1,4 @@
-import { APPS, OS, OWNER, PARTNER } from '../content/names'
+import { APPS, HOST, OWNER, PARTNER } from '../content/names'
 import type { ComponentType } from 'react'
 import type { AppId } from '../system/windows'
 import About from './About'
@@ -14,7 +14,7 @@ export interface App { id: AppId; label: string; title: string; desk: boolean; V
 export const apps: App[] = [
   { id: 'files', label: APPS.files, title: `${OWNER.id} — Files`, desk: true, View: Files },
   { id: 'browser', label: APPS.browser, title: APPS.browser, desk: true, View: Browser },
-  { id: 'terminal', label: APPS.terminal, title: `${OWNER.id}@${OS.id} — ${APPS.terminal}`, desk: true, View: Terminal },
+  { id: 'terminal', label: APPS.terminal, title: `${OWNER.id}@${HOST} — ${APPS.terminal}`, desk: true, View: Terminal },
   { id: 'editor', label: APPS.editor, title: APPS.editor, desk: true, View: Editor },
   { id: 'timetable', label: APPS.timetable, title: `${APPS.timetable} — ${OWNER.id}`, desk: true, View: Timetable },
   { id: 'chat', label: APPS.chat, title: `${PARTNER.id} — ${APPS.chat}`, desk: true, View: Chat },

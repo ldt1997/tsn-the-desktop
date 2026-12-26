@@ -1,4 +1,4 @@
-import { HOUSES, MASH, OS, OWNER, PROJECT, STUDENTS } from '../content/names'
+import { HOST, HOUSES, MASH, OWNER, PROJECT, STUDENTS } from '../content/names'
 import { useEffect, useRef, useState } from 'react'
 import { HOME, list, workdir } from '../content/fs'
 import { loginTime, nightTime } from '../story/clock'
@@ -73,9 +73,9 @@ export default function Terminal() {
     timers.current.push(window.setTimeout(() => { setBusy(false); finish(); field.current?.focus({ preventScroll: true }) }, t + 100))
   }
   return <div className="term mono" ref={box} onClick={() => { if (!getSelection()?.toString()) field.current?.focus({ preventScroll: true }) }}>
-    <div role="log" aria-label="Shell output">{lines.map((l, i) => <div key={i} className={l.tone}>{l.prompt && <span className="ps">{OWNER.id}@{OS.id}:{l.prompt}$ </span>}{l.mail && <span className="ps">&amp; </span>}{l.text || (l.mail ? '' : '\u00a0')}</div>)}</div>
+    <div role="log" aria-label="Shell output">{lines.map((l, i) => <div key={i} className={l.tone}>{l.prompt && <span className="ps">{OWNER.id}@{HOST}:{l.prompt}$ </span>}{l.mail && <span className="ps">&amp; </span>}{l.text || (l.mail ? '' : '\u00a0')}</div>)}</div>
     <form hidden={busy} onSubmit={e => { e.preventDefault(); submit() }}>
-      <span className="ps">{mail.open ? '&' : `${OWNER.id}@${OS.id}:${tilde(cwd)}$`}&nbsp;</span>
+      <span className="ps">{mail.open ? '&' : `${OWNER.id}@${HOST}:${tilde(cwd)}$`}&nbsp;</span>
       <input ref={field} aria-label="Shell command" value={input} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={e => setInput(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Tab' && !e.shiftKey && input && !mail.open) { e.preventDefault(); setInput(complete(input, cwd, s)) }

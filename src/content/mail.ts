@@ -1,4 +1,4 @@
-import { COLLEGE, DEAN, DIVYA, HOUSES, OS, OWNER, PARTNER, PROJECT, ROOM, TWIN, TWINS_SITE } from './names'
+import { COLLEGE, DEAN, DIVYA, HOST, HOUSES, OWNER, PARTNER, PROJECT, ROOM, TWIN, TWINS_SITE } from './names'
 import { reached, type Flags, type Stage } from '../story/stage'
 
 export interface Letter { stage: Stage; at: string; from: string; subject: string; body: string }
@@ -47,7 +47,7 @@ I went back and counted. We've sent you 36 of these and you've answered
 16. Just tell us if you're not doing it.
 
 ${DIVYA.first}` },
-  { stage: 'launched', at: '2004-02-04T22:03', from: `MAILER-DAEMON@${OS.id}`, subject: 'Returned mail: User unknown', body: `The following address had permanent fatal errors:
+  { stage: 'launched', at: '2004-02-04T22:03', from: `MAILER-DAEMON@${HOST}`, subject: 'Returned mail: User unknown', body: `The following address had permanent fatal errors:
 
   <phoenix-treasurer-2002@${COLLEGE.id}>
   550 User unknown. He graduated.
@@ -78,7 +78,7 @@ i told my father about the million. he asked me to say congratulations
 to you. he's never asked me to say that to anybody
 
 ${PARTNER.initial.toLowerCase()}` },
-  { stage: 'tidied', at: '2004-12-01T04:02', from: `root@${OS.id}`, subject: `Cron <root@${OS.id}> nightly backup`, body: `/home/${OWNER.id} ............ ok
+  { stage: 'tidied', at: '2004-12-01T04:02', from: `root@${HOST}`, subject: `Cron <root@${HOST}> nightly backup`, body: `/home/${OWNER.id} ............ ok
 /var/www/${PROJECT} ......... ok
 /home/${PARTNER.id} ......... no such user. skipped` },
 ]

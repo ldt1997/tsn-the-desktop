@@ -1,8 +1,8 @@
-import { ADDRESS, HOUSES, OS, PARTNER } from '../content/names'
+import { ADDRESS, HOST, HOUSES, OS, PARTNER } from '../content/names'
 import { useEffect, useState } from 'react'
 import { useStory } from '../story/store'
 
-const boot = [`${OS.full.toUpperCase()}   (kernel 2.4.22)`, 'Memory ............ 512M ok', 'Mounting /home .... ok', `eth0 .............. ${ADDRESS.toLowerCase().replace(' ', '-')}, 10Mb`, 'sshd .............. started', 'httpd ............. started', '']
+const boot = [`Linux version ${OS.kernel}`, 'Memory ............ 512M ok', 'Mounting /home .... ok', `eth0 .............. ${HOST}, 10Mb`, 'sshd .............. started', 'httpd ............. started', '']
 let booted = false
 export function Login() {
   const login = useStory(s => s.login)
@@ -18,7 +18,7 @@ export function Login() {
   if (!ready) return <div className="boot mono">{boot.slice(0, n + 1).map(l => <div key={l}>{l}</div>)}<small>press anything to skip</small></div>
   return <main className="login">
     <form className="win active" autoComplete="off" onSubmit={e => { e.preventDefault(); if (pw.trim().toLowerCase() === HOUSES.kirkland.toLowerCase()) login(); else { setBad(true); setPw('') } }}>
-      <div className="bar"><b>Welcome to {OS.id}</b></div>
+      <div className="bar"><b>Welcome to Linux at {HOST}</b></div>
       <div className="lg"><h1>mzucker</h1><p>{ADDRESS}</p>
         <label>Password <input autoFocus className="sunk mask" value={pw} autoComplete="off" autoCapitalize="off" onChange={e => setPw(e.target.value)} /></label>
         <p role="status">{bad ? 'Login incorrect' : '\u00a0'}</p>

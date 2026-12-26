@@ -32,7 +32,10 @@ export const HOUSES = { kirkland: 'Kirkland', elliot: 'Elliot', lowell: 'Lowell'
 export const ROOM = 'H33'
 export const ADDRESS = `${HOUSES.kirkland} ${ROOM}`
 
-export const OS = { name: 'Lantern', id: 'lantern', full: 'Lantern Linux 3', pocket: 'Lantern Pocket' }
+/** The film shows KDE 3 on Linux and never says whose Linux. */
+export const OS = { name: 'KDE', full: 'Linux, KDE 3', kernel: '2.4.22' }
+/** What the machine is called on the network. */
+export const HOST = ADDRESS.toLowerCase().replace(' ', '-')
 export const APPS = {
   files: 'Home', browser: 'Firebox', terminal: 'Shell', editor: 'Scribe',
   timetable: 'Schedule', chat: 'Messages', trash: 'Trash', about: 'About',
@@ -40,7 +43,7 @@ export const APPS = {
 
 const site = (name: string, host: string) => ({ name, host, url: `http://${host}/` })
 export const SITES = {
-  start: site(APPS.browser, `start.${OS.id}`),
+  start: site(APPS.browser, 'localhost'),
   journal: site('Zuckonit', `${OWNER.id}.${COLLEGE.id}`),
   thefb: site('the[faceb00k]', 'fb.com'),
   mash: site('facemash', `facemash.${COLLEGE.id}`),

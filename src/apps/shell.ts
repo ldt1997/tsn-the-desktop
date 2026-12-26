@@ -29,7 +29,7 @@ clear                              clear the screen`) }
     case 'history': return { out: history.map((h, i) => ({ text: `${String(i + 1).padStart(4)}  ${h}` })) }
     case 'clear': return { out: [], clear: true }
     // At the end there is only one name left here too.
-    case 'who': return { out: t(`${OWNER.id.padEnd(8)} tty1   ${since}${f.imported && !f.expanded ? `\n${PARTNER.id.padEnd(8)} pts/2  ${since.replace(/\d\d$/, '47')}  (kirkland-e11)` : ''}`) }
+    case 'who': return { out: t(`${OWNER.id.padEnd(8)} tty1   ${since}${f.imported && !f.expanded ? `\n${PARTNER.id.padEnd(8)} pts/2  ${since.replace(/\d\d$/, '47')}  (${HOUSES.elliot.toLowerCase()}-e11)` : ''}`) }
     case 'mail': return rest[0] ? { out: t('usage: mail') } : { out: [], effect: 'mail' }
     case 'finger': {
       if (!rest[0]) return { out: t('usage: finger NAME') }
